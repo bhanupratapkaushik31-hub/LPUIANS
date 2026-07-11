@@ -1,6 +1,56 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
 
 export default function SignupPage() {
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setLoading(true);
+    setMessage("");
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    const data = {
+      fullName: formData.get("fullName"),
+      registrationNumber: formData.get("registrationNumber"),
+      section: formData.get("section"),
+      admissionYear: Number(formData.get("admissionYear")),
+      mobileNumber: formData.get("mobileNumber"),
+      password: formData.get("password"),
+      confirmPassword: formData.get("confirmPassword"),
+    };
+
+    try {
+      const response = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        setMessage(result.error || "Something went wrong.");
+        return;
+      }
+
+      setMessage("Account created successfully!");
+      form.reset();
+    } catch {
+      setMessage("Unable to connect to the server.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 py-12 text-white">
       <div className="w-full max-w-lg">
@@ -22,7 +72,7 @@ export default function SignupPage() {
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl">
-          <form className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label
                 htmlFor="fullName"
@@ -35,6 +85,7 @@ export default function SignupPage() {
                 id="fullName"
                 name="fullName"
                 type="text"
+                required
                 placeholder="Enter your full name"
                 className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
               />
@@ -52,6 +103,7 @@ export default function SignupPage() {
                 id="registrationNumber"
                 name="registrationNumber"
                 type="text"
+                required
                 placeholder="Enter your registration number"
                 className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
               />
@@ -70,6 +122,7 @@ export default function SignupPage() {
                   id="section"
                   name="section"
                   type="text"
+                  required
                   placeholder="e.g. K25AB"
                   className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
                 />
@@ -87,6 +140,7 @@ export default function SignupPage() {
                   id="admissionYear"
                   name="admissionYear"
                   type="number"
+                  required
                   placeholder="e.g. 2025"
                   className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
                 />
@@ -105,6 +159,7 @@ export default function SignupPage() {
                 id="mobileNumber"
                 name="mobileNumber"
                 type="tel"
+                required
                 placeholder="Enter your mobile number"
                 className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
               />
@@ -122,6 +177,7 @@ export default function SignupPage() {
                 id="password"
                 name="password"
                 type="password"
+                required
                 placeholder="Create a strong password"
                 className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
               />
@@ -139,16 +195,24 @@ export default function SignupPage() {
                 id="confirmPassword"
                 name="confirmPassword"
                 type="password"
+                required
                 placeholder="Enter your password again"
                 className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
               />
             </div>
 
+            {message && (
+              <p className="text-center text-sm text-slate-300">
+                {message}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500"
+              disabled={loading}
+              className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Create Account
+              {loading ? "Creating Account..." : "Create Account"}
             </button>
           </form>
 
