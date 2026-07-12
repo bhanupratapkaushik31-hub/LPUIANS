@@ -1,10 +1,13 @@
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+
 import LogoutButton from "@/components/LogoutButton";
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
 
 export default async function DashboardPage() {
+  // Get session cookie
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get("session")?.value;
 
@@ -12,12 +15,14 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
+  // Verify logged-in user
   const session = await verifySessionToken(sessionToken);
 
   if (!session) {
     redirect("/login");
   }
 
+  // Get user information
   const user = await prisma.user.findUnique({
     where: {
       id: session.userId,
@@ -34,10 +39,28 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
+  // Get Semester 1 to Semester 4 from database
+  const semesters = await prisma.semester.findMany({
+    where: {
+      number: {
+        in: [1, 2, 3, 4],
+      },
+    },
+    orderBy: {
+      number: "asc",
+    },
+    include: {
+      _count: {
+        select: {
+          subjects: true,
+        },
+      },
+    },
+  });
+
   return (
     <main className="min-h-screen bg-slate-950 px-6 py-12 text-white">
       <div className="mx-auto max-w-6xl">
-
         {/* Dashboard Header */}
         <div className="mb-10 flex items-start justify-between gap-6">
           <div>
@@ -90,17 +113,60 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* Learning Section */}
-        <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-8">
-          <h2 className="text-2xl font-bold">
-            Your Learning
-          </h2>
+        {/* Semester Section */}
+        <section className="mt-12">
+          <div>
+            <p className="text-sm font-medium text-blue-400">
+              Your Learning
+            </p>
 
-          <p className="mt-2 text-slate-400">
-            Semester subjects, study content, MCQs and PYQs will appear here.
-          </p>
-        </div>
+            <h2 className="mt-2 text-3xl font-bold">
+              Choose a Semester
+            </h2>
 
+            <p className="mt-3 text-slate-400">
+              Select a semester to view its subjects.
+            </p>
+          </div>
+
+          {/* Semester Cards */}
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {semesters.map((semester) => (
+              <Link
+                key={semester.id}
+                href={`/semester/${semester.number}`}
+                className="group rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:border-blue-500/50 hover:bg-white/10"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-600/20 text-xl font-bold text-blue-400">
+                  {semester.number}
+                </div>
+
+                <h3 className="mt-5 text-xl font-bold transition group-hover:text-blue-400">
+                  {semester.title}
+                </h3>
+
+                <p className="mt-2 text-sm text-slate-400">
+                  {semester._count.subjects}{" "}
+                  {semester._count.subjects === 1
+                    ? "Subject"
+                    : "Subjects"}
+                </p>
+
+                <p className="mt-5 text-sm font-medium text-blue-400">
+                  View Subjects →
+                </p>
+              </Link>
+            ))}
+          </div>
+
+          {semesters.length === 0 && (
+            <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-8 text-center">
+              <p className="text-slate-400">
+                No semesters found in the database.
+              </p>
+            </div>
+          )}
+        </section>
       </div>
     </main>
   );
