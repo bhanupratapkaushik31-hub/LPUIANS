@@ -1,0 +1,177 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
+import { prisma } from "@/lib/prisma";
+import { verifySessionToken } from "@/lib/session";
+
+export default async function AdminPage() {
+  // Get session cookie
+  const cookieStore = await cookies();
+  const sessionToken = cookieStore.get("session")?.value;
+
+  // Not logged in
+  if (!sessionToken) {
+    redirect("/login");
+  }
+
+  // Verify session
+  const session = await verifySessionToken(sessionToken);
+
+  if (!session) {
+    redirect("/login");
+  }
+
+  // Get logged-in user
+  const user = await prisma.user.findUnique({
+    where: {
+      id: session.userId,
+    },
+    select: {
+      fullName: true,
+      registrationNumber: true,
+      role: true,
+    },
+  });
+
+  // User not found
+  if (!user) {
+    redirect("/login");
+  }
+
+  // Only ADMIN can access this page
+  if (user.role !== "ADMIN") {
+    redirect("/dashboard");
+  }
+
+  // Dashboard statistics
+  const [userCount, semesterCount, subjectCount] = await Promise.all([
+    prisma.user.count(),
+    prisma.semester.count(),
+    prisma.subject.count(),
+  ]);
+
+  return (
+    <main className="min-h-screen bg-slate-950 px-6 py-12 text-white">
+      <div className="mx-auto max-w-6xl">
+        {/* Header */}
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold text-blue-400">
+              LPUIANS Administration
+            </p>
+
+            <h1 className="mt-2 text-4xl font-bold">
+              Admin Dashboard
+            </h1>
+
+            <p className="mt-3 text-slate-400">
+              Welcome, {user.fullName}. Manage the LPUIANS platform here.
+            </p>
+          </div>
+
+          <Link
+            href="/dashboard"
+            className="rounded-lg border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold transition hover:bg-white/10"
+          >
+            ← User Dashboard
+          </Link>
+        </div>
+
+        {/* Statistics */}
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <p className="text-sm text-slate-400">
+              Total Users
+            </p>
+
+            <p className="mt-3 text-4xl font-bold">
+              {userCount}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <p className="text-sm text-slate-400">
+              Total Semesters
+            </p>
+
+            <p className="mt-3 text-4xl font-bold">
+              {semesterCount}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+            <p className="text-sm text-slate-400">
+              Total Subjects
+            </p>
+
+            <p className="mt-3 text-4xl font-bold">
+              {subjectCount}
+            </p>
+          </div>
+        </div>
+
+        {/* Management Section */}
+        <section className="mt-12">
+          <p className="text-sm font-semibold text-blue-400">
+            Management
+          </p>
+
+          <h2 className="mt-2 text-3xl font-bold">
+            Manage Platform
+          </h2>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Subjects */}
+            <Link
+              href="/admin/subjects"
+              className="group rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:border-blue-500/50 hover:bg-white/10"
+            >
+              <h3 className="text-xl font-bold transition group-hover:text-blue-400">
+                Subjects
+              </h3>
+
+              <p className="mt-3 text-sm leading-6 text-slate-400">
+                Add and manage subjects for Semester 1 to Semester 4.
+              </p>
+
+              <p className="mt-6 text-sm font-semibold text-blue-400">
+                Manage Subjects →
+              </p>
+            </Link>
+
+            {/* Study Content */}
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <h3 className="text-xl font-bold">
+                Study Content
+              </h3>
+
+              <p className="mt-3 text-sm leading-6 text-slate-400">
+                Add units, topics, notes, MCQs and PYQs in the future.
+              </p>
+
+              <p className="mt-6 text-sm font-semibold text-slate-500">
+                Coming later
+              </p>
+            </div>
+
+            {/* Users */}
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+              <h3 className="text-xl font-bold">
+                Users
+              </h3>
+
+              <p className="mt-3 text-sm leading-6 text-slate-400">
+                View registered users and manage platform access.
+              </p>
+
+              <p className="mt-6 text-sm font-semibold text-slate-500">
+                Coming later
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

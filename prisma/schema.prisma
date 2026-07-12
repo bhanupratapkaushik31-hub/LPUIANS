@@ -14,18 +14,19 @@ model User {
   section            String
   admissionYear      Int
   mobileNumber       String   @unique
-  passwordHash       String
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
+  passwordHash       String
+  role               Role     @default(USER)
 }
 
 model Semester {
   id        String    @id @default(cuid())
   number    Int       @unique
   title     String
-  subjects  Subject[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+  subjects  Subject[]
 }
 
 model Subject {
@@ -34,9 +35,14 @@ model Subject {
   code        String   @unique
   description String?
   semesterId  String
-  semester    Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  semester    Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
 
   @@index([semesterId])
+}
+
+enum Role {
+  USER
+  ADMIN
 }

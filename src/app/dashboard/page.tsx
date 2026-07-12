@@ -32,6 +32,7 @@ export default async function DashboardPage() {
       registrationNumber: true,
       section: true,
       admissionYear: true,
+      role: true,
     },
   });
 
@@ -62,7 +63,7 @@ export default async function DashboardPage() {
     <main className="min-h-screen bg-slate-950 px-6 py-12 text-white">
       <div className="mx-auto max-w-6xl">
         {/* Dashboard Header */}
-        <div className="mb-10 flex items-start justify-between gap-6">
+        <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-sm font-medium text-blue-400">
               LPUIANS Dashboard
@@ -77,7 +78,20 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <LogoutButton />
+          {/* Dashboard Actions */}
+          <div className="flex items-center gap-3">
+            {/* Only ADMIN users can see this button */}
+            {user.role === "ADMIN" && (
+              <Link
+                href="/admin"
+                className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
+              >
+                Admin Panel
+              </Link>
+            )}
+
+            <LogoutButton />
+          </div>
         </div>
 
         {/* User Information */}
@@ -159,6 +173,7 @@ export default async function DashboardPage() {
             ))}
           </div>
 
+          {/* No Semesters */}
           {semesters.length === 0 && (
             <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-8 text-center">
               <p className="text-slate-400">
