@@ -37,9 +37,162 @@ model Subject {
   semesterId  String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  semester    Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+
+  semester Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  units    Unit[]
 
   @@index([semesterId])
+}
+
+model Unit {
+  id          String   @id @default(cuid())
+  number      Int
+  title       String
+  description String?
+  subjectId   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  topics  Topic[]
+  notes   Note[]
+  mcqs    MCQ[]
+  pyqs    PYQ[]
+
+  @@unique([subjectId, number])
+  @@index([subjectId])
+}
+
+model Topic {
+  id        String   @id @default(cuid())
+  title     String
+  content   String?
+  order     Int      @default(1)
+  unitId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId])
+}
+
+model Note {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  content     String?
+  fileUrl     String?
+  order       Int      @default(1)
+  unitId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId])
+}
+
+model MCQ {
+  id            String   @id @default(cuid())
+  question      String
+  optionA       String
+  optionB       String
+  optionC       String
+  optionD       String
+  correctOption String
+  explanation   String?
+  unitId        String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId])
+}
+
+model PYQ {
+  id          String   @id @default(cuid())
+  title       String
+  year        Int?
+  description String?
+  fileUrl     String?
+  unitId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([unitId])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model TopicProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  topicId     String
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, topicId])
+  @@index([userId])
+  @@index([topicId])
+}
+
+model NoteProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  noteId      String
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, noteId])
+  @@index([userId])
+  @@index([noteId])
+}
+
+model MCQProgress {
+  id             String    @id @default(cuid())
+  userId         String
+  mcqId          String
+  selectedOption String?
+  attempted      Boolean   @default(false)
+  isCorrect      Boolean?
+  attemptedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@unique([userId, mcqId])
+  @@index([userId])
+  @@index([mcqId])
+}
+
+model PYQProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  pyqId       String
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, pyqId])
+  @@index([userId])
+  @@index([pyqId])
 }
 
 enum Role {

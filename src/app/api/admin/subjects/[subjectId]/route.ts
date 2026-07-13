@@ -6,7 +6,7 @@ import { verifySessionToken } from "@/lib/session";
 
 type RouteContext = {
   params: Promise<{
-    id: string;
+    subjectId: string;
   }>;
 };
 
@@ -48,7 +48,6 @@ export async function POST(
   context: RouteContext
 ) {
   try {
-    // Check admin
     const admin = await getAdminUser();
 
     if (!admin) {
@@ -62,13 +61,11 @@ export async function POST(
       );
     }
 
-    // Get subject ID
-    const { id } = await context.params;
+    const { subjectId } = await context.params;
 
-    // Check if subject exists
     const existingSubject = await prisma.subject.findUnique({
       where: {
-        id,
+        id: subjectId,
       },
     });
 
@@ -83,21 +80,22 @@ export async function POST(
       );
     }
 
-    // Get form data
     const formData = await request.formData();
 
     const name = String(formData.get("name") ?? "").trim();
+
     const code = String(formData.get("code") ?? "")
       .trim()
       .toUpperCase();
+
     const semesterId = String(
       formData.get("semesterId") ?? ""
     ).trim();
+
     const description = String(
       formData.get("description") ?? ""
     ).trim();
 
-    // Validate required fields
     if (!name || !code || !semesterId) {
       return NextResponse.json(
         {
@@ -110,10 +108,12 @@ export async function POST(
       );
     }
 
-    // Check if selected semester exists
     const semester = await prisma.semester.findUnique({
       where: {
         id: semesterId,
+      },
+      select: {
+        id: true,
       },
     });
 
@@ -128,10 +128,12 @@ export async function POST(
       );
     }
 
-    // Check duplicate subject code
     const duplicateSubject = await prisma.subject.findUnique({
       where: {
         code,
+      },
+      select: {
+        id: true,
       },
     });
 
@@ -149,10 +151,9 @@ export async function POST(
       );
     }
 
-    // Update subject
     await prisma.subject.update({
       where: {
-        id,
+        id: subjectId,
       },
       data: {
         name,
@@ -162,7 +163,6 @@ export async function POST(
       },
     });
 
-    // Redirect back to Manage Subjects
     return NextResponse.redirect(
       new URL("/admin/subjects", request.url),
       303
@@ -188,7 +188,6 @@ export async function DELETE(
   context: RouteContext
 ) {
   try {
-    // Check admin
     const admin = await getAdminUser();
 
     if (!admin) {
@@ -202,13 +201,14 @@ export async function DELETE(
       );
     }
 
-    // Get subject ID
-    const { id } = await context.params;
+    const { subjectId } = await context.params;
 
-    // Check if subject exists
     const subject = await prisma.subject.findUnique({
       where: {
-        id,
+        id: subjectId,
+      },
+      select: {
+        id: true,
       },
     });
 
@@ -223,10 +223,9 @@ export async function DELETE(
       );
     }
 
-    // Delete subject
     await prisma.subject.delete({
       where: {
-        id,
+        id: subjectId,
       },
     });
 

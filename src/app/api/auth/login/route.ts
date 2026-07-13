@@ -9,7 +9,6 @@ export async function POST(request: Request) {
 
     const registrationNumber = body.registrationNumber?.trim();
     const password = body.password;
-
     if (!registrationNumber || !password) {
       return NextResponse.json(
         { error: "Registration number and password are required." },

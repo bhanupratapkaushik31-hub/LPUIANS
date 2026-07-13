@@ -141,34 +141,39 @@ export default async function AdminPage() {
             </Link>
 
             {/* Study Content */}
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-              <h3 className="text-xl font-bold">
-                Study Content
-              </h3>
+<Link
+  href="/admin/content"
+  className="group rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:border-blue-500/50 hover:bg-white/10"
+>
+  <h3 className="text-xl font-bold transition group-hover:text-blue-400">
+    Study Content
+  </h3>
 
-              <p className="mt-3 text-sm leading-6 text-slate-400">
-                Add units, topics, notes, MCQs and PYQs in the future.
-              </p>
+  <p className="mt-3 text-sm leading-6 text-slate-400">
+    Manage units, topics, notes, MCQs and PYQs for all subjects.
+  </p>
 
-              <p className="mt-6 text-sm font-semibold text-slate-500">
-                Coming later
-              </p>
-            </div>
-
+  <p className="mt-6 text-sm font-semibold text-blue-400">
+    Manage Content →
+  </p>
+</Link>
             {/* Users */}
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-              <h3 className="text-xl font-bold">
-                Users
-              </h3>
+<Link
+  href="/admin/users"
+  className="group rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:border-blue-500/50 hover:bg-white/10"
+>
+  <h3 className="text-xl font-bold transition group-hover:text-blue-400">
+    Users
+  </h3>
 
-              <p className="mt-3 text-sm leading-6 text-slate-400">
-                View registered users and manage platform access.
-              </p>
+  <p className="mt-3 text-sm leading-6 text-slate-400">
+    View registered users and manage platform access.
+  </p>
 
-              <p className="mt-6 text-sm font-semibold text-slate-500">
-                Coming later
-              </p>
-            </div>
+  <p className="mt-6 text-sm font-semibold text-blue-400">
+    Manage Users →
+  </p>
+</Link>
           </div>
         </section>
       </div>
