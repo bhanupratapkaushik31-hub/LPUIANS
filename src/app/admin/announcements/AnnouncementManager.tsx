@@ -103,84 +103,83 @@ export default function AnnouncementManager({
 
   return (
     <div className="mx-auto max-w-5xl">
-      {/* Top back navigation */}
-      <div>
-        <Link
-          href="/admin"
-          className="text-sm font-semibold text-blue-400 transition hover:text-blue-300"
-        >
-          ← Back to Admin Dashboard
-        </Link>
-      </div>
+      {/* Back Navigation */}
+      <Link
+        href="/admin"
+        className="text-xs font-bold uppercase tracking-wider text-blue-400 transition hover:text-blue-300"
+      >
+        ← Back to Admin Dashboard
+      </Link>
 
       <div className="mt-8">
-        <p className="text-sm font-semibold text-blue-400">Administration Panel</p>
-        <h1 className="text-4xl font-bold mt-2">Manage Announcements</h1>
-        <p className="text-slate-400 text-sm mt-3">
+        <p className="text-xs font-bold uppercase tracking-wider text-blue-400">Administration Panel</p>
+        <h1 className="text-4xl font-black mt-2 text-white">Manage Announcements</h1>
+        <p className="text-slate-400 text-xs mt-2">
           Create, view, and delete announcements displayed to all registered students.
         </p>
       </div>
 
       <div className="mt-10 grid gap-8 md:grid-cols-3">
         {/* Create Form */}
-        <section className="md:col-span-1">
-          <form
-            onSubmit={handlePublish}
-            className="rounded-2xl border border-white/10 p-6 glass-panel flex flex-col gap-5"
+        <form
+          onSubmit={handlePublish}
+          className="md:col-span-1 rounded-2xl border border-white/10 bg-[#0B1220]/60 p-6 shadow-xl flex flex-col gap-5 h-fit"
+        >
+          <h3 className="text-base font-bold text-white">Publish Notice</h3>
+
+          <div>
+            <label className="text-[10px] uppercase font-bold text-slate-500">Notice Title</label>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Mid-Term Date Sheets"
+              className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-xs text-white outline-none focus:border-blue-500/60 transition placeholder:text-slate-600"
+            />
+          </div>
+
+          <div>
+            <label className="text-[10px] uppercase font-bold text-slate-500">Content / Message</label>
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Write notice details..."
+              rows={5}
+              className="mt-2 w-full rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 text-xs text-white outline-none focus:border-blue-500/60 transition resize-none placeholder:text-slate-600"
+            />
+          </div>
+
+          {error && <p className="text-[10px] font-bold text-red-400">⚠️ {error}</p>}
+          {success && <p className="text-[10px] font-bold text-green-400">✓ {success}</p>}
+
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="w-full rounded-xl bg-blue-600 py-3 text-xs font-bold text-white transition hover:bg-blue-500 disabled:opacity-50 cursor-pointer shadow-lg shadow-blue-900/30"
           >
-            <h3 className="text-lg font-bold text-slate-200">Publish Notice</h3>
-
-            <div>
-              <label className="text-xs font-semibold text-slate-400">Notice Title</label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Mid-Term Date Sheets"
-                className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs font-semibold text-slate-400">Content / Message</label>
-              <textarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Write notice details..."
-                rows={5}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-blue-500 resize-none"
-              />
-            </div>
-
-            {error && <p className="text-xs text-red-400">⚠️ {error}</p>}
-            {success && <p className="text-xs text-green-400">✓ {success}</p>}
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
-            >
-              {isLoading ? "Publishing..." : "Publish Notice"}
-            </button>
-          </form>
-        </section>
+            {isLoading ? "Publishing..." : "Publish Notice"}
+          </button>
+        </form>
 
         {/* Announcements List */}
         <section className="md:col-span-2 space-y-5">
-          <h3 className="text-lg font-bold text-slate-200">Published Notices ({initialAnnouncements.length})</h3>
+          <h3 className="text-base font-bold text-white">
+            Published Notices ({initialAnnouncements.length})
+          </h3>
 
           {initialAnnouncements.length > 0 ? (
             <div className="space-y-4">
               {initialAnnouncements.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-white/10 p-6 glass-panel flex flex-col justify-between"
+                  className="rounded-2xl border border-white/10 bg-[#0B1220]/50 p-6 shadow-xl flex flex-col justify-between"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <h4 className="text-lg font-bold text-slate-200 truncate">{item.title}</h4>
-                      <p className="text-xs text-slate-500 mt-1">
-                        Posted on: {new Date(item.createdAt).toLocaleDateString("en-IN", {
+                      <h4 className="text-base font-bold text-white truncate">{item.title}</h4>
+                      <p className="text-[10px] text-slate-500 mt-1 font-bold uppercase tracking-wider">
+                        Posted on:{" "}
+                        {new Date(item.createdAt).toLocaleDateString("en-IN", {
                           day: "numeric",
                           month: "long",
                           year: "numeric",
@@ -189,13 +188,13 @@ export default function AnnouncementManager({
                     </div>
                     <button
                       onClick={() => handleDelete(item.id)}
-                      className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 transition hover:bg-red-500/20 shrink-0"
+                      className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-[10px] font-bold text-red-400 transition hover:bg-red-500/20 cursor-pointer shrink-0"
                     >
                       Delete
                     </button>
                   </div>
 
-                  <p className="mt-4 text-sm leading-relaxed text-slate-400 whitespace-pre-wrap">
+                  <p className="mt-4 text-xs leading-relaxed text-slate-400 whitespace-pre-wrap">
                     {item.content}
                   </p>
                 </article>
@@ -204,7 +203,7 @@ export default function AnnouncementManager({
           ) : (
             <div className="rounded-2xl border border-dashed border-white/10 p-12 text-center bg-white/[0.01]">
               <span className="text-3xl">📢</span>
-              <h4 className="text-base font-bold mt-4 text-slate-400">No active announcements</h4>
+              <h4 className="text-sm font-bold mt-4 text-white">No active announcements</h4>
               <p className="text-xs text-slate-500 mt-1">Use the panel on the left to publish a new notice.</p>
             </div>
           )}

@@ -74,9 +74,9 @@ export default function TopicProgressButton({
         type="button"
         onClick={handleToggleProgress}
         disabled={isUpdating}
-        className={`inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer ${
           completed
-            ? "border border-green-500/30 bg-green-500/10 text-green-400 hover:bg-green-500/20"
+            ? "border border-green-200 bg-green-50 text-green-700 hover:bg-green-100/80"
             : "bg-blue-600 text-white hover:bg-blue-500"
         }`}
       >
@@ -88,9 +88,8 @@ export default function TopicProgressButton({
       </button>
 
       {completed && (
-        <p className="mt-2 text-xs text-slate-500">
-          Click again if you want to mark this topic as
-          incomplete.
+        <p className="mt-2 text-xs text-slate-400 font-medium">
+          Click again if you want to mark this topic as incomplete.
         </p>
       )}
 

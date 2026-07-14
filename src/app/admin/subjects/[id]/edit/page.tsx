@@ -86,33 +86,33 @@ export default async function EditSubjectPage({
   });
 
   return (
-    <main className="min-h-screen bg-slate-950 px-6 py-12 text-white">
+    <main className="min-h-screen bg-[#f9fafb] px-6 py-12 text-[#0a1b33]">
       <div className="mx-auto max-w-3xl">
         {/* Back Button */}
         <Link
           href="/admin/subjects"
-          className="text-sm font-medium text-blue-400 hover:text-blue-300"
+          className="text-sm font-semibold text-blue-600 transition hover:text-blue-500"
         >
           ← Back to Manage Subjects
         </Link>
 
         {/* Header */}
         <div className="mt-8">
-          <p className="text-sm font-semibold text-blue-400">
+          <p className="text-sm font-semibold uppercase tracking-wider text-blue-600">
             LPUIANS Administration
           </p>
 
-          <h1 className="mt-2 text-4xl font-bold">
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#0a1b33]">
             Edit Subject
           </h1>
 
-          <p className="mt-3 text-slate-400">
+          <p className="mt-3 text-slate-500 text-sm leading-relaxed">
             Update the subject information below.
           </p>
         </div>
 
         {/* Edit Subject Form */}
-        <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-8">
+        <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
           <SubjectForm semesters={semesters} initialSubject={subject} />
         </div>
       </div>

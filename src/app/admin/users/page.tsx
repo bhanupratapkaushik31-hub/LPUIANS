@@ -59,129 +59,87 @@ export default async function AdminUsersPage() {
   });
 
   return (
-    <main className="min-h-screen bg-slate-950 px-6 py-12 text-white">
+    <main className="min-h-screen text-white px-6 py-12">
       <div className="mx-auto max-w-7xl">
         {/* Header */}
         <div>
           <Link
             href="/admin"
-            className="text-sm font-medium text-blue-400 transition hover:text-blue-300"
+            className="text-xs font-bold uppercase tracking-wider text-blue-400 transition hover:text-blue-300"
           >
             ← Back to Admin Dashboard
           </Link>
 
-          <p className="mt-8 text-sm font-semibold text-blue-400">
+          <p className="mt-8 text-xs font-bold uppercase tracking-wider text-blue-400">
             LPUIANS Administration
           </p>
 
-          <h1 className="mt-2 text-4xl font-bold">
-            Manage Users
-          </h1>
+          <h1 className="mt-2 text-4xl font-black text-white">Manage Users</h1>
 
-          <p className="mt-3 text-slate-400">
+          <p className="mt-2 text-slate-400 text-xs leading-relaxed">
             View registered users and manage their platform roles.
           </p>
         </div>
 
         {/* User Count */}
-        <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6">
-          <p className="text-sm text-slate-400">
-            Total Registered Users
-          </p>
-
-          <p className="mt-2 text-4xl font-bold">
-            {users.length}
-          </p>
+        <div className="mt-10 rounded-2xl border border-white/10 bg-[#0B1220]/60 p-6 shadow-xl">
+          <p className="text-[10px] uppercase font-bold text-slate-500">Total Registered Users</p>
+          <p className="mt-2 text-4xl font-black text-blue-400">{users.length}</p>
         </div>
 
         {/* Desktop Table */}
-        <div className="mt-8 hidden overflow-hidden rounded-2xl border border-white/10 lg:block">
+        <div className="mt-8 hidden overflow-hidden rounded-2xl border border-white/10 bg-[#0B1220]/60 shadow-xl lg:block">
           <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-white/5">
+            <table className="w-full text-left border-collapse">
+              <thead className="border-b border-white/10">
                 <tr>
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-300">
-                    User
-                  </th>
-
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-300">
-                    Registration No.
-                  </th>
-
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-300">
-                    Section
-                  </th>
-
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-300">
-                    Admission Year
-                  </th>
-
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-300">
-                    Mobile Number
-                  </th>
-
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-300">
-                    Role
-                  </th>
-
-                  <th className="px-6 py-4 text-sm font-semibold text-slate-300">
-                    Action
-                  </th>
+                  {["User", "Registration No.", "Section", "Admission Year", "Mobile Number", "Role", "Action"].map((h) => (
+                    <th key={h} className="px-6 py-4 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                      {h}
+                    </th>
+                  ))}
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-white/5">
                 {users.map((user) => (
                   <tr
                     key={user.id}
-                    className="bg-white/2 transition hover:bg-white/5"
+                    className="transition hover:bg-white/[0.02]"
                   >
-                    {/* User */}
                     <td className="px-6 py-5">
-                      <p className="font-semibold">
-                        {user.fullName}
-                      </p>
-
-                      <p className="mt-1 text-xs text-slate-500">
-                        Joined{" "}
-                        {user.createdAt.toLocaleDateString("en-IN")}
+                      <p className="font-bold text-white text-sm">{user.fullName}</p>
+                      <p className="mt-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
+                        Joined {user.createdAt.toLocaleDateString("en-IN")}
                       </p>
                     </td>
 
-                    {/* Registration Number */}
-                    <td className="px-6 py-5 text-sm text-slate-300">
+                    <td className="px-6 py-5 text-xs font-bold text-slate-300">
                       {user.registrationNumber}
                     </td>
 
-                    {/* Section */}
-                    <td className="px-6 py-5 text-sm text-slate-300">
+                    <td className="px-6 py-5 text-xs text-slate-400 font-medium">
                       {user.section}
                     </td>
 
-                    {/* Admission Year */}
-                    <td className="px-6 py-5 text-sm text-slate-300">
+                    <td className="px-6 py-5 text-xs text-slate-400 font-medium">
                       {user.admissionYear}
                     </td>
 
-                    {/* Mobile Number */}
-                    <td className="px-6 py-5 text-sm text-slate-300">
+                    <td className="px-6 py-5 text-xs text-slate-400 font-medium">
                       {user.mobileNumber}
                     </td>
 
-                    {/* Role */}
                     <td className="px-6 py-5">
-                      <span
-                        className={
-                          user.role === "ADMIN"
-                            ? "rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400"
-                            : "rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-300"
-                        }
-                      >
+                      <span className={
+                        user.role === "ADMIN"
+                          ? "rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-[10px] font-bold text-blue-400"
+                          : "rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-bold text-slate-400"
+                      }>
                         {user.role}
                       </span>
                     </td>
 
-                    {/* Action */}
                     <td className="px-6 py-5">
                       <ChangeUserRoleButton
                         userId={user.id}
@@ -201,27 +159,20 @@ export default async function AdminUsersPage() {
           {users.map((user) => (
             <div
               key={user.id}
-              className="rounded-2xl border border-white/10 bg-white/5 p-6"
+              className="rounded-2xl border border-white/10 bg-[#0B1220]/50 p-6 shadow-xl"
             >
               {/* User Header */}
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold">
-                    {user.fullName}
-                  </h2>
-
-                  <p className="mt-1 text-sm text-blue-400">
-                    {user.registrationNumber}
-                  </p>
+                  <h2 className="text-base font-bold text-white">{user.fullName}</h2>
+                  <p className="mt-1 text-xs font-bold text-blue-400">{user.registrationNumber}</p>
                 </div>
 
-                <span
-                  className={
-                    user.role === "ADMIN"
-                      ? "rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400"
-                      : "rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-300"
-                  }
-                >
+                <span className={
+                  user.role === "ADMIN"
+                    ? "rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-[10px] font-bold text-blue-400"
+                    : "rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[10px] font-bold text-slate-400"
+                }>
                   {user.role}
                 </span>
               </div>
@@ -229,42 +180,26 @@ export default async function AdminUsersPage() {
               {/* User Information */}
               <div className="mt-5 grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="text-slate-500">
-                    Section
-                  </p>
-
-                  <p className="mt-1 text-slate-300">
-                    {user.section}
-                  </p>
+                  <p className="text-[10px] font-bold uppercase text-slate-500">Section</p>
+                  <p className="mt-1 text-xs font-bold text-slate-300">{user.section}</p>
                 </div>
 
                 <div>
-                  <p className="text-slate-500">
-                    Admission Year
-                  </p>
-
-                  <p className="mt-1 text-slate-300">
-                    {user.admissionYear}
-                  </p>
+                  <p className="text-[10px] font-bold uppercase text-slate-500">Admission Year</p>
+                  <p className="mt-1 text-xs font-bold text-slate-300">{user.admissionYear}</p>
                 </div>
 
                 <div className="col-span-2">
-                  <p className="text-slate-500">
-                    Mobile Number
-                  </p>
-
-                  <p className="mt-1 text-slate-300">
-                    {user.mobileNumber}
-                  </p>
+                  <p className="text-[10px] font-bold uppercase text-slate-500">Mobile Number</p>
+                  <p className="mt-1 text-xs font-bold text-slate-300">{user.mobileNumber}</p>
                 </div>
               </div>
 
               {/* Role Management */}
-              <div className="mt-6 border-t border-white/10 pt-5">
-                <p className="mb-3 text-xs font-medium uppercase tracking-wide text-slate-500">
+              <div className="mt-6 border-t border-white/5 pt-5">
+                <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   Role Management
                 </p>
-
                 <ChangeUserRoleButton
                   userId={user.id}
                   currentRole={user.role}
@@ -277,10 +212,8 @@ export default async function AdminUsersPage() {
 
         {/* No Users */}
         {users.length === 0 && (
-          <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-10 text-center">
-            <p className="text-slate-400">
-              No registered users found.
-            </p>
+          <div className="mt-8 rounded-2xl border border-dashed border-white/10 p-12 text-center bg-white/[0.01]">
+            <p className="text-slate-500 text-xs font-medium">No registered users found.</p>
           </div>
         )}
       </div>

@@ -3,6 +3,24 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { 
+  User, 
+  Trophy, 
+  Users, 
+  Calendar, 
+  Flame, 
+  Sparkles, 
+  Smartphone, 
+  Shield, 
+  Award, 
+  CheckCircle2, 
+  FileText, 
+  BookOpen, 
+  Lock, 
+  ArrowLeft,
+  X,
+  CheckCircle
+} from "lucide-react";
 
 type Semester = {
   id: string;
@@ -125,13 +143,13 @@ export default function ProfileClientContent({
   }
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-6xl text-white">
       {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-5">
         <div>
-          <p className="text-sm font-semibold text-blue-400">My Account</p>
-          <h1 className="mt-2 text-4xl font-bold">Student Profile</h1>
-          <p className="mt-3 text-slate-400 text-sm">
+          <p className="text-xs font-bold uppercase tracking-wider text-blue-400">My Account</p>
+          <h1 className="mt-2 text-4xl font-black text-white">Student Profile</h1>
+          <p className="mt-2 text-slate-400 text-xs">
             View your account information, achievements milestones, and active learning statistics.
           </p>
         </div>
@@ -145,44 +163,44 @@ export default function ProfileClientContent({
             }
             setIsEditing(!isEditing);
           }}
-          className="w-fit shrink-0 rounded-xl border border-blue-500/30 bg-blue-500/10 px-5 py-3 text-sm font-semibold text-blue-400 transition hover:bg-blue-500/20"
+          className="w-fit shrink-0 rounded-xl border border-blue-500/30 bg-blue-500/10 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-blue-400 transition hover:bg-blue-500/20 cursor-pointer"
         >
           {isEditing ? "Cancel" : "Edit Profile Details"}
         </button>
       </div>
 
       {/* Profile Hero card */}
-      <section className="mt-10 overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-blue-600/15 via-slate-900/50 to-transparent p-7 sm:p-10 glass-panel">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+      <section className="mt-10 overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-blue-600/15 via-slate-900/40 to-transparent p-7 sm:p-10 relative">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between relative z-10">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             {/* Avatar */}
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-blue-400/20 bg-blue-600 text-4xl font-bold text-white shadow-lg shadow-blue-600/20">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-blue-400/20 bg-blue-600 text-4xl font-black text-white shadow-xl shadow-blue-600/25">
               {userInitial}
             </div>
 
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400">
+                <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-400">
                   {user.role === "ADMIN" ? "Administrator" : "Student"}
                 </span>
 
                 {isOverallComplete && (
-                  <span className="rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-400">
+                  <span className="rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-green-400">
                     Learning Complete ✓
                   </span>
                 )}
               </div>
 
-              <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{user.fullName}</h2>
-
-              <p className="mt-2 text-slate-400">Registration No. {user.registrationNumber}</p>
+              <h2 className="mt-4 text-3xl font-black text-white">{user.fullName}</h2>
+              <p className="mt-1 text-slate-400 text-xs font-medium">Registration No. {user.registrationNumber}</p>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <span className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 glass-panel">
+                <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300">
                   Section {user.section}
                 </span>
 
-                <span className="rounded-lg border border-white/10 px-3 py-2 text-xs text-slate-300 glass-panel">
+                <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300">
                   Batch {user.admissionYear}
                 </span>
               </div>
@@ -190,12 +208,12 @@ export default function ProfileClientContent({
           </div>
 
           {/* Overall Progress */}
-          <div className="shrink-0 rounded-2xl border border-white/10 p-6 glass-panel">
-            <p className="text-sm text-slate-400">Overall Progress</p>
-            <p className={`mt-2 text-5xl font-bold ${isOverallComplete ? "text-green-400" : "text-blue-400"}`}>
+          <div className="shrink-0 rounded-2xl border border-white/10 p-6 bg-[#0B1220]/60 shadow-inner">
+            <p className="text-[10px] uppercase font-bold text-slate-400">Overall Progress</p>
+            <p className={`mt-2 text-5xl font-black ${isOverallComplete ? "text-emerald-400" : "text-blue-400"}`}>
               {overallProgress}%
             </p>
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-slate-500 font-semibold">
               {completedResources} of {totalResources} resources
             </p>
           </div>
@@ -204,25 +222,25 @@ export default function ProfileClientContent({
 
       {/* Editing Panel (displays if editing state is active) */}
       {isEditing && (
-        <section className="mt-8 rounded-3xl border border-blue-500/30 bg-slate-900/40 p-6 sm:p-8 glass-panel">
+        <section className="mt-8 rounded-3xl border border-white/10 bg-slate-900/40 p-6 sm:p-8 relative">
           <h3 className="text-xl font-bold">Edit Profile Details</h3>
           <p className="text-xs text-slate-400 mt-1">Modify your non-sensitive account metadata securely.</p>
 
           <div className="mt-6 grid gap-6 sm:grid-cols-3">
             <div>
-              <label className="text-xs font-semibold text-slate-400">Academic Section</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Academic Section</label>
               <input
                 type="text"
                 value={section}
                 onChange={(e) => setSection(e.target.value.toUpperCase())}
                 placeholder="e.g. K20CS"
                 maxLength={15}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#0B1220]/60 px-4 py-3 text-sm text-white outline-none focus:border-blue-500 shadow-inner"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-400">Admission Year</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Admission Year</label>
               <input
                 type="number"
                 value={admissionYear}
@@ -230,23 +248,23 @@ export default function ProfileClientContent({
                 placeholder="e.g. 2022"
                 min={2000}
                 max={2030}
-                className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#0B1220]/60 px-4 py-3 text-sm text-white outline-none focus:border-blue-500 shadow-inner"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-400">Mobile Number</label>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Mobile Number</label>
               <input
                 type="text"
                 value={mobileNumber}
                 onChange={(e) => setMobileNumber(e.target.value)}
                 placeholder="e.g. 9876543210"
-                className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-blue-500"
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#0B1220]/60 px-4 py-3 text-sm text-white outline-none focus:border-blue-500 shadow-inner"
               />
             </div>
           </div>
 
-          {error && <p className="mt-4 text-sm font-semibold text-red-400">⚠️ {error}</p>}
+          {error && <p className="mt-4 text-xs font-bold text-red-400">⚠️ {error}</p>}
 
           <div className="mt-6 flex justify-end gap-3">
             <button
@@ -257,14 +275,14 @@ export default function ProfileClientContent({
                 setIsEditing(false);
                 setError("");
               }}
-              className="rounded-xl border border-white/10 px-5 py-3 text-sm font-semibold text-slate-400 transition hover:bg-white/5"
+              className="rounded-xl border border-white/10 px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-400 transition hover:bg-white/5 cursor-pointer"
             >
               Cancel
             </button>
             <button
               onClick={handleSave}
               disabled={isLoading}
-              className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
+              className="rounded-xl bg-blue-600 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-blue-500 disabled:opacity-50 cursor-pointer shadow-md"
             >
               {isLoading ? "Saving..." : "Save Details"}
             </button>
@@ -273,17 +291,17 @@ export default function ProfileClientContent({
       )}
 
       {success && (
-        <div className="mt-6 rounded-2xl border border-green-500/20 bg-green-500/10 p-4 text-sm text-green-400 font-semibold">
+        <div className="mt-6 rounded-2xl border border-green-500/25 bg-green-500/10 p-4 text-sm text-green-400 font-semibold">
           🎉 {success}
         </div>
       )}
 
       {/* Badges and Milestones Section */}
-      <section className="mt-10">
+      <section className="mt-12">
         <div>
-          <p className="text-sm font-semibold text-indigo-400">Milestones</p>
-          <h2 className="text-2xl font-bold mt-1">Badges & Achievements</h2>
-          <p className="text-slate-400 text-sm mt-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-indigo-400">Milestones</p>
+          <h2 className="text-2xl font-black mt-1">Badges & Achievements</h2>
+          <p className="text-slate-400 text-xs mt-1">
             Unlock achievements by completing topics, notes, PYQs, and maintaining daily study streaks.
           </p>
         </div>
@@ -296,25 +314,25 @@ export default function ProfileClientContent({
                 key={achievement.id}
                 className={`rounded-2xl border p-5 transition relative overflow-hidden flex flex-col justify-between ${
                   isUnlocked
-                    ? "border-indigo-500/30 bg-indigo-500/[0.03] glass-panel-interactive"
-                    : "border-white/5 bg-slate-950/30 opacity-60"
+                    ? "border-indigo-500/30 bg-indigo-500/[0.03] shadow-[0_0_12px_rgba(99,102,241,0.08)] opacity-100 hover:border-indigo-500/50"
+                    : "border-white/5 bg-slate-950/20 opacity-35"
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="text-3xl">{achievement.icon}</span>
                     {isUnlocked ? (
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-green-400 border border-green-500/30 bg-green-500/10 px-2 py-0.5 rounded-full">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-green-400 border border-green-500/30 bg-green-500/10 px-2.5 py-0.5 rounded-full">
                         Unlocked
                       </span>
                     ) : (
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 border border-white/5 bg-white/5 px-2 py-0.5 rounded-full">
-                        Locked
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 border border-white/5 bg-white/5 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                        <Lock className="h-2.5 w-2.5" /> Locked
                       </span>
                     )}
                   </div>
                   <h3 className="mt-4 text-base font-bold text-slate-200">{achievement.title}</h3>
-                  <p className="mt-1.5 text-xs leading-5 text-slate-400">{achievement.description}</p>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">{achievement.description}</p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[10px] font-semibold">
                   <span className="text-slate-500">Reward</span>
@@ -327,32 +345,33 @@ export default function ProfileClientContent({
       </section>
 
       {/* Learning Progress Overview */}
-      <section className="mt-10 rounded-3xl border border-white/10 p-6 sm:p-8 glass-panel">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <section className="mt-12 rounded-3xl border border-white/10 p-6 sm:p-8 bg-slate-900/40 relative">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between relative z-10">
           <div>
-            <p className="text-sm font-semibold text-blue-400">Learning Progress</p>
-            <h2 className="mt-2 text-2xl font-bold">Your Complete Study Progress</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-400">Learning Progress</p>
+            <h2 className="mt-2 text-2xl font-bold text-white">Your Complete Study Progress</h2>
+            <p className="mt-2 max-w-2xl text-xs text-slate-400 leading-relaxed">
               Progress includes completed topics, notes, attempted MCQs and completed previous year questions.
             </p>
           </div>
-          <p className={`text-5xl font-bold ${isOverallComplete ? "text-green-400" : "text-blue-400"}`}>
+          <p className={`text-5xl font-black shrink-0 ${isOverallComplete ? "text-emerald-400" : "text-blue-400"}`}>
             {overallProgress}%
           </p>
         </div>
 
         {/* Progress Bar */}
-        <div className="mt-8">
+        <div className="mt-8 relative z-10">
           <div className="mb-3 flex items-center justify-between gap-4">
-            <p className="text-sm font-medium text-slate-300">Overall Resource Progress</p>
-            <p className={`text-sm font-semibold ${isOverallComplete ? "text-green-400" : "text-blue-400"}`}>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Overall Resource Progress</p>
+            <p className={`text-xs font-bold ${isOverallComplete ? "text-emerald-400" : "text-blue-400"}`}>
               {completedResources} / {totalResources}
             </p>
           </div>
-          <div className="h-3 overflow-hidden rounded-full bg-white/10">
+          <div className="h-3 overflow-hidden rounded-full bg-slate-950 border border-white/5">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                isOverallComplete ? "bg-green-500" : "bg-blue-500"
+                isOverallComplete ? "bg-green-500 shadow-[0_0_12px_rgba(16,185,129,0.3)]" : "bg-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.3)]"
               }`}
               style={{ width: `${overallProgress}%` }}
             />
@@ -360,64 +379,66 @@ export default function ProfileClientContent({
         </div>
 
         {/* Overall Statistics */}
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 p-5 glass-panel">
-            <p className="text-sm text-slate-500">Total Resources</p>
-            <p className="mt-2 text-3xl font-bold">{totalResources}</p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-3 relative z-10">
+          <div className="rounded-2xl border border-white/10 p-5 bg-[#0B1220]/50 shadow-inner">
+            <p className="text-[10px] uppercase font-bold text-slate-500">Total Resources</p>
+            <p className="mt-2 text-3xl font-black text-white">{totalResources}</p>
           </div>
-          <div className="rounded-2xl border border-green-500/10 bg-green-500/[0.04] p-5 glass-panel">
-            <p className="text-sm text-slate-500">Completed</p>
-            <p className="mt-2 text-3xl font-bold text-green-400">{completedResources}</p>
+          <div className="rounded-2xl border border-green-500/20 bg-green-500/[0.03] p-5 shadow-inner">
+            <p className="text-[10px] uppercase font-bold text-slate-500">Completed</p>
+            <p className="mt-2 text-3xl font-black text-emerald-400">{completedResources}</p>
           </div>
-          <div className="rounded-2xl border border-blue-500/10 bg-blue-500/[0.04] p-5 glass-panel">
-            <p className="text-sm text-slate-500">Remaining</p>
-            <p className="mt-2 text-3xl font-bold text-blue-400">{remainingResources}</p>
+          <div className="rounded-2xl border border-blue-500/20 bg-blue-500/[0.03] p-5 shadow-inner">
+            <p className="text-[10px] uppercase font-bold text-slate-500">Remaining</p>
+            <p className="mt-2 text-3xl font-black text-blue-400">{remainingResources}</p>
           </div>
         </div>
       </section>
 
       {/* Resource Breakdown */}
-      <section className="mt-10">
+      <section className="mt-12">
         <div>
-          <p className="text-sm font-semibold text-blue-400">Progress Breakdown</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-blue-400">Progress Breakdown</p>
           <h2 className="mt-2 text-2xl font-bold">Learning Activity</h2>
         </div>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { title: "Topics", icon: "📚", completed: completedTopics, total: totalTopics },
-            { title: "Notes", icon: "📝", completed: completedNotes, total: totalNotes },
-            { title: "MCQs", icon: "✅", completed: completedMcqs, total: totalMcqs },
-            { title: "PYQs", icon: "📄", completed: completedPyqs, total: totalPyqs },
+            { title: "Topics", icon: <BookOpen className="h-5 w-5" />, completed: completedTopics, total: totalTopics },
+            { title: "Notes", icon: <FileText className="h-5 w-5" />, completed: completedNotes, total: totalNotes },
+            { title: "MCQs", icon: <CheckCircle2 className="h-5 w-5" />, completed: completedMcqs, total: totalMcqs },
+            { title: "PYQs", icon: <Award className="h-5 w-5" />, completed: completedPyqs, total: totalPyqs },
           ].map((resource) => {
             const resProgress = resource.total > 0 ? Math.round((resource.completed / resource.total) * 100) : 0;
             const resComplete = resource.total > 0 && resProgress === 100;
             return (
               <div
                 key={resource.title}
-                className={`rounded-2xl border p-6 ${
-                  resComplete ? "border-green-500/20 bg-green-500/[0.04] glass-panel" : "border-white/10 glass-panel"
+                className={`rounded-2xl border p-6 transition duration-200 arch-card-interactive ${
+                  resComplete ? "border-green-500/30 bg-green-500/[0.03]" : "border-white/10 bg-[#0B1220]/40"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-xl text-xl ${
-                      resComplete ? "bg-green-500/10 text-green-400" : "bg-blue-600/10 text-blue-400"
+                    className={`flex h-12 w-12 items-center justify-center rounded-xl border transition ${
+                      resComplete 
+                        ? "bg-green-500/10 text-green-400 border-green-500/20" 
+                        : "bg-white/5 text-blue-400 border-white/10"
                     }`}
                   >
-                    {resComplete ? "✓" : resource.icon}
+                    {resComplete ? <CheckCircle2 className="h-5 w-5 text-green-400" /> : resource.icon}
                   </div>
                   <span className={`text-sm font-bold ${resComplete ? "text-green-400" : "text-blue-400"}`}>
                     {resProgress}%
                   </span>
                 </div>
-                <h3 className="mt-5 text-lg font-bold">{resource.title}</h3>
-                <p className="mt-2 text-sm text-slate-500">
+                <h3 className="mt-5 text-lg font-bold text-white">{resource.title}</h3>
+                <p className="mt-1 text-xs text-slate-500 font-semibold">
                   {resource.completed} of {resource.total} completed
                 </p>
-                <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
+                <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-950 border border-white/5">
                   <div
-                    className={`h-full rounded-full ${resComplete ? "bg-green-500" : "bg-blue-500"}`}
+                    className={`h-full rounded-full ${resComplete ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.3)]" : "bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.3)]"}`}
                     style={{ width: `${resProgress}%` }}
                   />
                 </div>
@@ -430,7 +451,7 @@ export default function ProfileClientContent({
       {/* Semester wise list */}
       <section className="mt-12">
         <div>
-          <p className="text-sm font-semibold text-blue-400">Academic Progress</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-blue-400">Academic Progress</p>
           <h2 className="mt-2 text-2xl font-bold">Semester-wise Progress</h2>
         </div>
 
@@ -440,15 +461,15 @@ export default function ProfileClientContent({
               <Link
                 key={semester.id}
                 href={`/semester/${semester.number}`}
-                className="group rounded-2xl border border-white/10 p-6 transition glass-panel-interactive hover:border-blue-500/50 hover:bg-white/[0.03]"
+                className="group rounded-2xl border border-white/10 p-6 transition duration-200 bg-[#0B1220]/40 arch-card-interactive"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-sm font-semibold text-blue-400">Semester {semester.number}</p>
-                    <h3 className="mt-2 text-xl font-bold transition group-hover:text-blue-400">{semester.title}</h3>
+                    <p className="text-xs font-bold uppercase tracking-wider text-blue-400">Semester {semester.number}</p>
+                    <h3 className="mt-2 text-xl font-bold transition text-white group-hover:text-blue-400">{semester.title}</h3>
                   </div>
                 </div>
-                <p className="mt-5 text-sm font-semibold text-blue-400">View Semester →</p>
+                <p className="mt-5 text-xs font-bold uppercase tracking-wider text-blue-400 group-hover:text-blue-300 transition">View Semester →</p>
               </Link>
             );
           })}
@@ -458,30 +479,30 @@ export default function ProfileClientContent({
       {/* Account Info Cards */}
       <section className="mt-12">
         <div>
-          <p className="text-sm font-semibold text-blue-400">Account Details</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-blue-400">Account Details</p>
           <h2 className="mt-2 text-2xl font-bold">Your Information</h2>
         </div>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { icon: "👤", label: "Full Name", value: user.fullName },
-            { icon: "🎓", label: "Registration Number", value: user.registrationNumber },
-            { icon: "👥", label: "Section", value: user.section },
-            { icon: "📅", label: "Admission Year", value: String(user.admissionYear) },
-            { icon: "🔥", label: "Daily Study Streak", value: `${user.streakCount} Days` },
-            { icon: "✨", label: "Earned XP Points", value: `${user.xpPoints} XP` },
-            { icon: "📱", label: "Mobile Number", value: user.mobileNumber },
-            { icon: "🛡️", label: "Account Role", value: user.role === "ADMIN" ? "Administrator" : "Student" },
-            { icon: "📅", label: "Member Since", value: memberSince },
-          ].map((item) => (
-            <div key={item.label} className="rounded-2xl border border-white/10 bg-white/5 p-6 glass-panel-interactive">
+            { icon: <User className="h-5 w-5 text-blue-400" />, label: "Full Name", value: user.fullName },
+            { icon: <Trophy className="h-5 w-5 text-amber-400" />, label: "Registration Number", value: user.registrationNumber },
+            { icon: <Users className="h-5 w-5 text-indigo-400" />, label: "Section", value: user.section },
+            { icon: <Calendar className="h-5 w-5 text-purple-400" />, label: "Admission Year", value: String(user.admissionYear) },
+            { icon: <Flame className="h-5 w-5 text-orange-400" />, label: "Daily Study Streak", value: `${user.streakCount} Days` },
+            { icon: <Sparkles className="h-5 w-5 text-cyan-400" />, label: "Earned XP Points", value: `${user.xpPoints} XP` },
+            { icon: <Smartphone className="h-5 w-5 text-emerald-400" />, label: "Mobile Number", value: user.mobileNumber || "Not Linked" },
+            { icon: <Shield className="h-5 w-5 text-rose-400" />, label: "Account Role", value: user.role === "ADMIN" ? "Administrator" : "Student" },
+            { icon: <Calendar className="h-5 w-5 text-slate-400" />, label: "Member Since", value: memberSince },
+          ].map((item, idx) => (
+            <div key={idx} className="rounded-2xl border border-white/10 bg-slate-900/40 p-6 transition duration-200 arch-card-interactive">
               <div className="flex items-start gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-xl">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-white">
                   {item.icon}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm text-slate-500">{item.label}</p>
-                  <p className="mt-2 break-words font-semibold text-slate-200">{item.value}</p>
+                  <p className="text-[10px] uppercase font-bold text-slate-500">{item.label}</p>
+                  <p className="mt-2 break-words font-semibold text-slate-200 text-sm leading-relaxed">{item.value}</p>
                 </div>
               </div>
             </div>
@@ -493,15 +514,15 @@ export default function ProfileClientContent({
       <section className="mt-12 rounded-3xl border border-blue-500/20 bg-gradient-to-br from-blue-600/10 via-white/[0.03] to-transparent p-6 sm:p-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-blue-400">Account Security</p>
-            <h2 className="mt-2 text-xl font-bold">Keep your account secure</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-400">Account Security</p>
+            <h2 className="mt-2 text-xl font-bold text-white">Keep your account secure</h2>
+            <p className="mt-2 max-w-2xl text-xs text-slate-400 leading-relaxed">
               Use a strong password and never share your login credentials with anyone.
             </p>
           </div>
           <Link
             href="/profile/change-password"
-            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
+            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-blue-600 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-blue-500 shadow-md cursor-pointer"
           >
             Change Password →
           </Link>
@@ -509,8 +530,11 @@ export default function ProfileClientContent({
       </section>
 
       <div className="mt-8">
-        <Link href="/dashboard" className="text-sm font-semibold text-blue-400 transition hover:text-blue-300">
-          ← Back to Dashboard
+        <Link 
+          href="/dashboard" 
+          className="text-xs font-bold uppercase tracking-wider text-blue-400 transition hover:text-blue-300 flex items-center gap-1.5"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to Dashboard
         </Link>
       </div>
     </div>

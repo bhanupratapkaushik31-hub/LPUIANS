@@ -52,7 +52,7 @@ export default async function AdminAnnouncementsPage() {
   }));
 
   return (
-    <main className="min-h-screen bg-slate-950 px-6 py-12 text-white">
+    <main className="min-h-screen text-white px-6 py-12">
       <AnnouncementManager initialAnnouncements={serializedAnnouncements} />
     </main>
   );

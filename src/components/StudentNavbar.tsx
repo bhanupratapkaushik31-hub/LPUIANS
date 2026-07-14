@@ -6,6 +6,7 @@ import {
   useRouter,
 } from "next/navigation";
 import { useState, useEffect } from "react";
+import { LayoutDashboard, User, Shield, LogOut, Loader2 } from "lucide-react";
 
 type StudentNavbarProps = {
   role?: string;
@@ -15,9 +16,7 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const [isLoggingOut, setIsLoggingOut] =
-    useState(false);
-
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [loadedRole, setLoadedRole] = useState<string | undefined>(undefined);
 
   useEffect(() => {
@@ -38,10 +37,8 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
 
   // Active navigation states
   const isDashboard = pathname === "/dashboard";
-
-  const isProfile =
-    pathname === "/profile" ||
-    pathname.startsWith("/profile/");
+  const isProfile = pathname === "/profile" || pathname.startsWith("/profile/");
+  const isAdmin = pathname.startsWith("/admin");
 
   async function handleLogout() {
     if (isLoggingOut) {
@@ -51,49 +48,40 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
     setIsLoggingOut(true);
 
     try {
-      const response = await fetch(
-        "/api/auth/logout",
-        {
-          method: "POST",
-        }
-      );
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
 
       if (!response.ok) {
-        throw new Error(
-          "Failed to log out"
-        );
+        throw new Error("Failed to log out");
       }
 
       router.replace("/login");
       router.refresh();
     } catch (error) {
-      console.error(
-        "Logout error:",
-        error
-      );
-
+      console.error("Logout error:", error);
       setIsLoggingOut(false);
     }
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/75 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/75 backdrop-blur-xl text-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
         {/* Logo / Brand */}
         <Link
           href="/dashboard"
           className="group flex items-center gap-3"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0a1b33] text-sm font-bold text-white transition group-hover:bg-[#0a152d]">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sm font-black text-[#030712] shadow-md transition group-hover:scale-105 group-hover:bg-slate-100">
             LP
           </div>
 
           <div>
-            <p className="font-display font-bold tracking-tight text-[#0a1b33]">
+            <p className="font-display font-bold tracking-tight text-white">
               LPUIANS
             </p>
 
-            <p className="hidden text-xs text-slate-500 sm:block font-medium">
+            <p className="hidden text-xs text-slate-400 sm:block font-medium">
               Student Learning Platform
             </p>
           </div>
@@ -104,13 +92,13 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
           {/* Dashboard */}
           <Link
             href="/dashboard"
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition ${
               isDashboard
-                ? "bg-[#0a1b33] text-white shadow-sm"
-                : "text-slate-600 hover:bg-slate-100 hover:text-[#0a1b33]"
+                ? "bg-blue-600 text-white shadow-md shadow-blue-600/10"
+                : "text-slate-300 hover:bg-white/5 hover:text-white"
             }`}
           >
-            <span>🏠</span>
+            <LayoutDashboard className="h-4 w-4" />
             <span className="hidden sm:inline">
               Dashboard
             </span>
@@ -119,13 +107,13 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
           {/* Profile */}
           <Link
             href="/profile"
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition ${
               isProfile
-                ? "bg-[#0a1b33] text-white shadow-sm"
-                : "text-slate-600 hover:bg-slate-100 hover:text-[#0a1b33]"
+                ? "bg-blue-600 text-white shadow-md shadow-blue-600/10"
+                : "text-slate-300 hover:bg-white/5 hover:text-white"
             }`}
           >
-            <span>👤</span>
+            <User className="h-4 w-4" />
             <span className="hidden sm:inline">
               Profile
             </span>
@@ -135,9 +123,13 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
           {activeRole === "ADMIN" && (
             <Link
               href="/admin"
-              className="flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100/80"
+              className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold uppercase tracking-wider transition ${
+                isAdmin
+                  ? "bg-purple-600 text-white shadow-md shadow-purple-600/10"
+                  : "text-slate-300 hover:bg-white/5 hover:text-white border border-purple-500/20 bg-purple-500/5"
+              }`}
             >
-              <span>⚙️</span>
+              <Shield className="h-4 w-4" />
               <span className="hidden sm:inline">
                 Admin Panel
               </span>
@@ -149,9 +141,13 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
             type="button"
             onClick={handleLogout}
             disabled={isLoggingOut}
-            className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 transition hover:border-red-300 hover:bg-red-100/80 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-red-400 transition hover:bg-red-500/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
-            <span>↪</span>
+            {isLoggingOut ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <LogOut className="h-4 w-4" />
+            )}
 
             <span className="hidden sm:inline">
               {isLoggingOut

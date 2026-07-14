@@ -70,7 +70,7 @@ export default function ChangeUserRoleButton({
         <button
           type="button"
           disabled
-          className="cursor-not-allowed rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-500"
+          className="cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-bold text-slate-400"
         >
           Current Admin
         </button>
@@ -84,7 +84,7 @@ export default function ChangeUserRoleButton({
         type="button"
         onClick={handleRoleChange}
         disabled={isLoading}
-        className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-4 py-2 text-sm font-semibold text-blue-400 transition hover:bg-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100/80 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-sm"
       >
         {isLoading
           ? "Updating..."
@@ -94,7 +94,7 @@ export default function ChangeUserRoleButton({
       </button>
 
       {error && (
-        <p className="text-xs text-red-400">
+        <p className="text-xs font-semibold text-red-600">
           {error}
         </p>
       )}

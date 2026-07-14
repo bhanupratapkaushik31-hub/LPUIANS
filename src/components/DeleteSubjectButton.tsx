@@ -54,7 +54,7 @@ export default function DeleteSubjectButton({
       type="button"
       onClick={handleDelete}
       disabled={isDeleting}
-      className="rounded-lg border border-red-500/30 px-4 py-2 text-sm font-semibold text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+      className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-600 transition hover:bg-red-100/80 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-sm"
     >
       {isDeleting ? "Deleting..." : "Delete"}
     </button>

@@ -74,9 +74,9 @@ export default function NoteProgressButton({
       type="button"
       onClick={toggleProgress}
       disabled={loading}
-      className={`mt-6 inline-flex items-center justify-center rounded-lg px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+      className={`mt-6 inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer ${
         completed
-          ? "border border-green-500/30 bg-green-500/10 text-green-400 hover:bg-green-500/20"
+          ? "border border-green-200 bg-green-50 text-green-700 hover:bg-green-100/80"
           : "bg-blue-600 text-white hover:bg-blue-500"
       }`}
     >

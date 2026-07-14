@@ -277,18 +277,15 @@ export default async function SubjectPage({
     totalResources > 0;
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      {/* Student Navigation */}
+    <div className="min-h-screen text-white">
       <StudentNavbar role={session?.role} />
 
-      {/* Main Content */}
-      <main className="px-6 py-12">
+      <main className="px-6 py-10 sm:py-12">
         <div className="mx-auto max-w-6xl">
-
           {/* Back Button */}
           <Link
             href={`/semester/${subject.semester.number}`}
-            className="text-sm font-medium text-blue-400 transition hover:text-blue-300"
+            className="text-xs font-bold uppercase tracking-wider text-blue-400 transition hover:text-blue-300 flex items-center gap-1.5"
           >
             ← Back to {subject.semester.title}
           </Link>
@@ -298,35 +295,34 @@ export default async function SubjectPage({
           =================================== */}
 
           <section
-            className={`mt-10 overflow-hidden rounded-3xl border p-8 sm:p-10 glass-panel ${
+            className={`mt-10 overflow-hidden rounded-3xl border p-8 sm:p-10 shadow-2xl relative ${
               isSubjectComplete
-                ? "border-green-500/20 bg-gradient-to-br from-green-500/10 via-slate-900/50 to-transparent"
-                : "border-blue-500/20 bg-gradient-to-br from-blue-600/15 via-slate-900/50 to-transparent"
+                ? "border-green-500/20 bg-green-500/[0.03]"
+                : "border-white/10 bg-[#0B1220]/60"
             }`}
           >
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+            <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between relative z-10">
 
               <div className="max-w-3xl">
                 <p
-                  className={`text-sm font-semibold ${
-                    isSubjectComplete
-                      ? "text-green-400"
-                      : "text-blue-400"
+                  className={`text-xs font-bold uppercase tracking-wider ${
+                    isSubjectComplete ? "text-green-400" : "text-blue-400"
                   }`}
                 >
                   {subject.code}
                 </p>
 
-                <h1 className="mt-3 text-4xl font-bold sm:text-5xl">
+                <h1 className="mt-3 text-4xl font-black text-white sm:text-5xl">
                   {subject.name}
                 </h1>
 
-                <p className="mt-3 text-slate-400">
+                <p className="mt-2 text-xs text-slate-400 font-semibold">
                   {subject.semester.title}
                 </p>
 
                 {subject.description && (
-                  <p className="mt-6 max-w-3xl leading-7 text-slate-300">
+                  <p className="mt-6 max-w-3xl leading-relaxed text-slate-300 text-xs font-medium">
                     {subject.description}
                   </p>
                 )}
@@ -335,26 +331,24 @@ export default async function SubjectPage({
               {/* Header Statistics */}
               <div className="grid shrink-0 grid-cols-2 gap-3">
 
-                <div className="min-w-32 rounded-2xl border border-white/10 bg-slate-950/50 p-5">
-                  <p className="text-sm text-slate-400">
+                <div className="min-w-32 rounded-xl border border-white/5 bg-white/5 p-5 text-center shadow-inner">
+                  <p className="text-[10px] uppercase font-bold text-slate-500">
                     Resources
                   </p>
 
-                  <p className="mt-2 text-3xl font-bold text-blue-400">
+                  <p className="mt-2 text-3xl font-black text-white">
                     {totalResources}
                   </p>
                 </div>
 
-                <div className="min-w-32 rounded-2xl border border-white/10 bg-slate-950/50 p-5">
-                  <p className="text-sm text-slate-400">
+                <div className="min-w-32 rounded-xl border border-white/5 bg-white/5 p-5 text-center shadow-inner">
+                  <p className="text-[10px] uppercase font-bold text-slate-500">
                     Progress
                   </p>
 
                   <p
-                    className={`mt-2 text-3xl font-bold ${
-                      isSubjectComplete
-                        ? "text-green-400"
-                        : "text-blue-400"
+                    className={`mt-2 text-3xl font-black ${
+                      isSubjectComplete ? "text-emerald-400" : "text-blue-400"
                     }`}
                   >
                     {subjectProgress}%
@@ -362,6 +356,7 @@ export default async function SubjectPage({
                 </div>
 
               </div>
+
             </div>
           </section>
 
@@ -369,31 +364,27 @@ export default async function SubjectPage({
               SUBJECT PROGRESS OVERVIEW
           =================================== */}
 
-          <section className="mt-8 rounded-2xl border border-white/10 p-6 sm:p-8 glass-panel">
-
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <section className="mt-8 rounded-2xl border border-white/10 bg-[#0B1220]/60 p-6 sm:p-8 shadow-2xl relative">
+            <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between relative z-10">
 
               <div>
-                <p className="text-sm font-semibold text-blue-400">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-400">
                   Subject Progress
                 </p>
 
-                <h2 className="mt-2 text-2xl font-bold">
+                <h2 className="mt-2 text-2xl font-bold text-white">
                   Your Overall Progress
                 </h2>
 
-                <p className="mt-2 text-sm text-slate-400">
-                  {completedResources} of{" "}
-                  {totalResources} resources
-                  completed
+                <p className="mt-2 text-xs text-slate-400 font-semibold">
+                  {completedSubjectResources} of {totalSubjectResources} resources completed
                 </p>
               </div>
 
               <p
-                className={`text-5xl font-bold ${
-                  isSubjectComplete
-                    ? "text-green-400"
-                    : "text-blue-400"
+                className={`text-5xl font-black ${
+                  isSubjectComplete ? "text-emerald-400" : "text-blue-400"
                 }`}
               >
                 {subjectProgress}%
@@ -401,98 +392,51 @@ export default async function SubjectPage({
 
             </div>
 
-            {/* Overall Progress Bar */}
-            <div className="mt-7">
-
-              <div className="mb-2 flex items-center justify-between gap-4">
-                <p className="text-sm font-medium text-slate-300">
-                  Overall Subject Progress
-                </p>
-
-                <p
-                  className={`text-sm font-semibold ${
-                    isSubjectComplete
-                      ? "text-green-400"
-                      : "text-blue-400"
-                  }`}
-                >
-                  {completedResources} /{" "}
-                  {totalResources}
-                </p>
-              </div>
-
-              <div className="h-3 overflow-hidden rounded-full bg-white/10">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    isSubjectComplete
-                      ? "bg-green-500"
-                      : "bg-blue-500"
-                  }`}
-                  style={{
-                    width: `${subjectProgress}%`,
-                  }}
-                />
-              </div>
-
-              {isSubjectComplete && (
-                <p className="mt-4 text-sm font-semibold text-green-400">
-                  🎉 Excellent! You have completed
-                  all resources in this subject.
-                </p>
-              )}
-
+            {/* Progress Bar */}
+            <div className="mt-6 h-3 overflow-hidden rounded-full bg-slate-950 border border-white/5 relative z-10">
+              <div
+                className={`h-full rounded-full transition-all duration-500 ${
+                  isSubjectComplete ? "bg-green-500 shadow-[0_0_12px_rgba(16,185,129,0.3)]" : "bg-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.3)]"
+                }`}
+                style={{
+                  width: `${subjectProgress}%`,
+                }}
+              />
             </div>
 
-            {/* ===================================
-                RESOURCE BREAKDOWN
-            =================================== */}
-
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-
+            {/* Resource Breakdown */}
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 relative z-10">
               {/* Topics */}
-              <div className="rounded-xl border border-white/10 p-4 glass-panel">
-                <p className="text-xs text-slate-500">
-                  Topics
-                </p>
-
-                <p className="mt-2 text-xl font-bold">
-                  {completedTopics} / {totalTopics}
+              <div className="rounded-xl border border-white/5 bg-white/5 p-4 text-center shadow-inner">
+                <p className="text-[10px] uppercase font-bold text-slate-500">Topics</p>
+                <p className="mt-1.5 text-lg font-black text-white">
+                  {completedTopicIds.size} / {allTopicIds.length}
                 </p>
               </div>
 
               {/* Notes */}
-              <div className="rounded-xl border border-white/10 p-4 glass-panel">
-                <p className="text-xs text-slate-500">
-                  Notes
-                </p>
-
-                <p className="mt-2 text-xl font-bold">
-                  {completedNotes} / {totalNotes}
+              <div className="rounded-xl border border-white/5 bg-white/5 p-4 text-center shadow-inner">
+                <p className="text-[10px] uppercase font-bold text-slate-500">Notes</p>
+                <p className="mt-1.5 text-lg font-black text-white">
+                  {completedNoteIds.size} / {allNoteIds.length}
                 </p>
               </div>
 
               {/* MCQs */}
-              <div className="rounded-xl border border-white/10 p-4 glass-panel">
-                <p className="text-xs text-slate-500">
-                  MCQs
-                </p>
-
-                <p className="mt-2 text-xl font-bold">
-                  {completedMCQs} / {totalMCQs}
+              <div className="rounded-xl border border-white/5 bg-white/5 p-4 text-center shadow-inner">
+                <p className="text-[10px] uppercase font-bold text-slate-500">MCQs</p>
+                <p className="mt-1.5 text-lg font-black text-white">
+                  {completedMcqIds.size} / {allMCQIds.length}
                 </p>
               </div>
 
               {/* PYQs */}
-              <div className="rounded-xl border border-white/10 p-4 glass-panel">
-                <p className="text-xs text-slate-500">
-                  PYQs
-                </p>
-
-                <p className="mt-2 text-xl font-bold">
-                  {completedPYQs} / {totalPYQs}
+              <div className="rounded-xl border border-white/5 bg-white/5 p-4 text-center shadow-inner">
+                <p className="text-[10px] uppercase font-bold text-slate-500">PYQs</p>
+                <p className="mt-1.5 text-lg font-black text-white">
+                  {completedPyqIds.size} / {allPYQIds.length}
                 </p>
               </div>
-
             </div>
 
           </section>
@@ -503,30 +447,28 @@ export default async function SubjectPage({
 
           <section className="mt-12">
 
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-white/5 pb-4">
 
               <div>
-                <p className="text-sm font-medium text-blue-400">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-400">
                   Study Content
                 </p>
 
-                <h2 className="mt-2 text-3xl font-bold">
+                <h2 className="mt-2 text-3xl font-bold text-white">
                   Course Units
                 </h2>
 
-                <p className="mt-3 text-slate-400">
-                  Select a unit to access topics,
-                  notes, MCQs and previous year
-                  questions.
+                <p className="mt-1 text-xs text-slate-400">
+                  Select a unit to access topics, notes, MCQs and previous year questions.
                 </p>
               </div>
 
-              <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-3">
-                <p className="text-sm text-slate-400">
+              <div className="rounded-xl border border-white/10 bg-slate-900/40 px-5 py-3 shadow-inner text-right">
+                <p className="text-[10px] uppercase font-bold text-slate-500">
                   Total Units
                 </p>
 
-                <p className="mt-1 text-2xl font-bold">
+                <p className="mt-1 text-2xl font-black text-white">
                   {subject.units.length}
                 </p>
               </div>
@@ -541,100 +483,31 @@ export default async function SubjectPage({
               <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
                 {subject.units.map((unit) => {
+                  const unitTopicIds = unit.topics.map((topic) => topic.id);
+                  const unitNoteIds = unit.notes.map((note) => note.id);
+                  const unitMCQIds = unit.mcqs.map((mcq) => mcq.id);
+                  const unitPYQIds = unit.pyqs.map((pyq) => pyq.id);
 
-                  // -------------------------------
-                  // UNIT RESOURCE IDS
-                  // -------------------------------
+                  const unitTotalResources = unitTopicIds.length + unitNoteIds.length + unitMCQIds.length + unitPYQIds.length;
 
-                  const unitTopicIds =
-                    unit.topics.map(
-                      (topic) => topic.id
-                    );
+                  const unitCompletedTopics = unitTopicIds.filter((id) => completedTopicIds.has(id)).length;
+                  const unitCompletedNotes = unitNoteIds.filter((id) => completedNoteIds.has(id)).length;
+                  const unitCompletedMCQs = unitMCQIds.filter((id) => completedMcqIds.has(id)).length;
+                  const unitCompletedPYQs = unitPYQIds.filter((id) => completedPyqIds.has(id)).length;
 
-                  const unitNoteIds =
-                    unit.notes.map(
-                      (note) => note.id
-                    );
+                  const unitCompletedResources = unitCompletedTopics + unitCompletedNotes + unitCompletedMCQs + unitCompletedPYQs;
 
-                  const unitMCQIds =
-                    unit.mcqs.map(
-                      (mcq) => mcq.id
-                    );
-
-                  const unitPYQIds =
-                    unit.pyqs.map(
-                      (pyq) => pyq.id
-                    );
-
-                  // -------------------------------
-                  // UNIT TOTAL RESOURCES
-                  // -------------------------------
-
-                  const unitTotalResources =
-                    unitTopicIds.length +
-                    unitNoteIds.length +
-                    unitMCQIds.length +
-                    unitPYQIds.length;
-
-                  // -------------------------------
-                  // UNIT COMPLETED RESOURCES
-                  // -------------------------------
-
-                  const unitCompletedTopics =
-                    unitTopicIds.filter(
-                      (id) =>
-                        completedTopicIds.has(id)
-                    ).length;
-
-                  const unitCompletedNotes =
-                    unitNoteIds.filter(
-                      (id) =>
-                        completedNoteIds.has(id)
-                    ).length;
-
-                  const unitCompletedMCQs =
-                    unitMCQIds.filter(
-                      (id) =>
-                        completedMCQIds.has(id)
-                    ).length;
-
-                  const unitCompletedPYQs =
-                    unitPYQIds.filter(
-                      (id) =>
-                        completedPYQIds.has(id)
-                    ).length;
-
-                  const unitCompletedResources =
-                    unitCompletedTopics +
-                    unitCompletedNotes +
-                    unitCompletedMCQs +
-                    unitCompletedPYQs;
-
-                  // -------------------------------
-                  // UNIT PROGRESS
-                  // -------------------------------
-
-                  const unitProgress =
-                    unitTotalResources > 0
-                      ? Math.round(
-                          (unitCompletedResources /
-                            unitTotalResources) *
-                            100
-                        )
-                      : 0;
-
-                  const isUnitComplete =
-                    unitProgress === 100 &&
-                    unitTotalResources > 0;
+                  const unitProgress = unitTotalResources > 0 ? Math.round((unitCompletedResources / unitTotalResources) * 100) : 0;
+                  const isUnitComplete = unitProgress === 100 && unitTotalResources > 0;
 
                   return (
                     <Link
                       key={unit.id}
                       href={`/unit/${unit.id}`}
-                      className={`group flex flex-col rounded-2xl border p-6 transition duration-200 glass-panel-interactive ${
+                      className={`group flex flex-col rounded-2xl border p-6 transition duration-200 arch-card-interactive ${
                         isUnitComplete
-                          ? "border-green-500/20 bg-green-500/[0.04] hover:border-green-500/50"
-                          : "border-white/10 hover:border-blue-500/50"
+                          ? "border-green-500/30 bg-green-500/[0.03] hover:border-green-500/50 shadow-md shadow-green-500/[0.02]"
+                          : "border-white/10 bg-[#0B1220]/40 hover:border-blue-500/30 shadow-md"
                       }`}
                     >
 
@@ -642,28 +515,23 @@ export default async function SubjectPage({
                       <div className="flex items-start justify-between gap-4">
 
                         <div
-                          className={`flex h-12 w-12 items-center justify-center rounded-xl text-xl font-bold ${
+                          className={`flex h-12 w-12 items-center justify-center rounded-xl text-lg font-black transition ${
                             isUnitComplete
-                              ? "bg-green-500/20 text-green-400"
-                              : "bg-blue-600/20 text-blue-400"
+                              ? "bg-green-500/10 text-green-400 border border-green-500/20"
+                              : "bg-white/5 text-blue-400 border border-white/10 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600"
                           }`}
                         >
-                          {isUnitComplete
-                            ? "✓"
-                            : unit.number}
+                          {isUnitComplete ? "✓" : unit.number}
                         </div>
 
                         <span
-                          className={`rounded-full border px-3 py-1 text-xs font-medium ${
+                          className={`rounded-full border px-3 py-1 text-[10px] font-bold ${
                             isUnitComplete
                               ? "border-green-500/20 bg-green-500/10 text-green-400"
-                              : "border-white/10 bg-slate-950/50 text-slate-400"
+                              : "border-white/10 bg-white/5 text-slate-300"
                           }`}
                         >
-                          {unitTotalResources}{" "}
-                          {unitTotalResources === 1
-                            ? "Resource"
-                            : "Resources"}
+                          {unitTotalResources} {unitTotalResources === 1 ? "Resource" : "Resources"}
                         </span>
 
                       </div>
@@ -672,27 +540,23 @@ export default async function SubjectPage({
                       <div className="mt-5">
 
                         <p
-                          className={`text-sm font-semibold ${
-                            isUnitComplete
-                              ? "text-green-400"
-                              : "text-blue-400"
+                          className={`text-[10px] font-bold uppercase tracking-wider ${
+                            isUnitComplete ? "text-green-400" : "text-blue-400"
                           }`}
                         >
                           Unit {unit.number}
                         </p>
 
                         <h3
-                          className={`mt-2 text-xl font-bold transition ${
-                            isUnitComplete
-                              ? "text-green-400"
-                              : "group-hover:text-blue-400"
+                          className={`mt-2 text-lg font-bold transition ${
+                            isUnitComplete ? "text-green-400" : "group-hover:text-blue-400 text-white"
                           }`}
                         >
                           {unit.title}
                         </h3>
 
                         {unit.description && (
-                          <p className="mt-3 line-clamp-3 text-sm leading-6 text-slate-400">
+                          <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-400">
                             {unit.description}
                           </p>
                         )}
@@ -703,19 +567,17 @@ export default async function SubjectPage({
                           UNIT PROGRESS
                       =================================== */}
 
-                      <div className="mt-6 rounded-xl border border-white/10 bg-slate-950/40 p-4">
+                      <div className="mt-6 rounded-2xl border border-white/5 bg-slate-950/40 p-4 shadow-inner">
 
                         <div className="flex items-center justify-between gap-4">
 
-                          <p className="text-xs font-medium text-slate-400">
+                          <p className="text-[10px] uppercase font-bold text-slate-500">
                             Unit Progress
                           </p>
 
                           <p
-                            className={`text-sm font-bold ${
-                              isUnitComplete
-                                ? "text-green-400"
-                                : "text-blue-400"
+                            className={`text-xs font-bold ${
+                              isUnitComplete ? "text-green-400" : "text-blue-400"
                             }`}
                           >
                             {unitProgress}%
@@ -723,12 +585,10 @@ export default async function SubjectPage({
 
                         </div>
 
-                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
+                        <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-950 border border-white/5">
                           <div
                             className={`h-full rounded-full transition-all duration-500 ${
-                              isUnitComplete
-                                ? "bg-green-500"
-                                : "bg-blue-500"
+                              isUnitComplete ? "bg-green-500" : "bg-blue-500"
                             }`}
                             style={{
                               width: `${unitProgress}%`,
@@ -736,10 +596,8 @@ export default async function SubjectPage({
                           />
                         </div>
 
-                        <p className="mt-3 text-xs text-slate-500">
-                          {unitCompletedResources} of{" "}
-                          {unitTotalResources} resources
-                          completed
+                        <p className="mt-2.5 text-[10px] text-slate-500 font-semibold">
+                          {unitCompletedResources} of {unitTotalResources} resources completed
                         </p>
 
                       </div>
@@ -748,49 +606,45 @@ export default async function SubjectPage({
                           CONTENT COUNTS
                       =================================== */}
 
-                      <div className="mt-6 grid grid-cols-2 gap-2">
+                      <div className="mt-6 grid grid-cols-2 gap-2 text-slate-300">
 
-                        <div className="rounded-lg bg-slate-950/50 p-3">
-                          <p className="text-xs text-slate-500">
+                        <div className="rounded-xl border border-white/5 bg-white/5 p-3 shadow-inner">
+                          <p className="text-[9px] uppercase font-bold text-slate-500">
                             Topics
                           </p>
 
-                          <p className="mt-1 font-bold">
-                            {unitCompletedTopics} /{" "}
-                            {unit._count.topics}
+                          <p className="mt-1 text-xs font-bold text-white">
+                            {unitCompletedTopics} / {unit._count.topics}
                           </p>
                         </div>
 
-                        <div className="rounded-lg bg-slate-950/50 p-3">
-                          <p className="text-xs text-slate-500">
+                        <div className="rounded-xl border border-white/5 bg-white/5 p-3 shadow-inner">
+                          <p className="text-[9px] uppercase font-bold text-slate-500">
                             Notes
                           </p>
 
-                          <p className="mt-1 font-bold">
-                            {unitCompletedNotes} /{" "}
-                            {unit._count.notes}
+                          <p className="mt-1 text-xs font-bold text-white">
+                            {unitCompletedNotes} / {unit._count.notes}
                           </p>
                         </div>
 
-                        <div className="rounded-lg bg-slate-950/50 p-3">
-                          <p className="text-xs text-slate-500">
+                        <div className="rounded-xl border border-white/5 bg-white/5 p-3 shadow-inner">
+                          <p className="text-[9px] uppercase font-bold text-slate-500">
                             MCQs
                           </p>
 
-                          <p className="mt-1 font-bold">
-                            {unitCompletedMCQs} /{" "}
-                            {unit._count.mcqs}
+                          <p className="mt-1 text-xs font-bold text-white">
+                            {unitCompletedMCQs} / {unit._count.mcqs}
                           </p>
                         </div>
 
-                        <div className="rounded-lg bg-slate-950/50 p-3">
-                          <p className="text-xs text-slate-500">
+                        <div className="rounded-xl border border-white/5 bg-white/5 p-3 shadow-inner">
+                          <p className="text-[9px] uppercase font-bold text-slate-500">
                             PYQs
                           </p>
 
-                          <p className="mt-1 font-bold">
-                            {unitCompletedPYQs} /{" "}
-                            {unit._count.pyqs}
+                          <p className="mt-1 text-xs font-bold text-white">
+                            {unitCompletedPYQs} / {unit._count.pyqs}
                           </p>
                         </div>
 
@@ -798,15 +652,11 @@ export default async function SubjectPage({
 
                       {/* Open Unit */}
                       <p
-                        className={`mt-auto pt-6 text-sm font-semibold ${
-                          isUnitComplete
-                            ? "text-green-400"
-                            : "text-blue-400"
+                        className={`mt-6 text-xs font-bold uppercase tracking-wider flex items-center gap-1 ${
+                          isUnitComplete ? "text-green-400" : "text-blue-400 group-hover:text-blue-300"
                         }`}
                       >
-                        {isUnitComplete
-                          ? "Open Unit · Completed ✓"
-                          : "Open Unit →"}
+                        {isUnitComplete ? "Open Unit · Completed ✓" : "Open Unit →"}
                       </p>
 
                     </Link>
@@ -818,15 +668,14 @@ export default async function SubjectPage({
 
             {/* No Units */}
             {subject.units.length === 0 && (
-              <div className="mt-8 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] p-10 text-center">
+              <div className="mt-8 rounded-2xl border border-dashed border-white/10 p-12 text-center bg-white/[0.01]">
 
-                <h3 className="text-xl font-bold">
+                <h3 className="text-base font-bold text-white">
                   No Units Available
                 </h3>
 
-                <p className="mt-3 text-slate-400">
-                  Units have not been added to
-                  this subject yet.
+                <p className="mt-2 text-xs text-slate-500">
+                  Units have not been added to this subject yet.
                 </p>
 
               </div>

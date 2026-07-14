@@ -22,6 +22,8 @@ model User {
   streakCount        Int               @default(0)
   lastActiveDate     String?           // Format: "YYYY-MM-DD"
   achievements       UserAchievement[]
+  bugReports         BugReport[]
+  feedbacks          Feedback[]
 }
 
 model Semester {
@@ -223,3 +225,35 @@ model Announcement {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model BugReport {
+  id               String   @id @default(cuid())
+  title            String
+  description      String
+  category         String
+  pagePath         String
+  stepsToReproduce String?
+  status           String   @default("New")
+  userId           String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Feedback {
+  id        String   @id @default(cuid())
+  message   String
+  category  String
+  rating    Int
+  userId    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+

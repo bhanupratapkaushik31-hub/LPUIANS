@@ -293,65 +293,46 @@ export default async function UnitPage({
   const resources = [
     {
       title: "Topics",
-      description:
-        "Study the concepts and detailed learning content of this unit.",
+      description: "Study the concepts and detailed learning content of this unit.",
       icon: "📚",
       count: totalTopics,
-      countLabel:
-        totalTopics === 1
-          ? "Topic"
-          : "Topics",
+      countLabel: totalTopics === 1 ? "Topic" : "Topics",
       href: `/unit/${unit.id}/topics`,
       action: "Explore Topics",
       progress: topicProgress,
       completed: completedTopics,
       total: totalTopics,
     },
-
     {
       title: "Notes",
-      description:
-        "Read study notes and access learning material for this unit.",
+      description: "Read study notes and access learning material for this unit.",
       icon: "📝",
       count: totalNotes,
-      countLabel:
-        totalNotes === 1
-          ? "Note"
-          : "Notes",
+      countLabel: totalNotes === 1 ? "Note" : "Notes",
       href: `/unit/${unit.id}/notes`,
       action: "View Notes",
       progress: noteProgress,
       completed: completedNotes,
       total: totalNotes,
     },
-
     {
       title: "MCQ Practice",
-      description:
-        "Test your understanding with multiple-choice practice questions.",
+      description: "Test your understanding with multiple-choice practice questions.",
       icon: "✅",
       count: totalMCQs,
-      countLabel:
-        totalMCQs === 1
-          ? "Question"
-          : "Questions",
+      countLabel: totalMCQs === 1 ? "Question" : "Questions",
       href: `/unit/${unit.id}/mcqs`,
       action: "Start Practice",
       progress: mcqProgress,
       completed: completedMCQs,
       total: totalMCQs,
     },
-
     {
       title: "Previous Year Questions",
-      description:
-        "Practice previous year questions and prepare for examinations.",
+      description: "Practice previous year questions and prepare for examinations.",
       icon: "📄",
       count: totalPYQs,
-      countLabel:
-        totalPYQs === 1
-          ? "Paper"
-          : "Papers",
+      countLabel: totalPYQs === 1 ? "Paper" : "Papers",
       href: `/unit/${unit.id}/pyqs`,
       action: "View PYQs",
       progress: pyqProgress,
@@ -360,372 +341,198 @@ export default async function UnitPage({
     },
   ];
 
+  const isUnitComplete = unitProgress === 100 && totalTrackableResources > 0;
+
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      {/* Student Navigation */}
+    <div className="min-h-screen text-white">
       <StudentNavbar role={session?.role} />
 
-      {/* Main Content */}
-      <main className="px-6 py-12">
+      <main className="px-6 py-10 sm:py-12">
         <div className="mx-auto max-w-6xl">
 
           {/* Back Button */}
           <Link
-            href={`/subject/${encodeURIComponent(
-              unit.subject.code
-            )}`}
-            className="text-sm font-medium text-blue-400 transition hover:text-blue-300"
+            href={`/subject/${encodeURIComponent(unit.subject.code)}`}
+            className="text-xs font-bold uppercase tracking-wider text-blue-400 transition hover:text-blue-300 flex items-center gap-1.5"
           >
             ← Back to {unit.subject.code}
           </Link>
 
-          {/* ===================================
-              UNIT HEADER
-          =================================== */}
-
-          <section className="mt-8 overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-blue-600/15 via-slate-900/50 to-transparent p-7 sm:p-10 glass-panel">
-            <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          {/* UNIT HEADER */}
+          <section className={`mt-8 overflow-hidden rounded-3xl border p-7 sm:p-10 shadow-2xl relative ${
+            isUnitComplete ? "border-green-500/20 bg-green-500/[0.03]" : "border-white/10 bg-[#0B1220]/60"
+          }`}>
+            <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between relative z-10">
 
               <div className="max-w-3xl">
-                <p className="text-sm font-semibold uppercase tracking-wider text-blue-400">
-                  {unit.subject.code} ·{" "}
-                  {unit.subject.semester.title}
+                <p className={`text-xs font-bold uppercase tracking-wider ${isUnitComplete ? "text-green-400" : "text-blue-400"}`}>
+                  {unit.subject.code} · {unit.subject.semester.title}
                 </p>
 
-                <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">
-                  Unit {unit.number}:{" "}
-                  {unit.title}
+                <h1 className="mt-3 text-4xl font-black text-white sm:text-5xl">
+                  Unit {unit.number}: {unit.title}
                 </h1>
 
-                {unit.description ? (
-                  <p className="mt-4 max-w-2xl text-base leading-7 text-slate-400">
-                    {unit.description}
-                  </p>
-                ) : (
-                  <p className="mt-4 max-w-2xl text-base leading-7 text-slate-400">
-                    Explore topics, notes, MCQ
-                    practice and previous year
-                    questions for this unit.
-                  </p>
-                )}
+                <p className="mt-4 max-w-2xl text-xs leading-relaxed text-slate-400">
+                  {unit.description || "Explore topics, notes, MCQ practice and previous year questions for this unit."}
+                </p>
               </div>
 
-              {/* Unit Overview */}
-
+              {/* Unit Stats */}
               <div className="grid shrink-0 grid-cols-2 gap-3">
-
-                <div className="min-w-32 rounded-2xl border border-white/10 p-5 glass-panel">
-                  <p className="text-sm text-slate-400">
-                    Resources
-                  </p>
-
-                  <p className="mt-2 text-3xl font-bold text-blue-400">
-                    {totalResources}
-                  </p>
+                <div className="min-w-28 rounded-xl border border-white/5 bg-white/5 p-5 text-center shadow-inner">
+                  <p className="text-[10px] uppercase font-bold text-slate-500">Resources</p>
+                  <p className="mt-2 text-3xl font-black text-white">{totalResources}</p>
                 </div>
-
-                <div className="min-w-32 rounded-2xl border border-white/10 p-5 glass-panel">
-                  <p className="text-sm text-slate-400">
-                    Progress
-                  </p>
-
-                  <p
-                    className={`mt-2 text-3xl font-bold ${
-                      unitProgress === 100 &&
-                      totalTrackableResources > 0
-                        ? "text-green-400"
-                        : "text-blue-400"
-                    }`}
-                  >
+                <div className="min-w-28 rounded-xl border border-white/5 bg-white/5 p-5 text-center shadow-inner">
+                  <p className="text-[10px] uppercase font-bold text-slate-500">Progress</p>
+                  <p className={`mt-2 text-3xl font-black ${isUnitComplete ? "text-emerald-400" : "text-blue-400"}`}>
                     {unitProgress}%
                   </p>
                 </div>
-
               </div>
             </div>
           </section>
 
-          {/* ===================================
-              OVERALL UNIT PROGRESS
-          =================================== */}
-
-          <section className="mt-8 rounded-2xl border border-white/10 p-6 sm:p-8 glass-panel">
-
+          {/* OVERALL UNIT PROGRESS */}
+          <section className={`mt-6 rounded-2xl border p-6 sm:p-8 shadow-xl relative ${
+            isUnitComplete ? "border-green-500/20 bg-green-500/[0.03]" : "border-white/10 bg-[#0B1220]/50"
+          }`}>
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-
               <div>
-                <p className="text-sm font-semibold text-blue-400">
+                <p className={`text-xs font-bold uppercase tracking-wider ${isUnitComplete ? "text-green-400" : "text-blue-400"}`}>
                   Unit Progress
                 </p>
-
-                <h2 className="mt-2 text-2xl font-bold">
-                  Your Overall Unit Progress
-                </h2>
-
-                <p className="mt-2 text-sm text-slate-400">
-                  {completedTrackableResources}{" "}
-                  of {totalTrackableResources}{" "}
-                  resources completed
+                <h2 className="mt-2 text-2xl font-bold text-white">Your Overall Unit Progress</h2>
+                <p className="mt-1 text-xs text-slate-400 font-semibold">
+                  {completedTrackableResources} of {totalTrackableResources} resources completed
                 </p>
               </div>
-
-              <p
-                className={`text-4xl font-bold ${
-                  unitProgress === 100 &&
-                  totalTrackableResources > 0
-                    ? "text-green-400"
-                    : "text-blue-400"
-                }`}
-              >
+              <p className={`text-4xl font-black ${isUnitComplete ? "text-emerald-400" : "text-blue-400"}`}>
                 {unitProgress}%
               </p>
-
             </div>
 
-            {/* Overall Progress Bar */}
-
-            <div className="mt-6 h-3 overflow-hidden rounded-full bg-white/10">
+            <div className="mt-5 h-3 overflow-hidden rounded-full bg-slate-950 border border-white/5">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
-                  unitProgress === 100 &&
-                  totalTrackableResources > 0
-                    ? "bg-green-500"
-                    : "bg-blue-500"
+                  isUnitComplete ? "bg-green-500 shadow-[0_0_12px_rgba(16,185,129,0.3)]" : "bg-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.3)]"
                 }`}
-                style={{
-                  width: `${unitProgress}%`,
-                }}
+                style={{ width: `${unitProgress}%` }}
               />
             </div>
 
-            {unitProgress === 100 &&
-              totalTrackableResources > 0 && (
-                <p className="mt-4 text-sm font-semibold text-green-400">
-                  🎉 Excellent! You have completed
-                  all resources in this unit.
-                </p>
-              )}
-
+            {isUnitComplete && (
+              <p className="mt-4 text-xs font-bold text-green-400">
+                🎉 Excellent! You have completed all resources in this unit.
+              </p>
+            )}
           </section>
 
-          {/* ===================================
-              LEARNING RESOURCES
-          =================================== */}
-
+          {/* LEARNING RESOURCES */}
           <section className="mt-12">
-
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-b border-white/5 pb-4">
               <div>
-                <p className="text-sm font-semibold text-blue-400">
-                  Study Resources
-                </p>
-
-                <h2 className="mt-2 text-3xl font-bold">
-                  What would you like to study?
-                </h2>
-
-                <p className="mt-3 text-slate-400">
-                  Choose a resource type to
-                  continue learning.
-                </p>
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-400">Study Resources</p>
+                <h2 className="mt-2 text-3xl font-bold text-white">What would you like to study?</h2>
+                <p className="mt-1 text-xs text-slate-400">Choose a resource type to continue learning.</p>
               </div>
-
-              <p className="text-sm text-slate-500">
-                {totalResources}{" "}
-                {totalResources === 1
-                  ? "resource"
-                  : "resources"}{" "}
-                available
+              <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">
+                {totalResources} {totalResources === 1 ? "resource" : "resources"} available
               </p>
-
             </div>
 
-            {/* ===================================
-                RESOURCE CARDS
-            =================================== */}
-
+            {/* RESOURCE CARDS */}
             <div className="mt-8 grid gap-5 sm:grid-cols-2">
-
               {resources.map((resource) => {
-
-                const isComplete =
-                  resource.progress === 100 &&
-                  resource.total > 0;
+                const isComplete = resource.progress === 100 && resource.total > 0;
 
                 return (
                   <Link
                     key={resource.title}
                     href={resource.href}
-                    className={`group flex min-h-64 flex-col rounded-2xl border p-6 transition duration-200 glass-panel-interactive sm:p-8 ${
+                    className={`group flex min-h-56 flex-col rounded-2xl border p-6 transition duration-200 arch-card-interactive sm:p-8 ${
                       isComplete
-                        ? "border-green-500/20 bg-green-500/[0.04] hover:border-green-500/50"
-                        : "border-white/10 hover:border-blue-500/50"
+                        ? "border-green-500/30 bg-green-500/[0.03] hover:border-green-500/50"
+                        : "border-white/10 bg-[#0B1220]/40 hover:border-blue-500/30"
                     }`}
                   >
-
                     {/* Card Header */}
-
                     <div className="flex items-start justify-between gap-4">
-
-                      <div
-                        className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl transition ${
-                          isComplete
-                            ? "bg-green-500/10 text-green-400"
-                            : "bg-blue-600/10 group-hover:bg-blue-600/20"
-                        }`}
-                      >
-                        {isComplete
-                          ? "✓"
-                          : resource.icon}
+                      <div className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl border transition ${
+                        isComplete
+                          ? "bg-green-500/10 text-green-400 border-green-500/20"
+                          : "bg-white/5 border-white/10 group-hover:bg-blue-600/20 group-hover:border-blue-500/30"
+                      }`}>
+                        {isComplete ? "✓" : resource.icon}
                       </div>
-
-                      <span
-                        className={`rounded-full border px-3 py-1 text-xs font-semibold ${
-                          isComplete
-                            ? "border-green-500/20 bg-green-500/10 text-green-400"
-                            : "border-blue-500/20 bg-blue-500/10 text-blue-400"
-                        }`}
-                      >
-                        {resource.count}{" "}
-                        {resource.countLabel}
+                      <span className={`rounded-full border px-3 py-1 text-[10px] font-bold ${
+                        isComplete
+                          ? "border-green-500/20 bg-green-500/10 text-green-400"
+                          : "border-white/10 bg-white/5 text-slate-300"
+                      }`}>
+                        {resource.count} {resource.countLabel}
                       </span>
-
                     </div>
 
                     {/* Card Content */}
-
-                    <h3
-                      className={`mt-6 text-2xl font-bold transition ${
-                        isComplete
-                          ? "text-green-400"
-                          : "group-hover:text-blue-400"
-                      }`}
-                    >
+                    <h3 className={`mt-6 text-2xl font-bold transition ${
+                      isComplete ? "text-green-400" : "group-hover:text-blue-400 text-white"
+                    }`}>
                       {resource.title}
                     </h3>
+                    <p className="mt-2 max-w-lg text-xs leading-relaxed text-slate-400">{resource.description}</p>
 
-                    <p className="mt-3 max-w-lg text-sm leading-6 text-slate-400">
-                      {resource.description}
-                    </p>
-
-                    {/* ===================================
-                        RESOURCE PROGRESS BAR
-                    =================================== */}
-
+                    {/* Progress Bar */}
                     <div className="mt-6">
-
                       <div className="flex items-center justify-between gap-4">
-
-                        <p className="text-xs text-slate-500">
-                          Your Progress
+                        <p className="text-[10px] uppercase font-bold text-slate-500">Your Progress</p>
+                        <p className={`text-[10px] font-bold ${isComplete ? "text-green-400" : "text-blue-400"}`}>
+                          {resource.completed} / {resource.total} · {resource.progress}%
                         </p>
-
-                        <p
-                          className={`text-xs font-semibold ${
-                            isComplete
-                              ? "text-green-400"
-                              : "text-blue-400"
-                          }`}
-                        >
-                          {resource.completed} /{" "}
-                          {resource.total} ·{" "}
-                          {resource.progress}%
-                        </p>
-
                       </div>
-
-                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
+                      <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-950 border border-white/5">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            isComplete
-                              ? "bg-green-500"
-                              : "bg-blue-500"
-                          }`}
-                          style={{
-                            width: `${resource.progress}%`,
-                          }}
+                          className={`h-full rounded-full transition-all duration-500 ${isComplete ? "bg-green-500" : "bg-blue-500"}`}
+                          style={{ width: `${resource.progress}%` }}
                         />
                       </div>
-
                     </div>
 
-                    {/* Open Resource */}
-
+                    {/* CTA */}
                     <div className="mt-auto pt-7">
-
-                      <p
-                        className={`text-sm font-semibold ${
-                          isComplete
-                            ? "text-green-400"
-                            : "text-blue-400"
-                        }`}
-                      >
-                        {isComplete
-                          ? `${resource.action} · Completed ✓`
-                          : `${resource.action} →`}
+                      <p className={`text-xs font-bold uppercase tracking-wider ${
+                        isComplete ? "text-green-400" : "text-blue-400 group-hover:text-blue-300"
+                      }`}>
+                        {isComplete ? `${resource.action} · Completed ✓` : `${resource.action} →`}
                       </p>
-
                     </div>
-
                   </Link>
                 );
               })}
-
             </div>
           </section>
 
-          {/* ===================================
-              RECOMMENDED LEARNING FLOW
-          =================================== */}
+          {/* RECOMMENDED LEARNING FLOW */}
+          <section className="mt-12 rounded-3xl border border-white/10 bg-slate-900/40 p-6 sm:p-8 shadow-2xl relative">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-400 relative z-10">Recommended Learning Flow</p>
+            <h2 className="mt-2 text-xl font-bold text-white relative z-10">Study → Revise → Practice → Prepare</h2>
 
-          <section className="mt-12 rounded-2xl border border-white/10 p-6 sm:p-8 glass-panel">
-
-            <p className="text-sm font-semibold text-blue-400">
-              Recommended Learning Flow
-            </p>
-
-            <h2 className="mt-2 text-xl font-bold">
-              Study → Revise → Practice →
-              Prepare
-            </h2>
-
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 relative z-10">
               {[
-                {
-                  number: "01",
-                  title: "Study Topics",
-                },
-                {
-                  number: "02",
-                  title: "Read Notes",
-                },
-                {
-                  number: "03",
-                  title: "Practice MCQs",
-                },
-                {
-                  number: "04",
-                  title: "Solve PYQs",
-                },
+                { number: "01", title: "Study Topics" },
+                { number: "02", title: "Read Notes" },
+                { number: "03", title: "Practice MCQs" },
+                { number: "04", title: "Solve PYQs" },
               ].map((step) => (
-                <div
-                  key={step.number}
-                  className="rounded-xl border border-white/10 p-4 glass-panel"
-                >
-                  <p className="text-xs font-bold text-blue-400">
-                    {step.number}
-                  </p>
-
-                  <p className="mt-2 text-sm font-semibold text-slate-200">
-                    {step.title}
-                  </p>
+                <div key={step.number} className="rounded-xl border border-white/10 bg-[#0B1220]/50 p-4 shadow-inner">
+                  <p className="text-[10px] font-bold text-blue-400">{step.number}</p>
+                  <p className="mt-2 text-sm font-bold text-white">{step.title}</p>
                 </div>
               ))}
-
             </div>
-
           </section>
 
         </div>

@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { FormEvent, useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { 
   Sparkles, 
   ArrowRight, 
   BookOpen, 
-  Layers, 
   CheckCircle2, 
   Award, 
   Flame, 
@@ -14,20 +15,43 @@ import {
   ChevronRight,
   Shield,
   Activity,
-  FileText
+  FileText,
+  Layers,
+  MessageSquare,
+  Bug,
+  Users,
+  Smartphone,
+  Play,
+  ChevronDown,
+  Eye,
+  EyeOff
 } from "lucide-react";
 
 type LandingClientContentProps = {
   isAuthenticated: boolean;
   userRole: string;
+  userFullName: string;
 };
+
+type ErrorField = "registrationNumber" | "password" | null;
 
 export default function LandingClientContent({
   isAuthenticated,
   userRole,
+  userFullName,
 }: LandingClientContentProps) {
   
+  const router = useRouter();
   const dashboardHref = userRole === "ADMIN" ? "/admin" : "/dashboard";
+
+  // Login form states
+  const [registrationNumber, setRegistrationNumber] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [errorField, setErrorField] = useState<ErrorField>(null);
+  const [isLoading, setIsLoading] = useState(false);
 
   const marqueeItems = [
     { label: "Syllabus Topics", icon: <BookOpen className="h-4 w-4 text-blue-500" /> },
@@ -40,151 +64,418 @@ export default function LandingClientContent({
     { label: "Interactive Search", icon: <Search className="h-4 w-4 text-purple-500" /> }
   ];
 
+  const triggerBugReport = () => {
+    window.dispatchEvent(new CustomEvent("open-bug-report"));
+  };
+
+  const triggerFeedback = () => {
+    window.dispatchEvent(new CustomEvent("open-feedback"));
+  };
+
+  const scrollToIntroduction = () => {
+    document.getElementById("introduction")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // Submit handler for inline login form
+  async function handleLoginSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isLoading) return;
+
+    setError("");
+    setSuccess("");
+    setErrorField(null);
+
+    const normalizedReg = registrationNumber.trim().toUpperCase();
+
+    if (!normalizedReg) {
+      setError("Registration number is required.");
+      setErrorField("registrationNumber");
+      return;
+    }
+
+    if (!password) {
+      setError("Password is required.");
+      setErrorField("password");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          registrationNumber: normalizedReg,
+          password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setError(data.message || data.error || "Login failed.");
+        if (data.field === "registrationNumber" || data.field === "password") {
+          setErrorField(data.field);
+        }
+        return;
+      }
+
+      setSuccess(`Welcome back, ${data.user.fullName}! Redirecting...`);
+
+      window.setTimeout(() => {
+        if (data.user?.role === "ADMIN") {
+          router.push("/admin");
+        } else {
+          router.push("/dashboard");
+        }
+        router.refresh();
+      }, 600);
+    } catch (err) {
+      console.error("Login request error:", err);
+      setError("Unable to connect to the server. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  function getFormInputClass(field: "registrationNumber" | "password") {
+    const base = "w-full rounded-xl border bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-slate-300 backdrop-blur-md focus:bg-white/10";
+    if (errorField === field) {
+      return `${base} border-red-500/70 focus:border-red-400 focus:ring-2 focus:ring-red-500/20`;
+    }
+    return `${base} border-white/20 focus:border-blue-400 focus:ring-2 focus:ring-blue-500/20`;
+  }
+
   return (
     <div className="relative w-full overflow-x-hidden bg-[#f9fafb] text-[#0a1b33] antialiased">
-      {/* Centered Large Hero Section Container */}
-      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="relative mx-auto mt-6 overflow-hidden rounded-[32px] sm:rounded-[48px] border border-slate-200/80 bg-white shadow-2xl shadow-slate-100/50 min-h-[580px] md:min-h-[640px] flex flex-col justify-between p-6 sm:p-12 md:p-16">
-          {/* Subtle animated light background shape */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[inherit]">
-            <div className="editorial-grid absolute inset-0 opacity-[0.8]" />
-            <div className="absolute -top-32 -right-32 w-[350px] h-[350px] rounded-full bg-gradient-to-tr from-blue-100/50 to-indigo-100/50 blur-3xl opacity-60" />
-            <div className="absolute -bottom-32 -left-32 w-[400px] h-[400px] rounded-full bg-gradient-to-br from-cyan-50/50 to-blue-50/50 blur-3xl opacity-60" />
-          </div>
+      
+      {/* 1. CINEMATIC LOGIN HERO SECTION (Fullscreen viewport) */}
+      <section className="relative w-full min-h-screen flex flex-col justify-between p-6 sm:p-12 text-white overflow-hidden bg-slate-950">
+        
+        {/* Background Looping MP4 Video */}
+        <video 
+          autoPlay 
+          loop 
+          muted 
+          playsInline 
+          className="absolute inset-0 w-full h-full object-cover z-0 brightness-[0.38] contrast-[1.05]"
+          style={{ objectPosition: "70% center" }}
+        >
+          <source 
+            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204221_5339e40b-e73d-4ab0-9c65-79c18c66fd50.mp4" 
+            type="video/mp4" 
+          />
+        </video>
 
-          {/* Top level minimal header inside the card */}
-          <div className="relative z-10 flex items-center justify-between w-full">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0a1b33] text-sm font-bold text-white shadow-md">
-                LP
-              </div>
-              <span className="font-display text-lg font-bold text-[#0a1b33]">LPUIANS</span>
-            </Link>
-            <div className="flex items-center gap-2">
-              {isAuthenticated ? (
-                <Link
-                  href={dashboardHref}
-                  className="rounded-full bg-[#0a1b33] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#0a152d] shadow-sm"
-                >
-                  Dashboard
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    href="/login"
-                    className="rounded-full px-4 py-2 text-xs font-semibold text-[#64748b] transition hover:text-[#0a1b33]"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/signup"
-                    className="rounded-full bg-[#0a1b33] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#0a152d] shadow-sm"
-                  >
-                    Start Free
-                  </Link>
-                </>
-              )}
+        {/* Ambient Dark Gradient Overlays */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-slate-950/20 to-[#0a1b33] z-10 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[450px] h-[450px] rounded-full bg-blue-500/10 blur-3xl z-10 pointer-events-none" />
+        <div className="absolute -bottom-32 -left-32 w-[450px] h-[450px] rounded-full bg-indigo-500/10 blur-3xl z-10 pointer-events-none" />
+
+        {/* Top Header Navigation Overlay */}
+        <header className="relative z-20 flex items-center justify-between w-full max-w-7xl mx-auto">
+          <Link href="/" className="flex items-center gap-2.5 group">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sm font-black text-[#0a1b33] shadow-md transition group-hover:scale-105">
+              LP
             </div>
-          </div>
+            <span className="font-display text-xl font-bold tracking-tight text-white">LPUIANS</span>
+          </Link>
+          
+          <nav className="hidden md:flex items-center gap-8 rounded-full border border-white/10 bg-white/5 px-6 py-2.5 backdrop-blur-md">
+            <a href="#introduction" className="text-xs font-semibold text-slate-300 hover:text-white transition">Platform</a>
+            <a href="#features" className="text-xs font-semibold text-slate-300 hover:text-white transition">Academic Resources</a>
+            <a href="#workflow" className="text-xs font-semibold text-slate-300 hover:text-white transition">How it Works</a>
+            <a href="#gamification" className="text-xs font-semibold text-slate-300 hover:text-white transition">Streaks & XP</a>
+          </nav>
 
-          {/* Hero Content */}
-          <div className="relative z-10 mx-auto max-w-3xl text-center my-12 md:my-16 flex flex-col items-center">
-            {/* Live indicator tag */}
+          <div className="flex items-center gap-3">
+            {isAuthenticated ? (
+              <Link
+                href={dashboardHref}
+                className="rounded-full bg-white px-5.5 py-2 text-xs font-bold text-[#0a1b33] transition hover:bg-slate-100 shadow-lg cursor-pointer"
+              >
+                Go to Dashboard
+              </Link>
+            ) : (
+              <Link
+                href="/signup"
+                className="rounded-full bg-white px-5.5 py-2 text-xs font-bold text-[#0a1b33] transition hover:bg-slate-100 shadow-lg cursor-pointer"
+              >
+                Create Account
+              </Link>
+            )}
+          </div>
+        </header>
+
+        {/* Main Hero Split Content Area */}
+        <div className="relative z-20 mx-auto w-full max-w-7xl my-auto px-4 md:grid md:grid-cols-12 md:items-center md:gap-16">
+          
+          {/* Left Column: Headline */}
+          <div className="md:col-span-7 text-left flex flex-col justify-center mb-10 md:mb-0">
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#64748b]"
+              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-300 backdrop-blur-sm w-fit"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-ping" />
-              LPUIANS V2 is Live
+              <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
+              LPU Student Resource Network
             </motion.div>
 
             <motion.h1 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="mt-6 font-display text-4xl font-extrabold tracking-tight text-[#0a1b33] sm:text-6xl md:text-7xl leading-[1.1]"
+              transition={{ duration: 0.6, delay: 0.15 }}
+              className="mt-6 font-display text-4xl font-black tracking-tight text-white sm:text-6xl md:text-7xl leading-[1.05]"
             >
-              Master Your Semester.<br />
-              <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 bg-clip-text text-transparent">
-                Build Your Future.
+              Master your semester.<br />
+              <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-cyan-300 bg-clip-text text-transparent">
+                Build your future.
               </span>
             </motion.h1>
 
             <motion.p 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="mt-6 max-w-xl text-sm leading-relaxed text-[#64748b] sm:text-base"
+              transition={{ duration: 0.6, delay: 0.25 }}
+              className="mt-8 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base"
             >
-              Everything you need to learn smarter — organized subjects, unit-wise topics, notes, MCQs, PYQs and intelligent progress tracking, all in one place.
+              Everything you need to learn smarter — organized subjects, unit-wise notes, interactive MCQ quizzes, previous year papers, and intelligent progress tracking.
             </motion.p>
+          </div>
 
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto"
+          {/* Right Column: Floating Glassmorphic Login Form / Welcome Card */}
+          <div className="md:col-span-5 flex justify-center md:justify-end">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="w-full max-w-md rounded-3xl border border-white/10 bg-white/10 p-6.5 sm:p-8 shadow-2xl backdrop-blur-xl transition hover:border-white/20"
             >
               {isAuthenticated ? (
-                <Link
-                  href={dashboardHref}
-                  className="w-full sm:w-auto rounded-full bg-[#0a1b33] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#0a152d] flex items-center justify-center gap-2 group shadow-lg shadow-slate-200"
-                >
-                  Access Dashboard
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                </Link>
+                /* Authenticated User Welcome Box */
+                <div className="text-center py-6">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-white text-3xl mb-5 border border-white/10">
+                    👋
+                  </div>
+                  <h2 className="text-2xl font-bold tracking-tight text-white">Welcome back</h2>
+                  <p className="mt-2 text-sm text-slate-300 font-semibold px-2">
+                    {userFullName}
+                  </p>
+                  <p className="mt-4 text-xs leading-relaxed text-slate-400 max-w-xs mx-auto">
+                    You are currently authenticated on this platform. Access your personalized study tracker, achievements, and courses inside.
+                  </p>
+                  <Link
+                    href={dashboardHref}
+                    className="mt-8 flex w-full items-center justify-center rounded-xl bg-white px-5 py-3.5 font-bold text-[#0a1b33] hover:bg-slate-100 transition shadow-lg cursor-pointer"
+                  >
+                    Go to Dashboard
+                  </Link>
+                </div>
               ) : (
-                <>
-                  <Link
-                    href="/signup"
-                    className="w-full sm:w-auto rounded-full bg-[#0a1b33] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#0a152d] flex items-center justify-center gap-2 group shadow-lg shadow-slate-200"
-                  >
-                    Start Learning
-                    <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
-                  </Link>
-                  <Link
-                    href="/login"
-                    className="w-full sm:w-auto rounded-full border border-slate-200 bg-white px-8 py-3 text-sm font-semibold text-[#64748b] hover:text-[#0a1b33] transition hover:bg-slate-50 flex items-center justify-center"
-                  >
-                    Explore Platform
-                  </Link>
-                </>
+                /* Logged Out Login Form */
+                <div>
+                  <div className="mb-6">
+                    <h2 className="text-2xl font-bold tracking-tight text-white">Student Sign In</h2>
+                    <p className="text-xs text-slate-400 mt-1">Enter your credentials to continue your study tracker.</p>
+                  </div>
+
+                  <form onSubmit={handleLoginSubmit} className="space-y-4">
+                    {error && (
+                      <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-3.5 text-xs font-semibold text-red-300">
+                        ✕ {error}
+                      </div>
+                    )}
+                    {success && (
+                      <div className="rounded-xl border border-green-500/25 bg-green-500/10 p-3.5 text-xs font-semibold text-green-300">
+                        ✓ {success}
+                      </div>
+                    )}
+
+                    {/* Registration Number */}
+                    <div>
+                      <label htmlFor="regNum" className="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                        Registration Number
+                      </label>
+                      <input
+                        id="regNum"
+                        type="text"
+                        required
+                        disabled={isLoading}
+                        value={registrationNumber}
+                        onChange={(e) => {
+                          setRegistrationNumber(e.target.value.toUpperCase());
+                          if (errorField === "registrationNumber") setErrorField(null);
+                          if (error) setError("");
+                        }}
+                        placeholder="e.g. 12204533"
+                        className={getFormInputClass("registrationNumber")}
+                        autoComplete="username"
+                        autoCapitalize="characters"
+                        spellCheck={false}
+                      />
+                    </div>
+
+                    {/* Password */}
+                    <div>
+                      <div className="flex items-center justify-between gap-4 mb-1.5">
+                        <label htmlFor="pass" className="block text-[10px] font-bold text-slate-300 uppercase tracking-wider">
+                          Password
+                        </label>
+                        <Link href="/forgot-password" className="text-[10px] font-bold text-blue-400 hover:underline">
+                          Forgot password?
+                        </Link>
+                      </div>
+                      <div className="relative">
+                        <input
+                          id="pass"
+                          type={showPassword ? "text" : "password"}
+                          required
+                          disabled={isLoading}
+                          value={password}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            if (errorField === "password") setErrorField(null);
+                            if (error) setError("");
+                          }}
+                          placeholder="••••••••"
+                          className={`${getFormInputClass("password")} pr-12`}
+                          autoComplete="current-password"
+                        />
+                        <button
+                          type="button"
+                          disabled={isLoading}
+                          onClick={() => setShowPassword(!showPassword)}
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition cursor-pointer p-0.5 rounded"
+                          aria-label={showPassword ? "Hide password" : "Show password"}
+                        >
+                          {showPassword ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-4.5 w-4.5" />}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Submit Button */}
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      className="w-full flex items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-500 py-3.5 text-sm font-bold text-white transition disabled:opacity-50 shadow-md cursor-pointer mt-6"
+                    >
+                      {isLoading ? (
+                        <span className="flex items-center gap-2">
+                          <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                          Logging in...
+                        </span>
+                      ) : (
+                        "Log In"
+                      )}
+                    </button>
+                  </form>
+
+                  {/* Create Account Link */}
+                  <div className="mt-5 border-t border-white/5 pt-4 text-center">
+                    <p className="text-xs text-slate-400 font-semibold">
+                      Don&apos;t have an account?{" "}
+                      <Link href="/signup" className="text-blue-400 hover:underline">
+                        Create Account
+                      </Link>
+                    </p>
+                  </div>
+                </div>
               )}
             </motion.div>
           </div>
 
-          {/* Floating Hero Navigation bar at the bottom inside card */}
-          <div className="relative z-10 mx-auto w-full max-w-xl pt-4">
-            <div className="glass-nav mx-auto flex items-center justify-between rounded-full px-5 py-2">
-              <a href="#features" className="text-xs font-semibold text-[#64748b] hover:text-[#0a1b33] transition">Features</a>
-              <a href="#workflow" className="text-xs font-semibold text-[#64748b] hover:text-[#0a1b33] transition">Workflow</a>
-              <a href="#gamification" className="text-xs font-semibold text-[#64748b] hover:text-[#0a1b33] transition">Analytics</a>
-              <div className="h-4 w-[1px] bg-slate-200" />
-              {isAuthenticated ? (
-                <Link href={dashboardHref} className="text-xs font-semibold text-blue-600 hover:text-blue-500 transition flex items-center gap-1">
-                  Learn <ChevronRight className="h-3 w-3" />
-                </Link>
-              ) : (
-                <Link href="/signup" className="text-xs font-semibold text-blue-600 hover:text-blue-500 transition flex items-center gap-1">
-                  Join Free <ChevronRight className="h-3 w-3" />
-                </Link>
-              )}
+        </div>
+
+        {/* Visual Scroll Cue */}
+        <div className="relative z-20 mx-auto flex flex-col items-center">
+          <button 
+            onClick={scrollToIntroduction}
+            className="group flex flex-col items-center gap-1.5 text-xs text-slate-400 hover:text-white transition cursor-pointer"
+          >
+            <span className="font-bold tracking-widest uppercase text-[10px]">Explore LPUIANS</span>
+            <ChevronDown className="h-5 w-5 animate-bounce text-blue-400" />
+          </button>
+        </div>
+      </section>
+
+      {/* 2. PLATFORM INTRODUCTION SECTION */}
+      <section id="introduction" className="py-28 bg-white border-b border-slate-100 scroll-mt-0">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="grid gap-16 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-7">
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">The Student Portal</p>
+              <h2 className="mt-4 font-display text-4xl font-extrabold text-[#0a1b33] sm:text-5xl tracking-tight leading-tight">
+                Designed by Students, Built for Excellence.
+              </h2>
+              <p className="mt-6 text-slate-500 text-base leading-relaxed">
+                LPUIANS is a learning environment created by students to consolidate, refine, and structure the academic curriculum for Semester 1 to Semester 4. By structuring syllabus requirements into linear topic cards and practice modules, we remove the confusion of loose PDFs, broken drives, and messy chat threads.
+              </p>
+              <div className="mt-10 grid gap-6 sm:grid-cols-2">
+                <div className="flex gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+                    <Shield className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-[#0a1b33]">Verified Curriculum</h4>
+                    <p className="mt-1 text-xs text-slate-500 leading-relaxed">Study contents matches standard syllabus codes perfectly.</p>
+                  </div>
+                </div>
+                <div className="flex gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+                    <Activity className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-[#0a1b33]">Progress Audits</h4>
+                    <p className="mt-1 text-xs text-slate-500 leading-relaxed">View unit-wise completion statistics in real-time.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="lg:col-span-5 relative">
+              <div className="absolute -inset-4 rounded-3xl bg-slate-100/50 [mask-image:radial-gradient(ellipse_at_center,white,transparent)]" />
+              <div className="relative rounded-3xl border border-slate-200 bg-slate-50/50 p-6.5 shadow-xl backdrop-blur-sm sm:p-8">
+                <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-4">
+                  <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Core Platform Index</span>
+                  <span className="h-2.5 w-2.5 rounded-full bg-green-500 animate-pulse" />
+                </div>
+                <ul className="space-y-4 text-xs font-medium text-slate-600">
+                  <li className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                    <span>Complete syllabus mapping across four semesters</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                    <span>Comprehensive lecture notes & study resources</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                    <span>Self-evaluating MCQ practice sheets</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                    <span>Real exam previous years question sets</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                    <span>Daily streak counters & XP award systems</span>
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Seamless Infinite Resource Marquee */}
-      <section className="mt-12 overflow-hidden py-4 w-full relative">
-        {/* Mask overlay for smooth fades */}
+      {/* 3. WHAT STUDENTS CAN ACCESS (Resource Marquee) */}
+      <section className="py-10 bg-slate-50 border-b border-slate-200/50 overflow-hidden relative">
         <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#f9fafb] to-transparent z-10 pointer-events-none" />
         <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#f9fafb] to-transparent z-10 pointer-events-none" />
 
         <div className="marquee-container w-full">
           <div className="marquee-track gap-4">
-            {/* Primary List */}
             {marqueeItems.map((item, idx) => (
               <div
                 key={`m1-${idx}`}
@@ -194,7 +485,6 @@ export default function LandingClientContent({
                 <span className="text-xs font-semibold text-[#64748b]">{item.label}</span>
               </div>
             ))}
-            {/* Duplicated List for seamless infinite scroll */}
             {marqueeItems.map((item, idx) => (
               <div
                 key={`m2-${idx}`}
@@ -208,196 +498,291 @@ export default function LandingClientContent({
         </div>
       </section>
 
-      {/* Core Platform Features Section */}
-      <section id="features" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="text-center max-w-xl mx-auto">
-          <p className="text-xs font-bold uppercase tracking-widest text-blue-600">Core Features</p>
-          <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">Engineered for Academic Success</h2>
-          <p className="mt-3 text-slate-500 text-sm">
-            Everything you need to master your engineering curriculum in a sleek, unified desktop and mobile interface.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            {
-              title: "Concise Study Notes",
-              description: "Structured topics and unit-wise notes compiled specifically for computer science and engineering modules.",
-              icon: <BookOpen className="h-6 w-6 text-blue-600" />,
-            },
-            {
-              title: "Practice MCQ Quizzes",
-              description: "Practice multiple-choice questions with instant scoring feedback, explanations, and progress resetting.",
-              icon: <CheckCircle2 className="h-6 w-6 text-green-600" />,
-            },
-            {
-              title: "Previous Year Papers",
-              description: "Review past years' question papers to recognize repeat topics and exam pattern distributions.",
-              icon: <FileText className="h-6 w-6 text-indigo-600" />,
-            },
-            {
-              title: "Intelligent Progress",
-              description: "Track completion percentage across semesters, individual subjects, and resource cards in real-time.",
-              icon: <Activity className="h-6 w-6 text-emerald-600" />,
-            },
-            {
-              title: "Gamified Streaks & XP",
-              description: "Maintain active study streaks, earn XP, and unlock badges to stay motivated throughout the semester.",
-              icon: <Flame className="h-6 w-6 text-orange-600" />,
-            },
-            {
-              title: "Global Alerts Board",
-              description: "Stay updated with important notices, academic alerts, and class information published by platform admins.",
-              icon: <Sparkles className="h-6 w-6 text-purple-600" />,
-            }
-          ].map((feat, index) => (
-            <div
-              key={index}
-              className="arch-card-interactive p-6 flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-50 border border-slate-100">
-                  {feat.icon}
-                </div>
-                <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">{feat.title}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#64748b]">{feat.description}</p>
-              </div>
-              <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1">
-                Explore Module <ChevronRight className="h-3 w-3" />
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Learning Workflow Details */}
-      <section id="workflow" className="border-t border-slate-200/60 bg-white/50 py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">The Workflow</p>
-              <h2 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl leading-tight">
-                A Structured Study Plan for Every Subject
-              </h2>
-              <p className="mt-4 text-[#64748b] text-sm leading-relaxed">
-                No more scrambled PDFs and messy drive folders. LPUIANS organizes your academic workflow into linear modules so you always know what to study next.
-              </p>
-
-              <div className="mt-8 space-y-6">
-                {[
-                  { num: "01", title: "Study Topics", desc: "Read through concise structured content cards for all unit topics." },
-                  { num: "02", title: "Review Notes", desc: "Open comprehensive PDF guides compiled specifically for your course syllabus." },
-                  { num: "03", title: "Practice Questions", desc: "Test memory retention with interactive MCQ quizzes for every unit." },
-                  { num: "04", title: "Review PYQs", desc: "Solve previous years' papers to confirm concepts are solid before exams." }
-                ].map((step) => (
-                  <div key={step.num} className="flex gap-4">
-                    <span className="font-display text-xl font-bold text-indigo-300 shrink-0">{step.num}</span>
-                    <div>
-                      <h4 className="text-base font-bold text-[#0a1b33]">{step.title}</h4>
-                      <p className="text-xs text-[#64748b] mt-1">{step.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Premium architectural graphical element */}
-            <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-              <div className="arch-card p-6 md:p-8 relative overflow-hidden bg-gradient-to-br from-slate-50 to-white shadow-xl">
-                <div className="editorial-grid absolute inset-0 opacity-40" />
-                
-                <div className="relative z-10 space-y-5">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                    <span className="text-xs font-bold text-[#64748b] tracking-wider flex items-center gap-1.5">
-                      <Shield className="h-3.5 w-3.5 text-blue-500" /> Syllabus Tracker
-                    </span>
-                    <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Active</span>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex justify-between text-xs font-semibold">
-                      <span>CSE326 Internet Programming</span>
-                      <span className="text-indigo-600">80%</span>
-                    </div>
-                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                      <div className="h-full bg-indigo-600 rounded-full" style={{ width: "80%" }} />
-                    </div>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex justify-between text-xs font-semibold">
-                      <span>INT108 Python Basics</span>
-                      <span className="text-[#64748b]">25%</span>
-                    </div>
-                    <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                      <div className="h-full bg-[#0a1b33] rounded-full" style={{ width: "25%" }} />
-                    </div>
-                  </div>
-
-                  <div className="pt-2 flex items-center justify-between text-[10px] font-bold text-[#64748b]">
-                    <span>Total Semester Progress</span>
-                    <span className="text-emerald-500 flex items-center gap-1">
-                      Good Standing <CheckCircle2 className="h-3 w-3 text-emerald-500" />
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Gamification Highlight Section */}
-      <section id="gamification" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[32px] border border-slate-200/80 bg-[#0a1b33] text-white p-8 sm:p-12 md:p-16">
-          <div className="absolute inset-0 pointer-events-none opacity-10">
-            <div className="editorial-grid absolute inset-0" />
-          </div>
-
-          <div className="relative z-10 max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-400">Gamification Engine</p>
-            <h2 className="mt-3 font-display text-3xl font-extrabold sm:text-5xl leading-tight">
-              Study Daily. Unlock Achievements.<br />Accumulate XP.
-            </h2>
-            <p className="mt-4 text-slate-300 text-sm leading-relaxed max-w-xl">
-              Consistency is key to university success. Track your study habits timezone-safely with automated streaks, earn bonus XP point rewards for completed units, and build a premium profile filled with learning milestones.
-            </p>
-
-            <div className="mt-8 grid gap-4 grid-cols-2 sm:grid-cols-4">
-              {[
-                { title: "First Steps Badge", value: "Topic Finish", icon: "📚" },
-                { title: "PYQ Solver", value: "Papers Solved", icon: "📄" },
-                { title: "Daily Streak", value: "Asia/Kolkata Safe", icon: "🔥" },
-                { title: "Level Up", value: "XP Points System", icon: "✨" }
-              ].map((badge, idx) => (
-                <div key={idx} className="rounded-xl border border-white/10 bg-white/5 p-4 flex flex-col justify-between">
-                  <span className="text-2xl">{badge.icon}</span>
-                  <div>
-                    <h4 className="text-xs font-bold mt-3 text-slate-100">{badge.title}</h4>
-                    <p className="text-[10px] text-slate-400 mt-0.5">{badge.value}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Final Call to Action Section */}
-      <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
-        <div className="arch-card bg-slate-50 border border-slate-200/60 p-8 sm:p-12 md:p-16 text-center flex flex-col items-center">
-          <h2 className="font-display text-3xl font-extrabold sm:text-5xl text-[#0a1b33]">
-            Ready to Ace Your Semester?
+      {/* 4. EVERYTHING YOU NEED TO STUDY SMARTER (Bento Feature Grid) */}
+      <section id="features" className="py-28 max-w-7xl mx-auto px-6 lg:px-8 scroll-mt-6">
+        <div className="text-center max-w-2xl mx-auto">
+          <p className="text-xs font-bold uppercase tracking-widest text-blue-600">Platform Catalog</p>
+          <h2 className="mt-4 font-display text-4xl font-extrabold text-[#0a1b33] tracking-tight">
+            Everything You Need to Study Smarter
           </h2>
-          <p className="mt-4 text-[#64748b] text-sm max-w-md leading-relaxed">
-            Get instant access to organized, updated syllabus content, quizzes, and previous years' question papers compiled by LPU students.
+          <p className="mt-4 text-slate-500 text-sm leading-relaxed">
+            LPUIANS organizes your academic workflow into specialized modules, giving you complete clarity on subjects, topics, and exam preparation resources.
+          </p>
+        </div>
+
+        {/* Bento Grid */}
+        <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {/* Card 1: Subjects */}
+          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-blue-200 flex flex-col justify-between min-h-[260px]">
+            <div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+                <BookOpen className="h-6 w-6" />
+              </div>
+              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">Course Subjects</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                Browse through core academic course codes. Get access to detailed syllabus distributions and semester pathways.
+              </p>
+            </div>
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1">
+              Explore Subjects <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
+            </p>
+          </div>
+
+          {/* Card 2: Topics */}
+          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-indigo-200 flex flex-col justify-between min-h-[260px]">
+            <div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+                <Layers className="h-6 w-6" />
+              </div>
+              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">Unit-wise Topics</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                Every unit is divided into concise, easy-to-read topic cards. Zero in on exactly what you need to prepare for quizzes.
+              </p>
+            </div>
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1">
+              Browse Topics <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
+            </p>
+          </div>
+
+          {/* Card 3: Notes */}
+          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-amber-200 flex flex-col justify-between min-h-[260px]">
+            <div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
+                <FileText className="h-6 w-6" />
+              </div>
+              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">Comprehensive Notes</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                Download structured lecture files, study slides, and comprehensive notes files compiled by course-toppers.
+              </p>
+            </div>
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-amber-600 flex items-center gap-1">
+              Download Notes <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
+            </p>
+          </div>
+
+          {/* Card 4: MCQs */}
+          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-green-200 flex flex-col justify-between min-h-[260px]">
+            <div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-600 border border-green-100">
+                <CheckCircle2 className="h-6 w-6" />
+              </div>
+              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">MCQ Practice</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                Test your conceptual knowledge. Take dynamic quizzes with instant score audits and detailed answers.
+              </p>
+            </div>
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-green-600 flex items-center gap-1">
+              Start Quizzes <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
+            </p>
+          </div>
+
+          {/* Card 5: PYQs */}
+          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-cyan-200 flex flex-col justify-between min-h-[260px]">
+            <div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 border border-cyan-100">
+                <Award className="h-6 w-6" />
+              </div>
+              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">Previous Year Papers</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                Study real exam question sheets. Detect recurring topics, weights distributions, and final exam structures.
+              </p>
+            </div>
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-cyan-600 flex items-center gap-1">
+              Review Papers <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
+            </p>
+          </div>
+
+          {/* Card 6: Progress Tracking */}
+          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-emerald-200 flex flex-col justify-between min-h-[260px]">
+            <div>
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+                <Activity className="h-6 w-6" />
+              </div>
+              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">Intelligent Progress</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                Visual dashboards that update as you read topics, complete notes, finish quizzes, and master question sets.
+              </p>
+            </div>
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-emerald-600 flex items-center gap-1">
+              View Analytics <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. ACADEMIC RESOURCES SHOWCASE (How it Works / Linear Workflow) */}
+      <section id="workflow" className="py-28 bg-slate-50 border-y border-slate-200/50 scroll-mt-6">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="text-center max-w-xl mx-auto">
+            <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">The System</p>
+            <h2 className="mt-4 font-display text-4xl font-extrabold text-[#0a1b33] tracking-tight">
+              A Structured Study Flow
+            </h2>
+            <p className="mt-3 text-slate-500 text-sm leading-relaxed">
+              No more chaotic folders. Access curriculum resources in an orderly, logical pattern that drives real academic progress.
+            </p>
+          </div>
+
+          <div className="mt-16 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { step: "01", title: "Select Semester", desc: "Select Semesters 1 to 4 on your dashboard to see active subject lists." },
+              { step: "02", title: "Study Topics & Notes", desc: "Read unified topic sheets and download verified lecture note PDFs." },
+              { step: "03", title: "Practice MCQ Quizzes", desc: "Evaluate your study retention with chapter quizzes and instant scoring feedbacks." },
+              { step: "04", title: "Download PYQs", desc: "Review previous papers, notice exam patterns, and secure top CGPA marks." }
+            ].map((item, idx) => (
+              <div key={idx} className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <span className="font-display text-3xl font-black text-indigo-100 absolute top-4 right-4">{item.step}</span>
+                <h4 className="text-lg font-bold text-[#0a1b33] mt-4">{item.title}</h4>
+                <p className="text-xs text-slate-500 leading-relaxed mt-2">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. PROGRESS & GAMIFICATION SHOWCASE (Dark and Dramatic Theme) */}
+      <section id="gamification" className="py-28 bg-[#0a1b33] text-white relative overflow-hidden scroll-mt-6">
+        {/* Animated grid overlay */}
+        <div className="absolute inset-0 pointer-events-none opacity-[0.05]">
+          <div className="editorial-grid absolute inset-0" />
+        </div>
+        <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl" />
+        <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-indigo-500/10 blur-3xl" />
+
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+          <div className="grid gap-16 lg:grid-cols-12 items-center">
+            <div className="lg:col-span-6">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-blue-400">
+                <Flame className="h-3.5 w-3.5" /> GAMIFICATION ENGINE
+              </span>
+              <h2 className="mt-6 font-display text-4xl font-extrabold tracking-tight sm:text-5xl leading-tight text-white">
+                Study Daily. Unlock Achievements. Accumulate XP.
+              </h2>
+              <p className="mt-6 text-slate-300 text-sm leading-relaxed max-w-xl">
+                Stay motivated and accountable all semester. By logging in and study daily, you build active study streaks. Gain XP points as you finish notes, topics, and MCQs. Earn platform badges to reflect your progress!
+              </p>
+              <div className="mt-10 flex flex-wrap gap-4">
+                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4.5 py-3">
+                  <span className="text-xl">🔥</span>
+                  <div>
+                    <h5 className="text-xs font-bold text-slate-100">Study Streaks</h5>
+                    <p className="text-[10px] text-slate-400">Timezone-safe daily counter</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4.5 py-3">
+                  <span className="text-xl">✨</span>
+                  <div>
+                    <h5 className="text-xs font-bold text-slate-100">XP Points Rewards</h5>
+                    <p className="text-[10px] text-slate-400">For every unit completed</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="lg:col-span-6">
+              <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm sm:p-8">
+                <h4 className="text-base font-bold text-white border-b border-white/10 pb-4 mb-6">Learning Achievements</h4>
+                <div className="grid gap-4 grid-cols-2">
+                  {[
+                    { title: "First Steps", desc: "Read 1st Topic Card", icon: "📚" },
+                    { title: "Active Student", desc: "Log in 3 days straight", icon: "🔥" },
+                    { title: "Quiz Master", desc: "Score 100% on MCQ Practice", icon: "✅" },
+                    { title: "PYQ Collector", desc: "Study 5 Question Papers", icon: "📄" }
+                  ].map((ach, idx) => (
+                    <div key={idx} className="rounded-2xl border border-white/5 bg-white/[0.03] p-4 flex flex-col items-center text-center">
+                      <span className="text-3xl mb-3">{ach.icon}</span>
+                      <h5 className="text-xs font-bold text-slate-100">{ach.title}</h5>
+                      <p className="text-[9px] text-slate-400 mt-1">{ach.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. WHATSAPP COMMUNITY */}
+      <section id="community" className="py-28 max-w-7xl mx-auto px-6 lg:px-8 scroll-mt-6">
+        <div className="relative overflow-hidden rounded-[32px] border border-emerald-200/80 bg-emerald-50/30 p-8 sm:p-12 md:p-16">
+          <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-emerald-100/50 blur-3xl pointer-events-none" />
+          <div className="relative z-10 max-w-3xl">
+            <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">LPUIANS COMMUNITY</p>
+            <h2 className="mt-4 font-display text-3xl font-extrabold text-[#0a1b33] sm:text-5xl tracking-tight">
+              Learn together. Grow together.
+            </h2>
+            <p className="mt-4 text-slate-600 text-sm leading-relaxed max-w-xl">
+              Join the official LPUIANS student community to stay connected, receive important platform updates, discover shared learning resources, and study alongside fellow class students.
+            </p>
+            <div className="mt-8">
+              <a
+                href="https://chat.whatsapp.com/J5XPC0ANoAx4vqE7sRWHMq"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-500 px-8 py-3.5 text-sm font-bold text-white transition shadow-lg shadow-emerald-600/10 cursor-pointer"
+              >
+                Join WhatsApp Community
+                <ArrowRight className="h-4.5 w-4.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. LPUIANS YOUTUBE */}
+      <section className="py-28 bg-white border-t border-slate-100">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="rounded-[32px] border border-red-200 bg-red-50/20 p-8 sm:p-12 md:p-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
+            <div className="max-w-xl">
+              <p className="text-xs font-bold uppercase tracking-widest text-red-600">LEARN BEYOND THE PLATFORM</p>
+              <h2 className="mt-4 font-display text-3xl font-extrabold text-[#0a1b33] sm:text-4xl tracking-tight leading-tight">
+                Watch. Learn. Level up.
+              </h2>
+              <p className="mt-4 text-slate-600 text-sm leading-relaxed">
+                Explore LPUIANS video content, academic guidance tutorials, student study resources, and learning updates on our official YouTube channel.
+              </p>
+            </div>
+            
+            <div className="shrink-0 flex flex-col gap-4">
+              {/* Custom Poster Branded Graphic */}
+              <div className="relative w-64 h-36 rounded-2xl overflow-hidden border border-red-200 bg-slate-900 flex items-center justify-center shadow-lg group">
+                <div className="absolute inset-0 bg-gradient-to-tr from-red-600/20 to-indigo-900/40 z-10" />
+                <div className="absolute inset-0 bg-black/30 z-10" />
+                <div className="relative z-20 flex flex-col items-center gap-2">
+                  <div className="h-12 w-12 rounded-full bg-red-600 text-white flex items-center justify-center shadow-md transition group-hover:scale-110">
+                    <Play className="h-5 w-5 fill-white text-white ml-0.5" />
+                  </div>
+                  <span className="text-[10px] font-bold text-slate-200 uppercase tracking-widest">LPUIANS CHANNEL</span>
+                </div>
+              </div>
+              <a
+                href="https://www.youtube.com/@LPUIANS"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 hover:bg-red-500 px-6 py-3.5 text-xs font-bold text-white transition shadow-md cursor-pointer"
+              >
+                <Play className="h-4 w-4 fill-white text-white" /> Visit LPUIANS on YouTube
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FINAL CALL TO ACTION */}
+      <section className="py-28 max-w-7xl mx-auto px-6 lg:px-8">
+        <div className="rounded-[32px] border border-slate-200 bg-slate-50 p-8 sm:p-12 md:p-16 text-center flex flex-col items-center shadow-sm">
+          <h2 className="font-display text-4xl font-extrabold text-[#0a1b33] sm:text-5xl tracking-tight leading-tight">
+            Ready to Ace Your Semesters?
+          </h2>
+          <p className="mt-4 text-slate-500 text-sm max-w-md leading-relaxed">
+            Register your student account to sync streak counts, log XP rewards, access subjects, and save exam progress notes timezone-safely.
           </p>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+          <div className="mt-10 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
             {isAuthenticated ? (
               <Link
                 href={dashboardHref}
-                className="w-full sm:w-auto rounded-full bg-[#0a1b33] px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0a152d]"
+                className="w-full sm:w-auto rounded-full bg-[#0a1b33] hover:bg-[#0a152d] px-8 py-3.5 text-sm font-bold text-white transition shadow-lg cursor-pointer"
               >
                 Go to Dashboard
               </Link>
@@ -405,44 +790,103 @@ export default function LandingClientContent({
               <>
                 <Link
                   href="/signup"
-                  className="w-full sm:w-auto rounded-full bg-[#0a1b33] px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0a152d]"
+                  className="w-full sm:w-auto rounded-full bg-[#0a1b33] hover:bg-[#0a152d] px-8 py-3.5 text-sm font-bold text-white transition shadow-lg cursor-pointer"
                 >
                   Start Learning Now
                 </Link>
-                <Link
-                  href="/login"
-                  className="w-full sm:w-auto rounded-full border border-slate-200 bg-white px-8 py-3.5 text-sm font-semibold text-[#64748b] hover:text-[#0a1b33] hover:bg-slate-50 transition"
+                <button
+                  onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                  className="w-full sm:w-auto rounded-full border border-slate-200 bg-white hover:bg-slate-50 px-8 py-3.5 text-sm font-bold text-slate-600 hover:text-[#0a1b33] transition cursor-pointer"
                 >
                   Access My Account
-                </Link>
+                </button>
               </>
             )}
           </div>
         </div>
       </section>
 
-      {/* Premium minimal editorial footer */}
-      <footer className="border-t border-slate-200/60 bg-white py-12 text-center text-xs text-[#64748b]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between text-left">
-            <div>
-              <span className="font-display text-sm font-bold text-[#0a1b33]">LPUIANS</span>
-              <p className="text-[11px] text-slate-400 mt-1 max-w-xs leading-relaxed">
-                An original academic student portal designed to index learning notes, PYQs, and MCQs for LPU courses.
+      {/* 10. PREMIUM FOOTER */}
+      <footer className="border-t border-slate-200/80 bg-white py-16 text-xs text-[#64748b]">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="grid gap-12 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 text-left border-b border-slate-100 pb-12 mb-12">
+            
+            <div className="lg:col-span-2">
+              <Link href="/" className="flex items-center gap-2 group mb-4">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0a1b33] text-xs font-bold text-white shadow-sm">
+                  LP
+                </div>
+                <span className="font-display text-base font-bold text-[#0a1b33]">LPUIANS</span>
+              </Link>
+              <p className="text-[11px] text-slate-400 leading-relaxed max-w-xs">
+                A student-built catalog of structured syllabus notes, interactive MCQ quizzes, and previous years question papers compiled for LPU semesters.
               </p>
             </div>
-            <div className="flex gap-8 text-[11px] font-semibold">
-              <a href="#features" className="hover:text-[#0a1b33] transition">Features</a>
-              <a href="#workflow" className="hover:text-[#0a1b33] transition">Workflow</a>
-              <a href="#gamification" className="hover:text-[#0a1b33] transition">Analytics</a>
+            
+            <div>
+              <h5 className="font-bold text-[#0a1b33] uppercase tracking-wider text-[10px] mb-4">Explore</h5>
+              <ul className="space-y-3 font-semibold text-[11px]">
+                <li><Link href="/" className="hover:text-blue-600 transition">Home</Link></li>
+                <li><Link href={dashboardHref} className="hover:text-blue-600 transition">Student Dashboard</Link></li>
+                <li><Link href="/profile" className="hover:text-blue-600 transition">My Profile</Link></li>
+              </ul>
             </div>
+
+            <div>
+              <h5 className="font-bold text-[#0a1b33] uppercase tracking-wider text-[10px] mb-4">Resources</h5>
+              <ul className="space-y-3 font-semibold text-[11px]">
+                <li><a href="#features" className="hover:text-blue-600 transition">Topics Index</a></li>
+                <li><a href="#features" className="hover:text-blue-600 transition">Study Notes</a></li>
+                <li><a href="#features" className="hover:text-blue-600 transition">MCQ Sheets</a></li>
+                <li><a href="#features" className="hover:text-blue-600 transition">PYQs Library</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h5 className="font-bold text-[#0a1b33] uppercase tracking-wider text-[10px] mb-4">Support</h5>
+              <ul className="space-y-3 font-semibold text-[11px]">
+                <li>
+                  <button 
+                    onClick={triggerBugReport}
+                    className="hover:text-red-600 transition cursor-pointer flex items-center gap-1"
+                  >
+                    <Bug className="h-3 w-3" /> Report a Bug
+                  </button>
+                </li>
+                <li>
+                  <button 
+                    onClick={triggerFeedback}
+                    className="hover:text-blue-600 transition cursor-pointer flex items-center gap-1"
+                  >
+                    <MessageSquare className="h-3 w-3" /> Send Feedback
+                  </button>
+                </li>
+                <li>
+                  <a 
+                    href="https://chat.whatsapp.com/J5XPC0ANoAx4vqE7sRWHMq"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-emerald-600 transition flex items-center gap-1"
+                  >
+                    WhatsApp Support
+                  </a>
+                </li>
+              </ul>
+            </div>
+
           </div>
-          <div className="mt-8 pt-8 border-t border-slate-100 flex flex-col sm:flex-row justify-between gap-4 text-left text-[10px] text-slate-400">
-            <p>© {new Date().getFullYear()} LPUIANS platform. Built with Next.js, Tailwind v4 and motion.</p>
-            <p>Designed for academic improvement and exam preparation.</p>
+
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] text-slate-400 font-semibold">
+            <p>© {new Date().getFullYear()} LPUIANS platform. All Rights Reserved.</p>
+            <div className="flex gap-4">
+              <span>Built with Next.js & Tailwind</span>
+              <span>•</span>
+              <span>Design System V2</span>
+            </div>
           </div>
         </div>
       </footer>
+
     </div>
   );
 }
