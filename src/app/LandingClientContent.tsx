@@ -148,7 +148,7 @@ export default function LandingClientContent({
   }
 
   return (
-    <div className="relative w-full overflow-x-hidden bg-[#f9fafb] text-[#0a1b33] antialiased">
+    <div className="relative w-full overflow-x-hidden bg-[#030712] text-slate-100 antialiased">
       
       {/* 1. CINEMATIC LOGIN HERO SECTION (Fullscreen viewport) */}
       <section className="relative w-full min-h-screen flex flex-col justify-between p-6 sm:p-12 text-white overflow-hidden bg-slate-950">
@@ -401,65 +401,66 @@ export default function LandingClientContent({
       </section>
 
       {/* 2. PLATFORM INTRODUCTION SECTION */}
-      <section id="introduction" className="py-28 bg-white border-b border-slate-100 scroll-mt-0">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      <section id="introduction" className="py-28 bg-[#070b19] border-y border-white/5 scroll-mt-0 relative overflow-hidden text-white">
+        <div className="absolute top-0 right-0 w-[450px] h-[450px] rounded-full bg-blue-500/5 blur-3xl pointer-events-none" />
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
           <div className="grid gap-16 lg:grid-cols-12 items-center">
             <div className="lg:col-span-7">
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600">The Student Portal</p>
-              <h2 className="mt-4 font-display text-4xl font-extrabold text-[#0a1b33] sm:text-5xl tracking-tight leading-tight">
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-400">The Student Portal</p>
+              <h2 className="mt-4 font-display text-4xl font-extrabold text-white sm:text-5xl tracking-tight leading-tight">
                 Designed by Students, Built for Excellence.
               </h2>
-              <p className="mt-6 text-slate-500 text-base leading-relaxed">
+              <p className="mt-6 text-slate-400 text-base leading-relaxed">
                 LPUIANS is a learning environment created by students to consolidate, refine, and structure the academic curriculum for Semester 1 to Semester 4. By structuring syllabus requirements into linear topic cards and practice modules, we remove the confusion of loose PDFs, broken drives, and messy chat threads.
               </p>
               <div className="mt-10 grid gap-6 sm:grid-cols-2">
                 <div className="flex gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
                     <Shield className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-[#0a1b33]">Verified Curriculum</h4>
-                    <p className="mt-1 text-xs text-slate-500 leading-relaxed">Study contents matches standard syllabus codes perfectly.</p>
+                    <h4 className="font-bold text-white">Verified Curriculum</h4>
+                    <p className="mt-1 text-xs text-slate-400 leading-relaxed">Study contents matches standard syllabus codes perfectly.</p>
                   </div>
                 </div>
                 <div className="flex gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                     <Activity className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-[#0a1b33]">Progress Audits</h4>
-                    <p className="mt-1 text-xs text-slate-500 leading-relaxed">View unit-wise completion statistics in real-time.</p>
+                    <h4 className="font-bold text-white">Progress Audits</h4>
+                    <p className="mt-1 text-xs text-slate-400 leading-relaxed">View unit-wise completion statistics in real-time.</p>
                   </div>
                 </div>
               </div>
             </div>
             
             <div className="lg:col-span-5 relative">
-              <div className="absolute -inset-4 rounded-3xl bg-slate-100/50 [mask-image:radial-gradient(ellipse_at_center,white,transparent)]" />
-              <div className="relative rounded-3xl border border-slate-200 bg-slate-50/50 p-6.5 shadow-xl backdrop-blur-sm sm:p-8">
-                <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-4">
+              <div className="absolute -inset-4 rounded-3xl bg-blue-500/5 [mask-image:radial-gradient(ellipse_at_center,white,transparent)]" />
+              <div className="relative rounded-3xl border border-white/10 bg-white/5 p-6.5 shadow-2xl backdrop-blur-xl sm:p-8">
+                <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
                   <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Core Platform Index</span>
-                  <span className="h-2.5 w-2.5 rounded-full bg-green-500 animate-pulse" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
                 </div>
-                <ul className="space-y-4 text-xs font-medium text-slate-600">
+                <ul className="space-y-4 text-xs font-medium text-slate-300">
                   <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
                     <span>Complete syllabus mapping across four semesters</span>
                   </li>
                   <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
                     <span>Comprehensive lecture notes & study resources</span>
                   </li>
                   <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
                     <span>Self-evaluating MCQ practice sheets</span>
                   </li>
                   <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
                     <span>Real exam previous years question sets</span>
                   </li>
                   <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-green-500 shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
                     <span>Daily streak counters & XP award systems</span>
                   </li>
                 </ul>
@@ -470,28 +471,28 @@ export default function LandingClientContent({
       </section>
 
       {/* 3. WHAT STUDENTS CAN ACCESS (Resource Marquee) */}
-      <section className="py-10 bg-slate-50 border-b border-slate-200/50 overflow-hidden relative">
-        <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#f9fafb] to-transparent z-10 pointer-events-none" />
-        <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#f9fafb] to-transparent z-10 pointer-events-none" />
+      <section className="py-10 bg-[#030712] border-b border-white/5 overflow-hidden relative">
+        <div className="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#030712] to-transparent z-10 pointer-events-none" />
+        <div className="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#030712] to-transparent z-10 pointer-events-none" />
 
         <div className="marquee-container w-full">
           <div className="marquee-track gap-4">
             {marqueeItems.map((item, idx) => (
               <div
                 key={`m1-${idx}`}
-                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 shadow-sm hover:border-slate-300 transition shrink-0 cursor-default"
+                className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 shadow-xl hover:border-white/20 transition shrink-0 cursor-default"
               >
                 {item.icon}
-                <span className="text-xs font-semibold text-[#64748b]">{item.label}</span>
+                <span className="text-xs font-semibold text-slate-300">{item.label}</span>
               </div>
             ))}
             {marqueeItems.map((item, idx) => (
               <div
                 key={`m2-${idx}`}
-                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 shadow-sm hover:border-slate-300 transition shrink-0 cursor-default"
+                className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-5 py-2.5 shadow-xl hover:border-white/20 transition shrink-0 cursor-default"
               >
                 {item.icon}
-                <span className="text-xs font-semibold text-[#64748b]">{item.label}</span>
+                <span className="text-xs font-semibold text-slate-300">{item.label}</span>
               </div>
             ))}
           </div>
@@ -499,13 +500,13 @@ export default function LandingClientContent({
       </section>
 
       {/* 4. EVERYTHING YOU NEED TO STUDY SMARTER (Bento Feature Grid) */}
-      <section id="features" className="py-28 max-w-7xl mx-auto px-6 lg:px-8 scroll-mt-6">
+      <section id="features" className="py-28 max-w-7xl mx-auto px-6 lg:px-8 scroll-mt-6 text-white bg-[#030712]">
         <div className="text-center max-w-2xl mx-auto">
-          <p className="text-xs font-bold uppercase tracking-widest text-blue-600">Platform Catalog</p>
-          <h2 className="mt-4 font-display text-4xl font-extrabold text-[#0a1b33] tracking-tight">
+          <p className="text-xs font-bold uppercase tracking-widest text-blue-400">Platform Catalog</p>
+          <h2 className="mt-4 font-display text-4xl font-extrabold text-white tracking-tight">
             Everything You Need to Study Smarter
           </h2>
-          <p className="mt-4 text-slate-500 text-sm leading-relaxed">
+          <p className="mt-4 text-slate-400 text-sm leading-relaxed">
             LPUIANS organizes your academic workflow into specialized modules, giving you complete clarity on subjects, topics, and exam preparation resources.
           </p>
         </div>
@@ -513,45 +514,45 @@ export default function LandingClientContent({
         {/* Bento Grid */}
         <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {/* Card 1: Subjects */}
-          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-blue-200 flex flex-col justify-between min-h-[260px]">
+          <div className="group rounded-2xl border border-white/10 bg-[#0B1220]/60 p-8 shadow-2xl transition duration-300 hover:border-blue-500/30 hover:shadow-blue-500/[0.02] flex flex-col justify-between min-h-[260px]">
             <div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-100">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
                 <BookOpen className="h-6 w-6" />
               </div>
-              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">Course Subjects</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <h3 className="mt-6 text-lg font-bold text-white">Course Subjects</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
                 Browse through core academic course codes. Get access to detailed syllabus distributions and semester pathways.
               </p>
             </div>
-            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1">
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-blue-400 flex items-center gap-1">
               Explore Subjects <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
             </p>
           </div>
 
           {/* Card 2: Topics */}
-          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-indigo-200 flex flex-col justify-between min-h-[260px]">
+          <div className="group rounded-2xl border border-white/10 bg-[#0B1220]/60 p-8 shadow-2xl transition duration-300 hover:border-indigo-500/30 hover:shadow-indigo-500/[0.02] flex flex-col justify-between min-h-[260px]">
             <div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                 <Layers className="h-6 w-6" />
               </div>
-              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">Unit-wise Topics</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <h3 className="mt-6 text-lg font-bold text-white">Unit-wise Topics</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
                 Every unit is divided into concise, easy-to-read topic cards. Zero in on exactly what you need to prepare for quizzes.
               </p>
             </div>
-            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-indigo-600 flex items-center gap-1">
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1">
               Browse Topics <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
             </p>
           </div>
 
           {/* Card 3: Notes */}
-          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-amber-200 flex flex-col justify-between min-h-[260px]">
+          <div className="group rounded-2xl border border-white/10 bg-[#0B1220]/60 p-8 shadow-2xl transition duration-300 hover:border-amber-500/30 hover:shadow-amber-500/[0.02] flex flex-col justify-between min-h-[260px]">
             <div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-100">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
                 <FileText className="h-6 w-6" />
               </div>
-              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">Comprehensive Notes</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <h3 className="mt-6 text-lg font-bold text-white">Comprehensive Notes</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
                 Download structured lecture files, study slides, and comprehensive notes files compiled by course-toppers.
               </p>
             </div>
@@ -561,49 +562,49 @@ export default function LandingClientContent({
           </div>
 
           {/* Card 4: MCQs */}
-          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-green-200 flex flex-col justify-between min-h-[260px]">
+          <div className="group rounded-2xl border border-white/10 bg-[#0B1220]/60 p-8 shadow-2xl transition duration-300 hover:border-green-500/30 hover:shadow-green-500/[0.02] flex flex-col justify-between min-h-[260px]">
             <div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-600 border border-green-100">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-500/10 text-green-400 border border-green-500/20">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
-              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">MCQ Practice</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <h3 className="mt-6 text-lg font-bold text-white">MCQ Practice</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
                 Test your conceptual knowledge. Take dynamic quizzes with instant score audits and detailed answers.
               </p>
             </div>
-            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-green-600 flex items-center gap-1">
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-green-400 flex items-center gap-1">
               Start Quizzes <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
             </p>
           </div>
 
           {/* Card 5: PYQs */}
-          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-cyan-200 flex flex-col justify-between min-h-[260px]">
+          <div className="group rounded-2xl border border-white/10 bg-[#0B1220]/60 p-8 shadow-2xl transition duration-300 hover:border-cyan-500/30 hover:shadow-cyan-500/[0.02] flex flex-col justify-between min-h-[260px]">
             <div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600 border border-cyan-100">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
                 <Award className="h-6 w-6" />
               </div>
-              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">Previous Year Papers</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <h3 className="mt-6 text-lg font-bold text-white">Previous Year Papers</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
                 Study real exam question sheets. Detect recurring topics, weights distributions, and final exam structures.
               </p>
             </div>
-            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-cyan-600 flex items-center gap-1">
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-1">
               Review Papers <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
             </p>
           </div>
 
           {/* Card 6: Progress Tracking */}
-          <div className="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition hover:border-emerald-200 flex flex-col justify-between min-h-[260px]">
+          <div className="group rounded-2xl border border-white/10 bg-[#0B1220]/60 p-8 shadow-2xl transition duration-300 hover:border-emerald-500/30 hover:shadow-emerald-500/[0.02] flex flex-col justify-between min-h-[260px]">
             <div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <Activity className="h-6 w-6" />
               </div>
-              <h3 className="mt-6 text-lg font-bold text-[#0a1b33]">Intelligent Progress</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-500">
+              <h3 className="mt-6 text-lg font-bold text-white">Intelligent Progress</h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">
                 Visual dashboards that update as you read topics, complete notes, finish quizzes, and master question sets.
               </p>
             </div>
-            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-emerald-600 flex items-center gap-1">
+            <p className="mt-6 text-[10px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1">
               View Analytics <ChevronRight className="h-3 w-3 transition group-hover:translate-x-1" />
             </p>
           </div>
@@ -611,14 +612,14 @@ export default function LandingClientContent({
       </section>
 
       {/* 5. ACADEMIC RESOURCES SHOWCASE (How it Works / Linear Workflow) */}
-      <section id="workflow" className="py-28 bg-slate-50 border-y border-slate-200/50 scroll-mt-6">
+      <section id="workflow" className="py-28 bg-[#070b19] border-y border-white/5 scroll-mt-6">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="text-center max-w-xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">The System</p>
-            <h2 className="mt-4 font-display text-4xl font-extrabold text-[#0a1b33] tracking-tight">
+            <p className="text-xs font-bold uppercase tracking-widest text-indigo-400">The System</p>
+            <h2 className="mt-4 font-display text-4xl font-extrabold text-white tracking-tight">
               A Structured Study Flow
             </h2>
-            <p className="mt-3 text-slate-500 text-sm leading-relaxed">
+            <p className="mt-3 text-slate-400 text-sm leading-relaxed">
               No more chaotic folders. Access curriculum resources in an orderly, logical pattern that drives real academic progress.
             </p>
           </div>
@@ -630,10 +631,10 @@ export default function LandingClientContent({
               { step: "03", title: "Practice MCQ Quizzes", desc: "Evaluate your study retention with chapter quizzes and instant scoring feedbacks." },
               { step: "04", title: "Download PYQs", desc: "Review previous papers, notice exam patterns, and secure top CGPA marks." }
             ].map((item, idx) => (
-              <div key={idx} className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <span className="font-display text-3xl font-black text-indigo-100 absolute top-4 right-4">{item.step}</span>
-                <h4 className="text-lg font-bold text-[#0a1b33] mt-4">{item.title}</h4>
-                <p className="text-xs text-slate-500 leading-relaxed mt-2">{item.desc}</p>
+              <div key={idx} className="relative rounded-2xl border border-white/10 bg-[#0B1220]/60 p-6 shadow-2xl">
+                <span className="font-display text-3xl font-black text-indigo-500/10 absolute top-4 right-4">{item.step}</span>
+                <h4 className="text-lg font-bold text-white mt-4">{item.title}</h4>
+                <p className="text-xs text-slate-400 leading-relaxed mt-2">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -641,9 +642,9 @@ export default function LandingClientContent({
       </section>
 
       {/* 6. PROGRESS & GAMIFICATION SHOWCASE (Dark and Dramatic Theme) */}
-      <section id="gamification" className="py-28 bg-[#0a1b33] text-white relative overflow-hidden scroll-mt-6">
+      <section id="gamification" className="py-28 bg-[#030712] text-white relative overflow-hidden scroll-mt-6 border-b border-white/5">
         {/* Animated grid overlay */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.05]">
+        <div className="absolute inset-0 pointer-events-none opacity-[0.03]">
           <div className="editorial-grid absolute inset-0" />
         </div>
         <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl" />
@@ -659,28 +660,28 @@ export default function LandingClientContent({
                 Study Daily. Unlock Achievements. Accumulate XP.
               </h2>
               <p className="mt-6 text-slate-300 text-sm leading-relaxed max-w-xl">
-                Stay motivated and accountable all semester. By logging in and study daily, you build active study streaks. Gain XP points as you finish notes, topics, and MCQs. Earn platform badges to reflect your progress!
+                Stay motivated and accountable all semester. By logging in and studying daily, you build active study streaks. Gain XP points as you finish notes, topics, and MCQs. Earn platform badges to reflect your progress!
               </p>
               <div className="mt-10 flex flex-wrap gap-4">
                 <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4.5 py-3">
                   <span className="text-xl">🔥</span>
                   <div>
                     <h5 className="text-xs font-bold text-slate-100">Study Streaks</h5>
-                    <p className="text-[10px] text-slate-400">Timezone-safe daily counter</p>
+                    <p className="text-[10px] text-slate-400 font-semibold">Timezone-safe daily counter</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4.5 py-3">
                   <span className="text-xl">✨</span>
                   <div>
                     <h5 className="text-xs font-bold text-slate-100">XP Points Rewards</h5>
-                    <p className="text-[10px] text-slate-400">For every unit completed</p>
+                    <p className="text-[10px] text-slate-400 font-semibold">For every unit completed</p>
                   </div>
                 </div>
               </div>
             </div>
             
             <div className="lg:col-span-6">
-              <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-sm sm:p-8">
+              <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl sm:p-8 shadow-2xl">
                 <h4 className="text-base font-bold text-white border-b border-white/10 pb-4 mb-6">Learning Achievements</h4>
                 <div className="grid gap-4 grid-cols-2">
                   {[
@@ -689,7 +690,7 @@ export default function LandingClientContent({
                     { title: "Quiz Master", desc: "Score 100% on MCQ Practice", icon: "✅" },
                     { title: "PYQ Collector", desc: "Study 5 Question Papers", icon: "📄" }
                   ].map((ach, idx) => (
-                    <div key={idx} className="rounded-2xl border border-white/5 bg-white/[0.03] p-4 flex flex-col items-center text-center">
+                    <div key={idx} className="rounded-2xl border border-white/5 bg-white/[0.03] p-4 flex flex-col items-center text-center hover:border-white/10 transition">
                       <span className="text-3xl mb-3">{ach.icon}</span>
                       <h5 className="text-xs font-bold text-slate-100">{ach.title}</h5>
                       <p className="text-[9px] text-slate-400 mt-1">{ach.desc}</p>
@@ -704,14 +705,14 @@ export default function LandingClientContent({
 
       {/* 7. WHATSAPP COMMUNITY */}
       <section id="community" className="py-28 max-w-7xl mx-auto px-6 lg:px-8 scroll-mt-6">
-        <div className="relative overflow-hidden rounded-[32px] border border-emerald-200/80 bg-emerald-50/30 p-8 sm:p-12 md:p-16">
-          <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-emerald-100/50 blur-3xl pointer-events-none" />
+        <div className="relative overflow-hidden rounded-[32px] border border-emerald-500/20 bg-emerald-500/5 p-8 sm:p-12 md:p-16 shadow-2xl shadow-emerald-500/[0.01]">
+          <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-emerald-500/5 blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-3xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-emerald-700">LPUIANS COMMUNITY</p>
-            <h2 className="mt-4 font-display text-3xl font-extrabold text-[#0a1b33] sm:text-5xl tracking-tight">
+            <p className="text-xs font-bold uppercase tracking-widest text-emerald-400">LPUIANS COMMUNITY</p>
+            <h2 className="mt-4 font-display text-3xl font-extrabold text-white sm:text-5xl tracking-tight">
               Learn together. Grow together.
             </h2>
-            <p className="mt-4 text-slate-600 text-sm leading-relaxed max-w-xl">
+            <p className="mt-4 text-slate-300 text-sm leading-relaxed max-w-xl">
               Join the official LPUIANS student community to stay connected, receive important platform updates, discover shared learning resources, and study alongside fellow class students.
             </p>
             <div className="mt-8">
@@ -730,22 +731,22 @@ export default function LandingClientContent({
       </section>
 
       {/* 8. LPUIANS YOUTUBE */}
-      <section className="py-28 bg-white border-t border-slate-100">
+      <section className="py-28 bg-[#030712] border-t border-white/5">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="rounded-[32px] border border-red-200 bg-red-50/20 p-8 sm:p-12 md:p-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10">
+          <div className="rounded-[32px] border border-red-500/20 bg-red-500/5 p-8 sm:p-12 md:p-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10 shadow-2xl shadow-red-500/[0.01]">
             <div className="max-w-xl">
-              <p className="text-xs font-bold uppercase tracking-widest text-red-600">LEARN BEYOND THE PLATFORM</p>
-              <h2 className="mt-4 font-display text-3xl font-extrabold text-[#0a1b33] sm:text-4xl tracking-tight leading-tight">
+              <p className="text-xs font-bold uppercase tracking-widest text-red-400">LEARN BEYOND THE PLATFORM</p>
+              <h2 className="mt-4 font-display text-3xl font-extrabold text-white sm:text-4xl tracking-tight leading-tight">
                 Watch. Learn. Level up.
               </h2>
-              <p className="mt-4 text-slate-600 text-sm leading-relaxed">
+              <p className="mt-4 text-slate-300 text-sm leading-relaxed">
                 Explore LPUIANS video content, academic guidance tutorials, student study resources, and learning updates on our official YouTube channel.
               </p>
             </div>
             
             <div className="shrink-0 flex flex-col gap-4">
               {/* Custom Poster Branded Graphic */}
-              <div className="relative w-64 h-36 rounded-2xl overflow-hidden border border-red-200 bg-slate-900 flex items-center justify-center shadow-lg group">
+              <div className="relative w-64 h-36 rounded-2xl overflow-hidden border border-red-500/20 bg-slate-900 flex items-center justify-center shadow-lg group">
                 <div className="absolute inset-0 bg-gradient-to-tr from-red-600/20 to-indigo-900/40 z-10" />
                 <div className="absolute inset-0 bg-black/30 z-10" />
                 <div className="relative z-20 flex flex-col items-center gap-2">
@@ -770,11 +771,11 @@ export default function LandingClientContent({
 
       {/* 9. FINAL CALL TO ACTION */}
       <section className="py-28 max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="rounded-[32px] border border-slate-200 bg-slate-50 p-8 sm:p-12 md:p-16 text-center flex flex-col items-center shadow-sm">
-          <h2 className="font-display text-4xl font-extrabold text-[#0a1b33] sm:text-5xl tracking-tight leading-tight">
+        <div className="rounded-[32px] border border-white/10 bg-[#0B1220]/60 p-8 sm:p-12 md:p-16 text-center flex flex-col items-center shadow-2xl backdrop-blur-xl">
+          <h2 className="font-display text-4xl font-extrabold text-white sm:text-5xl tracking-tight leading-tight">
             Ready to Ace Your Semesters?
           </h2>
-          <p className="mt-4 text-slate-500 text-sm max-w-md leading-relaxed">
+          <p className="mt-4 text-slate-400 text-sm max-w-md leading-relaxed">
             Register your student account to sync streak counts, log XP rewards, access subjects, and save exam progress notes timezone-safely.
           </p>
 
@@ -782,7 +783,7 @@ export default function LandingClientContent({
             {isAuthenticated ? (
               <Link
                 href={dashboardHref}
-                className="w-full sm:w-auto rounded-full bg-[#0a1b33] hover:bg-[#0a152d] px-8 py-3.5 text-sm font-bold text-white transition shadow-lg cursor-pointer"
+                className="w-full sm:w-auto rounded-full bg-blue-600 hover:bg-blue-500 px-8 py-3.5 text-sm font-bold text-white transition shadow-lg cursor-pointer"
               >
                 Go to Dashboard
               </Link>
@@ -790,15 +791,15 @@ export default function LandingClientContent({
               <>
                 <Link
                   href="/signup"
-                  className="w-full sm:w-auto rounded-full bg-[#0a1b33] hover:bg-[#0a152d] px-8 py-3.5 text-sm font-bold text-white transition shadow-lg cursor-pointer"
+                  className="w-full sm:w-auto rounded-full bg-blue-600 hover:bg-blue-500 px-8 py-3.5 text-sm font-bold text-white transition shadow-lg cursor-pointer"
                 >
                   Start Learning Now
                 </Link>
                 <button
                   onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                  className="w-full sm:w-auto rounded-full border border-slate-200 bg-white hover:bg-slate-50 px-8 py-3.5 text-sm font-bold text-slate-600 hover:text-[#0a1b33] transition cursor-pointer"
+                  className="w-full sm:w-auto rounded-full border border-white/10 bg-white/5 hover:bg-white/10 px-8 py-3.5 text-sm font-bold text-slate-300 hover:text-white transition cursor-pointer"
                 >
-                  Access My Account
+                  Back to Top
                 </button>
               </>
             )}
@@ -807,48 +808,48 @@ export default function LandingClientContent({
       </section>
 
       {/* 10. PREMIUM FOOTER */}
-      <footer className="border-t border-slate-200/80 bg-white py-16 text-xs text-[#64748b]">
+      <footer className="border-t border-white/5 bg-[#030712] py-16 text-xs text-slate-400">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid gap-12 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 text-left border-b border-slate-100 pb-12 mb-12">
+          <div className="grid gap-12 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 text-left border-b border-white/5 pb-12 mb-12">
             
             <div className="lg:col-span-2">
               <Link href="/" className="flex items-center gap-2 group mb-4">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0a1b33] text-xs font-bold text-white shadow-sm">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-xs font-black text-[#030712] shadow-sm">
                   LP
                 </div>
-                <span className="font-display text-base font-bold text-[#0a1b33]">LPUIANS</span>
+                <span className="font-display text-base font-bold text-white">LPUIANS</span>
               </Link>
-              <p className="text-[11px] text-slate-400 leading-relaxed max-w-xs">
+              <p className="text-[11px] text-slate-500 leading-relaxed max-w-xs font-semibold">
                 A student-built catalog of structured syllabus notes, interactive MCQ quizzes, and previous years question papers compiled for LPU semesters.
               </p>
             </div>
             
             <div>
-              <h5 className="font-bold text-[#0a1b33] uppercase tracking-wider text-[10px] mb-4">Explore</h5>
+              <h5 className="font-bold text-white uppercase tracking-wider text-[10px] mb-4">Explore</h5>
               <ul className="space-y-3 font-semibold text-[11px]">
-                <li><Link href="/" className="hover:text-blue-600 transition">Home</Link></li>
-                <li><Link href={dashboardHref} className="hover:text-blue-600 transition">Student Dashboard</Link></li>
-                <li><Link href="/profile" className="hover:text-blue-600 transition">My Profile</Link></li>
+                <li><Link href="/" className="hover:text-blue-400 transition">Home</Link></li>
+                <li><Link href={dashboardHref} className="hover:text-blue-400 transition">Student Dashboard</Link></li>
+                <li><Link href="/profile" className="hover:text-blue-400 transition">My Profile</Link></li>
               </ul>
             </div>
 
             <div>
-              <h5 className="font-bold text-[#0a1b33] uppercase tracking-wider text-[10px] mb-4">Resources</h5>
+              <h5 className="font-bold text-white uppercase tracking-wider text-[10px] mb-4">Resources</h5>
               <ul className="space-y-3 font-semibold text-[11px]">
-                <li><a href="#features" className="hover:text-blue-600 transition">Topics Index</a></li>
-                <li><a href="#features" className="hover:text-blue-600 transition">Study Notes</a></li>
-                <li><a href="#features" className="hover:text-blue-600 transition">MCQ Sheets</a></li>
-                <li><a href="#features" className="hover:text-blue-600 transition">PYQs Library</a></li>
+                <li><a href="#features" className="hover:text-blue-400 transition">Topics Index</a></li>
+                <li><a href="#features" className="hover:text-blue-400 transition">Study Notes</a></li>
+                <li><a href="#features" className="hover:text-blue-400 transition">MCQ Sheets</a></li>
+                <li><a href="#features" className="hover:text-blue-400 transition">PYQs Library</a></li>
               </ul>
             </div>
 
             <div>
-              <h5 className="font-bold text-[#0a1b33] uppercase tracking-wider text-[10px] mb-4">Support</h5>
+              <h5 className="font-bold text-white uppercase tracking-wider text-[10px] mb-4">Support</h5>
               <ul className="space-y-3 font-semibold text-[11px]">
                 <li>
                   <button 
                     onClick={triggerBugReport}
-                    className="hover:text-red-600 transition cursor-pointer flex items-center gap-1"
+                    className="hover:text-red-400 transition cursor-pointer flex items-center gap-1"
                   >
                     <Bug className="h-3 w-3" /> Report a Bug
                   </button>
@@ -856,7 +857,7 @@ export default function LandingClientContent({
                 <li>
                   <button 
                     onClick={triggerFeedback}
-                    className="hover:text-blue-600 transition cursor-pointer flex items-center gap-1"
+                    className="hover:text-blue-400 transition cursor-pointer flex items-center gap-1"
                   >
                     <MessageSquare className="h-3 w-3" /> Send Feedback
                   </button>
@@ -866,7 +867,7 @@ export default function LandingClientContent({
                     href="https://chat.whatsapp.com/J5XPC0ANoAx4vqE7sRWHMq"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-emerald-600 transition flex items-center gap-1"
+                    className="hover:text-emerald-400 transition flex items-center gap-1"
                   >
                     WhatsApp Support
                   </a>
@@ -876,7 +877,7 @@ export default function LandingClientContent({
 
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] text-slate-400 font-semibold">
+          <div className="flex flex-col sm:flex-row justify-between items-center gap-4 text-[10px] text-slate-500 font-bold tracking-wide">
             <p>© {new Date().getFullYear()} LPUIANS platform. All Rights Reserved.</p>
             <div className="flex gap-4">
               <span>Built with Next.js & Tailwind</span>

@@ -92,14 +92,14 @@ export default function SubjectForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-10 space-y-6">
+    <form onSubmit={handleSubmit} className="mt-6 space-y-6">
       {/* Error Alert */}
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4"
+          className="rounded-xl border border-red-500/25 bg-red-500/10 p-4"
         >
-          <p className="text-sm font-semibold text-red-700">✕ {error}</p>
+          <p className="text-sm font-semibold text-red-300">✕ {error}</p>
         </div>
       )}
 
@@ -107,7 +107,7 @@ export default function SubjectForm({
       <div>
         <label
           htmlFor="code"
-          className="mb-2 block text-sm font-bold text-slate-700"
+          className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
         >
           Subject Code
         </label>
@@ -123,7 +123,7 @@ export default function SubjectForm({
             if (error) setError("");
           }}
           placeholder="e.g. CSE205"
-          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 uppercase text-[#0a1b33] outline-none transition placeholder:text-slate-400 focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
+          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 uppercase text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 shadow-inner"
         />
       </div>
 
@@ -131,7 +131,7 @@ export default function SubjectForm({
       <div>
         <label
           htmlFor="name"
-          className="mb-2 block text-sm font-bold text-slate-700"
+          className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
         >
           Subject Name
         </label>
@@ -147,7 +147,7 @@ export default function SubjectForm({
             if (error) setError("");
           }}
           placeholder="e.g. Data Structures and Algorithms"
-          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[#0a1b33] outline-none transition placeholder:text-slate-400 focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
+          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 shadow-inner"
         />
       </div>
 
@@ -155,7 +155,7 @@ export default function SubjectForm({
       <div>
         <label
           htmlFor="semesterId"
-          className="mb-2 block text-sm font-bold text-slate-700"
+          className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
         >
           Semester
         </label>
@@ -169,12 +169,12 @@ export default function SubjectForm({
             setSemesterId(event.target.value);
             if (error) setError("");
           }}
-          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-[#0a1b33] outline-none transition focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm cursor-pointer"
+          className="w-full rounded-xl border border-white/10 bg-[#0B1220] px-4 py-3 text-white outline-none transition focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50 shadow-inner cursor-pointer"
         >
-          <option value="">Select Semester</option>
+          <option value="" className="bg-[#0B1220] text-slate-400">Select Semester</option>
 
           {semesters.map((semester) => (
-            <option key={semester.id} value={semester.id}>
+            <option key={semester.id} value={semester.id} className="bg-[#0B1220] text-white">
               Semester {semester.number} — {semester.title}
             </option>
           ))}
@@ -185,7 +185,7 @@ export default function SubjectForm({
       <div>
         <label
           htmlFor="description"
-          className="mb-2 block text-sm font-bold text-slate-700"
+          className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
         >
           Description
         </label>
@@ -197,7 +197,7 @@ export default function SubjectForm({
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           placeholder="Enter a short description of the subject"
-          className="w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-[#0a1b33] outline-none transition placeholder:text-slate-400 focus:border-blue-500 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm"
+          className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50 shadow-inner"
         />
       </div>
 
@@ -206,7 +206,7 @@ export default function SubjectForm({
         <button
           type="submit"
           disabled={isLoading}
-          className="flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-sm"
+          className="flex items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-md"
         >
           {isLoading ? (
             <span className="flex items-center gap-2">
@@ -222,7 +222,7 @@ export default function SubjectForm({
 
         <Link
           href="/admin/subjects"
-          className="rounded-xl border border-slate-200 bg-white px-6 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer shadow-sm"
+          className="rounded-xl border border-white/10 bg-white/5 px-6 py-3 text-center text-xs font-bold uppercase tracking-wider text-slate-300 transition hover:bg-white/10 cursor-pointer shadow-md"
         >
           Cancel
         </Link>

@@ -177,77 +177,85 @@ export default function DashboardClientContent({
     totalResources > 0 ? Math.round((completedResources / totalResources) * 100) : 0;
 
   return (
-    <div className="mx-auto max-w-6xl text-white">
-      {/* Welcome & Gamification section */}
+    <div className="mx-auto max-w-6xl text-white space-y-8">
+      {/* Welcome & Command Center section */}
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Personalized Welcome Card */}
-        <section className="lg:col-span-2 overflow-hidden rounded-2xl border border-white/10 bg-[#0B1220]/60 shadow-2xl p-7 sm:p-10 relative">
-          <div className="absolute top-0 right-0 w-80 h-80 rounded-full bg-blue-500/5 blur-3xl pointer-events-none" />
-          <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <section className="lg:col-span-2 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/40 shadow-2xl p-8 relative group">
+          <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 rounded-3xl blur opacity-30 group-hover:opacity-50 transition duration-1000" />
+          <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+          <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between h-full">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400">
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold text-blue-400">
                 <LayoutDashboard className="h-3.5 w-3.5" />
-                Student Workspace
+                Student Command Center
               </div>
-              <h1 className="mt-4 font-display text-4xl font-black tracking-tight sm:text-5xl text-white">
+              <h1 className="mt-5 font-display text-4xl font-black tracking-tight sm:text-5xl text-white">
                 Welcome, {user.fullName.split(" ")[0]}
               </h1>
-              <p className="mt-4 max-w-xl text-xs leading-relaxed text-slate-400">
+              <p className="mt-4 max-w-xl text-xs leading-relaxed text-slate-400 font-medium">
                 Access unit-wise notes, practice interactive MCQ quizzes, and solve previous year papers to excel in exams. Use your student workspace control center to map your semester.
               </p>
             </div>
             <div className="grid grid-cols-2 gap-3 shrink-0">
-              <div className="min-w-28 rounded-xl border border-white/5 bg-white/5 p-4 text-center shadow-inner">
-                <p className="text-[10px] uppercase font-bold text-slate-400">Semesters</p>
-                <p className="mt-1.5 text-2xl font-black text-white">{semesters.length}</p>
+              <div className="min-w-28 rounded-2xl border border-white/5 bg-[#0B1220]/60 p-5 text-center shadow-inner hover:border-blue-500/20 transition duration-300">
+                <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Semesters</p>
+                <p className="mt-2 text-3xl font-black text-white">{semesters.length}</p>
               </div>
-              <div className="min-w-28 rounded-xl border border-white/5 bg-white/5 p-4 text-center shadow-inner">
-                <p className="text-[10px] uppercase font-bold text-slate-400">Subjects</p>
-                <p className="mt-1.5 text-2xl font-black text-blue-400">{totalSubjects}</p>
+              <div className="min-w-28 rounded-2xl border border-white/5 bg-[#0B1220]/60 p-5 text-center shadow-inner hover:border-blue-500/20 transition duration-300">
+                <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Subjects</p>
+                <p className="mt-2 text-3xl font-black text-blue-400">{totalSubjects}</p>
               </div>
             </div>
           </div>
         </section>
 
         {/* Gamification Sidebar Widget */}
-        <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#0B1220]/60 shadow-2xl p-6 flex flex-col justify-between relative">
-          <div className="absolute top-0 right-0 w-40 h-40 rounded-full bg-indigo-500/5 blur-3xl pointer-events-none" />
+        <section className="overflow-hidden rounded-3xl border border-white/10 bg-slate-950/40 shadow-2xl p-7 flex flex-col justify-between relative group">
+          <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-3xl blur opacity-30 group-hover:opacity-50 transition duration-1000" />
+          <div className="absolute top-0 right-0 w-48 h-48 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
           <div className="relative z-10">
             <p className="text-xs font-bold uppercase tracking-wider text-indigo-400 font-semibold flex items-center gap-1.5">
-              <Activity className="h-3.5 w-3.5" />
+              <Activity className="h-4 w-4" />
               Learning Statistics
             </p>
 
-            <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="mt-5 grid grid-cols-3 gap-3">
               {/* Streak Widget */}
-              <div className="rounded-xl border border-white/5 bg-white/5 p-3 text-center shadow-inner">
-                <p className="text-xl">🔥</p>
-                <p className="mt-1.5 text-sm font-black text-white">{user.streakCount} Days</p>
-                <p className="text-[9px] uppercase font-bold text-slate-500 mt-0.5">Streak</p>
+              <div className="rounded-2xl border border-orange-500/15 bg-orange-950/5 p-4 text-center hover:border-orange-500/35 transition duration-300 shadow-lg shadow-orange-950/10">
+                <div className="flex justify-center">
+                  <Flame className="h-5 w-5 text-orange-400 animate-pulse" />
+                </div>
+                <p className="mt-2.5 text-sm font-black text-white">{user.streakCount} Days</p>
+                <p className="text-[8px] uppercase font-bold text-slate-500 mt-1 tracking-wider">Streak</p>
               </div>
               {/* XP Widget */}
-              <div className="rounded-xl border border-white/5 bg-white/5 p-3 text-center shadow-inner">
-                <p className="text-xl">✨</p>
-                <p className="mt-1.5 text-sm font-black text-indigo-400">{user.xpPoints}</p>
-                <p className="text-[9px] uppercase font-bold text-slate-500 mt-0.5">Total XP</p>
+              <div className="rounded-2xl border border-indigo-500/15 bg-indigo-950/5 p-4 text-center hover:border-indigo-500/35 transition duration-300 shadow-lg shadow-indigo-950/10">
+                <div className="flex justify-center">
+                  <Sparkles className="h-5 w-5 text-indigo-400" />
+                </div>
+                <p className="mt-2.5 text-sm font-black text-indigo-400">{user.xpPoints}</p>
+                <p className="text-[8px] uppercase font-bold text-slate-500 mt-1 tracking-wider">Total XP</p>
               </div>
               {/* Badges Widget */}
-              <div className="rounded-xl border border-white/5 bg-white/5 p-3 text-center shadow-inner">
-                <p className="text-xl">🥇</p>
-                <p className="mt-1.5 text-sm font-black text-white">{user.achievements.length}</p>
-                <p className="text-[9px] uppercase font-bold text-slate-500 mt-0.5">Badges</p>
+              <div className="rounded-2xl border border-amber-500/15 bg-amber-950/5 p-4 text-center hover:border-amber-500/35 transition duration-300 shadow-lg shadow-amber-950/10">
+                <div className="flex justify-center">
+                  <Trophy className="h-5 w-5 text-amber-400" />
+                </div>
+                <p className="mt-2.5 text-sm font-black text-white">{user.achievements.length}</p>
+                <p className="text-[8px] uppercase font-bold text-slate-500 mt-1 tracking-wider">Badges</p>
               </div>
             </div>
           </div>
 
-          <div className="mt-6 border-t border-white/5 pt-4 relative z-10">
+          <div className="mt-6 border-t border-white/5 pt-5 relative z-10">
             <div className="flex items-center justify-between text-xs text-slate-400">
-              <span>Overall Progress</span>
-              <span className="font-bold text-emerald-400">{overallProgress}%</span>
+              <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-500">Overall Progress</span>
+              <span className="font-black text-emerald-400">{overallProgress}%</span>
             </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-900 border border-white/5">
+            <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-slate-950 border border-white/5">
               <div
-                className="h-full rounded-full bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.4)] transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400 shadow-[0_0_12px_rgba(16,185,129,0.4)] transition-all duration-700"
                 style={{ width: `${overallProgress}%` }}
               />
             </div>
@@ -415,29 +423,40 @@ export default function DashboardClientContent({
 
                 const isSemesterComplete = totalSemResources > 0 && semesterProgress === 100;
 
+                // Distinct styles by semester number
+                const semColors = (semester.number === 1)
+                  ? { border: "hover:border-blue-500/40 bg-slate-950/20 hover:bg-blue-950/5", text: "text-blue-400", glow: "bg-blue-500/5", iconBg: "bg-blue-500/10 text-blue-400 group-hover:bg-blue-600 group-hover:text-white" }
+                  : (semester.number === 2)
+                  ? { border: "hover:border-violet-500/40 bg-slate-950/20 hover:bg-violet-950/5", text: "text-violet-400", glow: "bg-violet-500/5", iconBg: "bg-violet-500/10 text-violet-400 group-hover:bg-violet-600 group-hover:text-white" }
+                  : (semester.number === 3)
+                  ? { border: "hover:border-emerald-500/40 bg-slate-950/20 hover:bg-emerald-950/5", text: "text-emerald-400", glow: "bg-emerald-500/5", iconBg: "bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white" }
+                  : { border: "hover:border-amber-500/40 bg-slate-950/20 hover:bg-amber-950/5", text: "text-amber-400", glow: "bg-amber-500/5", iconBg: "bg-amber-500/10 text-amber-400 group-hover:bg-amber-600 group-hover:text-white" };
+
                 return (
                   <Link
                     key={semester.id}
                     href={`/semester/${semester.number}`}
-                    className={`group relative overflow-hidden rounded-2xl border p-6 transition duration-200 arch-card-interactive ${
+                    className={`group relative overflow-hidden rounded-2xl border p-6 transition duration-300 arch-card-interactive shadow-lg ${
                       isSemesterComplete
-                        ? "border-green-500/30 bg-green-500/5 hover:border-green-500/50 shadow-md shadow-green-500/[0.02]"
-                        : "border-white/10 bg-[#0B1220]/40 hover:border-blue-500/30 shadow-md"
+                        ? "border-green-500/30 bg-green-500/[0.02] hover:border-green-500/50 shadow-green-500/[0.01]"
+                        : `border-white/10 ${semColors.border}`
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className={`${semColors.glow} absolute -right-10 -top-10 w-28 h-28 rounded-full blur-2xl pointer-events-none transition-all duration-500 group-hover:scale-150`} />
+                    
+                    <div className="flex items-start justify-between gap-4 relative z-10">
                       <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-xl text-lg font-black transition ${
+                        className={`flex h-12 w-12 items-center justify-center rounded-xl text-lg font-black transition duration-300 ${
                           isSemesterComplete
                             ? "bg-green-500/10 text-green-400 border border-green-500/20"
-                            : "bg-white/5 text-blue-400 border border-white/10 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600"
+                            : `${semColors.iconBg} border border-white/5`
                         }`}
                       >
                         {isSemesterComplete ? "✓" : semester.number}
                       </div>
 
                       <span
-                        className={`rounded-full border px-3 py-1 text-[10px] font-bold ${
+                        className={`rounded-full border px-3 py-1 text-[10px] font-bold tracking-wider ${
                           isSemesterComplete
                             ? "border-green-500/20 bg-green-500/10 text-green-400"
                             : "border-white/10 bg-white/5 text-slate-300"
@@ -447,13 +466,13 @@ export default function DashboardClientContent({
                       </span>
                     </div>
 
-                    <h3 className="mt-6 font-display text-xl font-bold text-white transition group-hover:text-blue-400">
+                    <h3 className={`mt-6 font-display text-xl font-bold transition duration-200 ${isSemesterComplete ? "text-green-400" : "text-white group-hover:text-blue-400"}`}>
                       {semester.title}
                     </h3>
 
-                    <p className="mt-2 text-xs text-slate-400">{semester.subjects.length} subjects available</p>
+                    <p className="mt-2 text-xs text-slate-400 font-medium">{semester.subjects.length} subjects available</p>
 
-                    <div className="mt-6 flex justify-between text-[11px] text-slate-500 font-semibold">
+                    <div className="mt-6 flex justify-between text-[11px] text-slate-500 font-bold uppercase tracking-wider relative z-10">
                       <span>Completed Resources</span>
                       <span className="text-slate-300">
                         {completedSemResources}/{totalSemResources}

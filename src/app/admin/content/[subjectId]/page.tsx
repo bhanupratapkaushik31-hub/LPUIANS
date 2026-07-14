@@ -70,12 +70,12 @@ export default async function AdminSubjectContentPage({
   }
 
   return (
-    <main className="min-h-screen bg-[#f9fafb] px-6 py-12 text-[#0a1b33]">
+    <main className="min-h-screen px-6 py-12 text-white">
       <div className="mx-auto max-w-6xl">
         {/* Back Button */}
         <Link
           href="/admin/content"
-          className="text-sm font-semibold text-blue-600 transition hover:text-blue-500"
+          className="text-xs font-bold uppercase tracking-wider text-blue-400 transition hover:text-blue-300 flex items-center gap-1.5"
         >
           ← Back to Study Content
         </Link>
@@ -83,19 +83,19 @@ export default async function AdminSubjectContentPage({
         {/* Header */}
         <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-400">
               Semester {subject.semester.number}
             </p>
 
-            <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#0a1b33]">
+            <h1 className="mt-2 text-4xl font-black text-white">
               {subject.code}
             </h1>
 
-            <h2 className="mt-2 text-xl font-bold text-slate-700">
+            <h2 className="mt-2 text-xl font-medium text-slate-300">
               {subject.name}
             </h2>
 
-            <p className="mt-3 text-slate-500 text-sm leading-relaxed">
+            <p className="mt-3 text-slate-400 text-sm leading-relaxed">
               Manage units and study content for this subject.
             </p>
           </div>
@@ -103,19 +103,19 @@ export default async function AdminSubjectContentPage({
           {/* Add Unit Button */}
           <Link
             href={`/admin/content/${subject.id}/new`}
-            className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 cursor-pointer shadow-sm"
+            className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-500 cursor-pointer shadow-md"
           >
             + Add Unit
           </Link>
         </div>
 
         {/* Unit Count */}
-        <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="text-xs text-slate-500 font-medium">
+        <div className="mt-10 rounded-2xl border border-white/10 bg-[#0B1220]/60 p-6 shadow-2xl backdrop-blur-xl">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
             Total Units
           </p>
 
-          <p className="mt-2 text-4xl font-extrabold text-blue-600">
+          <p className="mt-2 text-4xl font-black text-blue-400">
             {subject.units.length}
           </p>
         </div>
@@ -125,30 +125,30 @@ export default async function AdminSubjectContentPage({
           {subject.units.map((unit) => (
             <div
               key={unit.id}
-              className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 transition hover:border-blue-200 shadow-sm"
+              className="flex flex-col rounded-2xl border border-white/5 bg-white/[0.03] p-6 transition hover:border-blue-500/30 shadow-2xl hover:bg-white/[0.06] arch-card-interactive"
             >
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+              <div className="flex-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-blue-400">
                   Unit {unit.number}
                 </p>
 
-                <h3 className="mt-2 text-xl font-bold text-[#0a1b33]">
+                <h3 className="mt-2 text-xl font-bold text-white">
                   {unit.title}
                 </h3>
 
                 {unit.description && (
-                  <p className="mt-3 text-sm leading-relaxed text-slate-500">
+                  <p className="mt-3 text-xs leading-relaxed text-slate-400">
                     {unit.description}
                   </p>
                 )}
               </div>
 
               {/* Unit Actions */}
-              <div className="mt-8 flex flex-col gap-3 pt-6 border-t border-slate-100">
+              <div className="mt-8 flex flex-col gap-3 pt-6 border-t border-white/5">
                 {/* Manage Content */}
                 <Link
                   href={`/admin/content/${subject.id}/units/${unit.id}`}
-                  className="inline-flex items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700 transition hover:bg-blue-100/80 cursor-pointer shadow-sm text-center"
+                  className="inline-flex items-center justify-center rounded-xl border border-blue-500/20 bg-blue-500/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-blue-400 transition hover:bg-blue-500/25 cursor-pointer shadow-md text-center"
                 >
                   Manage Content →
                 </Link>
@@ -156,7 +156,7 @@ export default async function AdminSubjectContentPage({
                 {/* Edit Unit */}
                 <Link
                   href={`/admin/content/${subject.id}/units/${unit.id}/edit`}
-                  className="inline-flex items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-700 transition hover:bg-amber-100/80 cursor-pointer shadow-sm text-center"
+                  className="inline-flex items-center justify-center rounded-xl border border-amber-500/20 bg-amber-500/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-amber-400 transition hover:bg-amber-500/25 cursor-pointer shadow-md text-center"
                 >
                   Edit Unit
                 </Link>
@@ -174,18 +174,18 @@ export default async function AdminSubjectContentPage({
 
         {/* No Units */}
         {subject.units.length === 0 && (
-          <div className="mt-8 rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-10 text-center">
-            <h2 className="text-xl font-bold text-[#0a1b33]">
+          <div className="mt-8 rounded-2xl border border-dashed border-white/10 bg-white/5 p-10 text-center">
+            <h2 className="text-xl font-bold text-white">
               No Units Added
             </h2>
 
-            <p className="mt-3 text-slate-500">
+            <p className="mt-3 text-slate-400 text-sm">
               Add the first unit for {subject.code}.
             </p>
 
             <Link
               href={`/admin/content/${subject.id}/new`}
-              className="mt-6 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 shadow-sm cursor-pointer"
+              className="mt-6 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-blue-500 shadow-md cursor-pointer"
             >
               + Add First Unit
             </Link>

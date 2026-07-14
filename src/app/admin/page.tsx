@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { Users, BookOpen, Layers, Megaphone, Bug, MessageSquare } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
@@ -78,16 +79,21 @@ export default async function AdminPage() {
         {/* Statistics */}
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { label: "Total Users", value: userCount, color: "text-blue-400" },
-            { label: "Total Semesters", value: semesterCount, color: "text-violet-400" },
-            { label: "Total Subjects", value: subjectCount, color: "text-cyan-400" },
-            { label: "Total Announcements", value: announcementCount, color: "text-indigo-400" },
-            { label: "Active Bug Reports", value: bugCount, color: "text-red-400" },
-            { label: "User Feedbacks Received", value: feedbackCount, color: "text-emerald-400" },
+            { label: "Total Users", value: userCount, color: "text-blue-400", border: "border-blue-500/10 hover:border-blue-500/30", icon: Users },
+            { label: "Total Semesters", value: semesterCount, color: "text-violet-400", border: "border-violet-500/10 hover:border-violet-500/30", icon: BookOpen },
+            { label: "Total Subjects", value: subjectCount, color: "text-cyan-400", border: "border-cyan-500/10 hover:border-cyan-500/30", icon: Layers },
+            { label: "Total Announcements", value: announcementCount, color: "text-indigo-400", border: "border-indigo-500/10 hover:border-indigo-500/30", icon: Megaphone },
+            { label: "Active Bug Reports", value: bugCount, color: "text-red-400", border: "border-red-500/10 hover:border-red-500/30", icon: Bug },
+            { label: "User Feedbacks Received", value: feedbackCount, color: "text-emerald-400", border: "border-emerald-500/10 hover:border-emerald-500/30", icon: MessageSquare },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-2xl border border-white/10 bg-[#0B1220]/60 p-6 shadow-xl">
-              <p className="text-[10px] uppercase font-bold text-slate-500">{stat.label}</p>
-              <p className={`mt-3 text-4xl font-black ${stat.color}`}>{stat.value}</p>
+            <div key={stat.label} className={`rounded-2xl border bg-slate-950/40 p-6 shadow-xl flex items-center justify-between transition duration-300 group ${stat.border}`}>
+              <div>
+                <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">{stat.label}</p>
+                <p className={`mt-3 text-4.5xl font-black transition-all duration-300 group-hover:scale-105 origin-left ${stat.color}`}>{stat.value}</p>
+              </div>
+              <div className={`p-3.5 rounded-xl bg-white/[0.02] border border-white/5 transition duration-300 group-hover:bg-white/5 ${stat.color}`}>
+                <stat.icon className="h-5 w-5" />
+              </div>
             </div>
           ))}
         </div>

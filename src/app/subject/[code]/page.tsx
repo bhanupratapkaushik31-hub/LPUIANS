@@ -378,7 +378,7 @@ export default async function SubjectPage({
                 </h2>
 
                 <p className="mt-2 text-xs text-slate-400 font-semibold">
-                  {completedSubjectResources} of {totalSubjectResources} resources completed
+                  {completedResources} of {totalResources} resources completed
                 </p>
               </div>
 
@@ -426,7 +426,7 @@ export default async function SubjectPage({
               <div className="rounded-xl border border-white/5 bg-white/5 p-4 text-center shadow-inner">
                 <p className="text-[10px] uppercase font-bold text-slate-500">MCQs</p>
                 <p className="mt-1.5 text-lg font-black text-white">
-                  {completedMcqIds.size} / {allMCQIds.length}
+                  {completedMCQIds.size} / {allMCQIds.length}
                 </p>
               </div>
 
@@ -434,7 +434,7 @@ export default async function SubjectPage({
               <div className="rounded-xl border border-white/5 bg-white/5 p-4 text-center shadow-inner">
                 <p className="text-[10px] uppercase font-bold text-slate-500">PYQs</p>
                 <p className="mt-1.5 text-lg font-black text-white">
-                  {completedPyqIds.size} / {allPYQIds.length}
+                  {completedPYQIds.size} / {allPYQIds.length}
                 </p>
               </div>
             </div>
@@ -492,8 +492,8 @@ export default async function SubjectPage({
 
                   const unitCompletedTopics = unitTopicIds.filter((id) => completedTopicIds.has(id)).length;
                   const unitCompletedNotes = unitNoteIds.filter((id) => completedNoteIds.has(id)).length;
-                  const unitCompletedMCQs = unitMCQIds.filter((id) => completedMcqIds.has(id)).length;
-                  const unitCompletedPYQs = unitPYQIds.filter((id) => completedPyqIds.has(id)).length;
+                  const unitCompletedMCQs = unitMCQIds.filter((id) => completedMCQIds.has(id)).length;
+                  const unitCompletedPYQs = unitPYQIds.filter((id) => completedPYQIds.has(id)).length;
 
                   const unitCompletedResources = unitCompletedTopics + unitCompletedNotes + unitCompletedMCQs + unitCompletedPYQs;
 

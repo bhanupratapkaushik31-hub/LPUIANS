@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { BookOpen, NotebookText, BrainCircuit, Files, CheckCircle } from "lucide-react";
 
 import StudentNavbar from "@/components/StudentNavbar";
 import { prisma } from "@/lib/prisma";
@@ -294,7 +295,7 @@ export default async function UnitPage({
     {
       title: "Topics",
       description: "Study the concepts and detailed learning content of this unit.",
-      icon: "📚",
+      icon: BookOpen,
       count: totalTopics,
       countLabel: totalTopics === 1 ? "Topic" : "Topics",
       href: `/unit/${unit.id}/topics`,
@@ -306,7 +307,7 @@ export default async function UnitPage({
     {
       title: "Notes",
       description: "Read study notes and access learning material for this unit.",
-      icon: "📝",
+      icon: NotebookText,
       count: totalNotes,
       countLabel: totalNotes === 1 ? "Note" : "Notes",
       href: `/unit/${unit.id}/notes`,
@@ -318,7 +319,7 @@ export default async function UnitPage({
     {
       title: "MCQ Practice",
       description: "Test your understanding with multiple-choice practice questions.",
-      icon: "✅",
+      icon: BrainCircuit,
       count: totalMCQs,
       countLabel: totalMCQs === 1 ? "Question" : "Questions",
       href: `/unit/${unit.id}/mcqs`,
@@ -330,7 +331,7 @@ export default async function UnitPage({
     {
       title: "Previous Year Questions",
       description: "Practice previous year questions and prepare for examinations.",
-      icon: "📄",
+      icon: Files,
       count: totalPYQs,
       countLabel: totalPYQs === 1 ? "Paper" : "Papers",
       href: `/unit/${unit.id}/pyqs`,
@@ -460,12 +461,16 @@ export default async function UnitPage({
                   >
                     {/* Card Header */}
                     <div className="flex items-start justify-between gap-4">
-                      <div className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl border transition ${
+                      <div className={`flex h-14 w-14 items-center justify-center rounded-2xl border transition ${
                         isComplete
                           ? "bg-green-500/10 text-green-400 border-green-500/20"
-                          : "bg-white/5 border-white/10 group-hover:bg-blue-600/20 group-hover:border-blue-500/30"
+                          : "bg-white/5 border-white/10 group-hover:bg-blue-600/20 group-hover:border-blue-500/30 text-blue-400"
                       }`}>
-                        {isComplete ? "✓" : resource.icon}
+                        {isComplete ? (
+                          <CheckCircle className="h-6 w-6 text-green-400" />
+                        ) : (
+                          <resource.icon className="h-6 w-6" />
+                        )}
                       </div>
                       <span className={`rounded-full border px-3 py-1 text-[10px] font-bold ${
                         isComplete

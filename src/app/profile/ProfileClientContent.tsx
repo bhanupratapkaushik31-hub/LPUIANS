@@ -170,51 +170,57 @@ export default function ProfileClientContent({
       </div>
 
       {/* Profile Hero card */}
-      <section className="mt-10 overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-blue-600/15 via-slate-900/40 to-transparent p-7 sm:p-10 relative">
+      <section className="mt-10 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-blue-900/10 via-slate-900/40 to-indigo-900/15 p-8 relative group">
+        <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 rounded-3xl blur opacity-30 group-hover:opacity-40 transition duration-1000" />
         <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl pointer-events-none" />
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between relative z-10">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between relative z-10 h-full">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            {/* Avatar */}
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-blue-400/20 bg-blue-600 text-4xl font-black text-white shadow-xl shadow-blue-600/25">
-              {userInitial}
+            {/* Avatar with Neon Ring */}
+            <div className="relative group shrink-0">
+              <div className="absolute -inset-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 rounded-3xl blur opacity-35 group-hover:opacity-60 transition duration-500" />
+              <div className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-white/10 bg-slate-950 text-4xl font-black text-white shadow-2xl">
+                <span className="bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-transparent">
+                  {userInitial}
+                </span>
+              </div>
             </div>
 
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-400">
+                <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-blue-400">
                   {user.role === "ADMIN" ? "Administrator" : "Student"}
                 </span>
 
                 {isOverallComplete && (
-                  <span className="rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-green-400">
+                  <span className="rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-green-400 animate-pulse">
                     Learning Complete ✓
                   </span>
                 )}
               </div>
 
-              <h2 className="mt-4 text-3xl font-black text-white">{user.fullName}</h2>
-              <p className="mt-1 text-slate-400 text-xs font-medium">Registration No. {user.registrationNumber}</p>
+              <h2 className="mt-4 text-3xl font-black text-white tracking-tight">{user.fullName}</h2>
+              <p className="mt-1 text-slate-400 text-xs font-semibold">Registration No. {user.registrationNumber}</p>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300">
+                <span className="rounded-lg border border-white/5 bg-white/5 px-3 py-1.5 text-xs text-slate-300 font-medium">
                   Section {user.section}
                 </span>
 
-                <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300">
+                <span className="rounded-lg border border-white/5 bg-white/5 px-3 py-1.5 text-xs text-slate-300 font-medium">
                   Batch {user.admissionYear}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Overall Progress */}
-          <div className="shrink-0 rounded-2xl border border-white/10 p-6 bg-[#0B1220]/60 shadow-inner">
-            <p className="text-[10px] uppercase font-bold text-slate-400">Overall Progress</p>
-            <p className={`mt-2 text-5xl font-black ${isOverallComplete ? "text-emerald-400" : "text-blue-400"}`}>
+          {/* Overall Progress Widget */}
+          <div className="shrink-0 rounded-2xl border border-white/10 p-6 bg-slate-900/60 shadow-xl min-w-56 hover:border-blue-500/20 transition duration-350">
+            <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Overall Progress</p>
+            <p className={`mt-2.5 text-5xl font-black ${isOverallComplete ? "text-emerald-400" : "text-blue-400"}`}>
               {overallProgress}%
             </p>
-            <p className="mt-2 text-xs text-slate-500 font-semibold">
-              {completedResources} of {totalResources} resources
+            <p className="mt-2.5 text-xs text-slate-400 font-bold uppercase tracking-wider">
+              {completedResources} / {totalResources} resources
             </p>
           </div>
         </div>
@@ -312,31 +318,40 @@ export default function ProfileClientContent({
             return (
               <div
                 key={achievement.id}
-                className={`rounded-2xl border p-5 transition relative overflow-hidden flex flex-col justify-between ${
+                className={`rounded-2xl border p-5 transition duration-300 relative overflow-hidden flex flex-col justify-between group ${
                   isUnlocked
-                    ? "border-indigo-500/30 bg-indigo-500/[0.03] shadow-[0_0_12px_rgba(99,102,241,0.08)] opacity-100 hover:border-indigo-500/50"
-                    : "border-white/5 bg-slate-950/20 opacity-35"
+                    ? "border-indigo-500/35 bg-indigo-500/[0.03] shadow-lg shadow-indigo-950/20 hover:border-indigo-400/50 hover:shadow-indigo-500/[0.05]"
+                    : "border-white/5 bg-[#0B1220]/25 opacity-55 hover:opacity-80 hover:border-white/10"
                 }`}
               >
+                {isUnlocked && (
+                  <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-indigo-500/5 blur-xl pointer-events-none group-hover:scale-150 transition-all duration-500" />
+                )}
+                
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-3xl">{achievement.icon}</span>
+                  <div className="flex items-center justify-between relative z-10">
+                    <span className={`text-3xl transition duration-300 ${isUnlocked ? "scale-100 group-hover:scale-110 drop-shadow-[0_0_8px_rgba(99,102,241,0.2)]" : "grayscale opacity-50"}`}>
+                      {achievement.icon}
+                    </span>
                     {isUnlocked ? (
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-green-400 border border-green-500/30 bg-green-500/10 px-2.5 py-0.5 rounded-full">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-green-400 border border-green-500/30 bg-green-500/10 px-2.5 py-0.5 rounded-full shadow-inner animate-pulse">
                         Unlocked
                       </span>
                     ) : (
-                      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 border border-white/5 bg-white/5 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 border border-white/10 bg-white/5 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                         <Lock className="h-2.5 w-2.5" /> Locked
                       </span>
                     )}
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-slate-200">{achievement.title}</h3>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400">{achievement.description}</p>
+                  <h3 className={`mt-4 text-base font-bold transition duration-200 ${isUnlocked ? "text-slate-100 group-hover:text-indigo-400" : "text-slate-400"}`}>
+                    {achievement.title}
+                  </h3>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-slate-400 font-medium">{achievement.description}</p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[10px] font-semibold">
+                
+                <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider relative z-10">
                   <span className="text-slate-500">Reward</span>
-                  <span className="text-indigo-400">+{achievement.bonusXP} XP</span>
+                  <span className={isUnlocked ? "text-indigo-400" : "text-slate-500"}>+{achievement.bonusXP} XP</span>
                 </div>
               </div>
             );

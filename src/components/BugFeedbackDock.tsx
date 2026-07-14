@@ -234,7 +234,7 @@ export default function BugFeedbackDock() {
                     placeholder="Brief summary of the issue..."
                     value={bugTitle}
                     onChange={(e) => setBugTitle(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:bg-white/10 shadow-inner"
+                    className="w-full rounded-xl border border-white/10 bg-slate-950/45 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-inner"
                   />
                 </div>
 
@@ -248,7 +248,7 @@ export default function BugFeedbackDock() {
                       value={bugCategory}
                       onChange={(e) => setBugCategory(e.target.value)}
                       disabled={isBugSubmitting}
-                      className="w-full rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 shadow-inner cursor-pointer"
+                      className="w-full rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-inner cursor-pointer"
                     >
                       <option value="Login / Account">Login / Account</option>
                       <option value="Dashboard">Dashboard</option>
@@ -269,7 +269,7 @@ export default function BugFeedbackDock() {
                       type="text"
                       disabled
                       value={pathname || "/"}
-                      className="w-full rounded-xl border border-white/5 bg-white/5 px-3.5 py-2.5 text-xs text-slate-400 cursor-not-allowed overflow-x-auto shadow-inner"
+                      className="w-full rounded-xl border border-white/5 bg-slate-950/45 px-3.5 py-2.5 text-xs text-slate-400 cursor-not-allowed overflow-x-auto shadow-inner"
                     />
                   </div>
                 </div>
@@ -285,7 +285,7 @@ export default function BugFeedbackDock() {
                     placeholder="e.g. 1. Click on login, 2. Enter detail, 3. Crash..."
                     value={bugSteps}
                     onChange={(e) => setBugSteps(e.target.value)}
-                    className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:bg-white/10 shadow-inner"
+                    className="w-full resize-none rounded-xl border border-white/10 bg-slate-950/45 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-inner"
                   />
                 </div>
 
@@ -301,7 +301,7 @@ export default function BugFeedbackDock() {
                     placeholder="Detailed explanation of what went wrong..."
                     value={bugDesc}
                     onChange={(e) => setBugDesc(e.target.value)}
-                    className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:bg-white/10 shadow-inner"
+                    className="w-full resize-none rounded-xl border border-white/10 bg-slate-950/45 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-inner"
                   />
                 </div>
 
@@ -408,7 +408,7 @@ export default function BugFeedbackDock() {
                     value={feedCategory}
                     onChange={(e) => setFeedCategory(e.target.value)}
                     disabled={isFeedSubmitting}
-                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 shadow-inner cursor-pointer"
+                    className="w-full rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-inner cursor-pointer"
                   >
                     <option value="General">General</option>
                     <option value="UI / Design">UI / Design</option>
@@ -431,7 +431,7 @@ export default function BugFeedbackDock() {
                     placeholder="Tell us what you think or suggest new features..."
                     value={feedMsg}
                     onChange={(e) => setFeedMsg(e.target.value)}
-                    className="w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:bg-white/10 shadow-inner"
+                    className="w-full resize-none rounded-xl border border-white/10 bg-slate-950/45 px-3.5 py-2.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 shadow-inner"
                   />
                 </div>
 

@@ -407,21 +407,21 @@ export default function MCQPractice({
                   const isSelected = selectedOption === option.key;
                   const isCorrectOption = mcq.correctOption === option.key;
 
-                  let optionStyle = "border-white/10 bg-white/5 hover:border-blue-400/40 hover:bg-blue-600/10";
+                  let optionStyle = "border-white/10 bg-white/5 hover:border-blue-400/40 hover:bg-blue-600/5 hover:shadow-[0_0_15px_rgba(59,130,246,0.02)]";
                   let optionCircleStyle = "border-white/10 text-slate-400 bg-white/5";
 
                   if (!isChecked && isSelected) {
-                    optionStyle = "border-blue-500/40 bg-blue-600/15";
+                    optionStyle = "border-blue-500 bg-blue-600/[0.08] shadow-[0_0_15px_rgba(59,130,246,0.12)]";
                     optionCircleStyle = "border-blue-500/60 bg-blue-600/20 text-blue-400";
                   }
 
                   if (isChecked && isCorrectOption) {
-                    optionStyle = "border-green-500/30 bg-green-500/10";
+                    optionStyle = "border-green-500 bg-green-500/[0.08] shadow-[0_0_15px_rgba(34,197,94,0.12)]";
                     optionCircleStyle = "border-green-500/40 bg-green-500/15 text-green-400";
                   }
 
                   if (isChecked && isSelected && !isCorrectOption) {
-                    optionStyle = "border-red-500/30 bg-red-500/10";
+                    optionStyle = "border-red-500 bg-red-500/[0.08] shadow-[0_0_15px_rgba(239,68,68,0.12)]";
                     optionCircleStyle = "border-red-500/40 bg-red-500/15 text-red-400";
                   }
 
@@ -431,7 +431,7 @@ export default function MCQPractice({
                       type="button"
                       disabled={isChecked}
                       onClick={() => selectAnswer(mcq.id, option.key)}
-                      className={`flex w-full items-start gap-4 rounded-xl border p-4 text-left transition ${optionStyle} ${
+                      className={`flex w-full items-start gap-4 rounded-xl border p-4 text-left transition duration-200 active:scale-[0.99] ${optionStyle} ${
                         isChecked ? "cursor-default" : "cursor-pointer"
                       }`}
                     >
@@ -460,7 +460,7 @@ export default function MCQPractice({
 
               {/* Answer Result */}
               {isChecked && (
-                <div className={`mt-6 rounded-xl border p-5 ${
+                <div className={`mt-6 rounded-xl border p-5 animate-in fade-in slide-in-from-top-4 duration-300 ${
                   isCorrect ? "border-green-500/20 bg-green-500/5" : "border-red-500/20 bg-red-500/5"
                 }`}>
                   <p className={`text-xs font-bold ${isCorrect ? "text-green-400" : "text-red-400"}`}>

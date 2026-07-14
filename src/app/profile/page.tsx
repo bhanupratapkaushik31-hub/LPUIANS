@@ -317,7 +317,7 @@ export default async function ProfilePage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#f9fafb] text-[#0a1b33]">
+    <div className="min-h-screen text-white">
       {/* Student Navigation */}
       <StudentNavbar role={user.role} />
 

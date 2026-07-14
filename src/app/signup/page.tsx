@@ -57,13 +57,13 @@ export default function SignupPage() {
 
   function getInputClass(field: FieldName) {
     const baseClass =
-      "w-full rounded-xl border bg-slate-50 border-slate-200/80 px-4 py-3 text-[#0a1b33] outline-none transition placeholder:text-slate-400 focus:bg-white";
+      "w-full rounded-xl border bg-white/5 border-white/10 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 backdrop-blur-md focus:bg-white/10";
 
     if (errorField === field) {
-      return `${baseClass} border-red-500/70 focus:border-red-400 focus:ring-2 focus:ring-red-500/5`;
+      return `${baseClass} border-red-500/70 focus:border-red-400 focus:ring-2 focus:ring-red-500/20`;
     }
 
-    return `${baseClass} border-slate-200/80 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/5`;
+    return `${baseClass} border-white/20 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20`;
   }
 
   async function handleSubmit(
@@ -259,12 +259,12 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f9fafb] px-6 py-12 text-[#0a1b33]">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-6 py-12 text-white">
       {/* Background Effects */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="editorial-grid absolute inset-0 opacity-[0.6]" />
-        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-500/5 blur-3xl" />
-        <div className="absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-indigo-500/5 blur-3xl" />
+        <div className="editorial-grid absolute inset-0 opacity-[0.05]" />
+        <div className="absolute -left-40 -top-40 h-[600px] w-[600px] rounded-full bg-blue-600/10 blur-[130px] animate-pulse duration-[8000ms]" />
+        <div className="absolute -bottom-40 -right-40 h-[600px] w-[600px] rounded-full bg-indigo-600/10 blur-[130px] animate-pulse duration-[10000ms]" />
       </div>
 
       <div className="relative z-10 w-full max-w-lg">
@@ -272,14 +272,14 @@ export default function SignupPage() {
         <div className="mb-8 text-center">
           <Link
             href="/"
-            className="inline-block font-display text-3xl font-extrabold tracking-tight text-[#0a1b33] transition hover:text-blue-600"
+            className="inline-block font-display text-3xl font-extrabold tracking-tight text-white transition hover:text-blue-400"
           >
             LPUIANS
           </Link>
 
-          <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-[#0a1b33]" />
+          <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-blue-500" />
 
-          <h1 className="mt-7 font-display text-3xl font-extrabold sm:text-4xl">
+          <h1 className="mt-7 font-display text-3xl font-extrabold sm:text-4xl text-white">
             Create your account
           </h1>
 
@@ -289,7 +289,7 @@ export default function SignupPage() {
         </div>
 
         {/* Signup Card */}
-        <div className="arch-card shadow-xl sm:p-8 p-6 bg-white">
+        <div className="arch-card shadow-2xl sm:p-8 p-6 bg-white/10 border-white/10 backdrop-blur-xl transition hover:border-white/20">
           <form
             onSubmit={handleSubmit}
             className="space-y-5"
@@ -298,7 +298,7 @@ export default function SignupPage() {
             <div>
               <label
                 htmlFor="fullName"
-                className="mb-2 block text-sm font-medium text-slate-700 font-semibold"
+                className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
               >
                 Full Name
               </label>
@@ -327,7 +327,7 @@ export default function SignupPage() {
             <div>
               <label
                 htmlFor="registrationNumber"
-                className="mb-2 block text-sm font-medium text-slate-700 font-semibold"
+                className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
               >
                 Registration Number
               </label>
@@ -363,7 +363,7 @@ export default function SignupPage() {
               <div>
                 <label
                   htmlFor="section"
-                  className="mb-2 block text-sm font-medium text-slate-700 font-semibold"
+                  className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
                 >
                   Section
                 </label>
@@ -396,7 +396,7 @@ export default function SignupPage() {
               <div>
                 <label
                   htmlFor="admissionYear"
-                  className="mb-2 block text-sm font-medium text-slate-700 font-semibold"
+                  className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
                 >
                   Admission Year
                 </label>
@@ -429,7 +429,7 @@ export default function SignupPage() {
             <div>
               <label
                 htmlFor="mobileNumber"
-                className="mb-2 block text-sm font-medium text-slate-700 font-semibold"
+                className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
               >
                 Mobile Number
               </label>
@@ -472,7 +472,7 @@ export default function SignupPage() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-2 block text-sm font-medium text-slate-700 font-semibold"
+                className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
               >
                 Password
               </label>
@@ -525,11 +525,11 @@ export default function SignupPage() {
 
               {/* Password Requirements */}
               {password.length > 0 && (
-                <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-white/5 bg-white/5 p-3">
                   <p
                     className={`text-xs ${
                       hasMinimumLength
-                        ? "text-green-600"
+                        ? "text-green-400"
                         : "text-slate-400"
                     }`}
                   >
@@ -542,7 +542,7 @@ export default function SignupPage() {
                   <p
                     className={`text-xs ${
                       hasUppercase
-                        ? "text-green-600"
+                        ? "text-green-400"
                         : "text-slate-400"
                     }`}
                   >
@@ -555,7 +555,7 @@ export default function SignupPage() {
                   <p
                     className={`text-xs ${
                       hasLowercase
-                        ? "text-green-600"
+                        ? "text-green-400"
                         : "text-slate-400"
                     }`}
                   >
@@ -568,7 +568,7 @@ export default function SignupPage() {
                   <p
                     className={`text-xs ${
                       hasNumber
-                        ? "text-green-600"
+                        ? "text-green-400"
                         : "text-slate-400"
                     }`}
                   >
@@ -585,7 +585,7 @@ export default function SignupPage() {
             <div>
               <label
                 htmlFor="confirmPassword"
-                className="mb-2 block text-sm font-medium text-slate-700 font-semibold"
+                className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
               >
                 Confirm Password
               </label>
@@ -640,7 +640,7 @@ export default function SignupPage() {
                 <p
                   className={`mt-2 text-xs font-medium ${
                     passwordsMatch
-                      ? "text-green-600"
+                      ? "text-green-400"
                       : "text-red-400"
                   }`}
                 >
@@ -657,15 +657,15 @@ export default function SignupPage() {
                 role="alert"
                 className={`rounded-xl border p-4 ${
                   message.type === "success"
-                    ? "border-green-500/20 bg-green-500/10"
-                    : "border-red-500/20 bg-red-500/10"
+                    ? "border-green-500/25 bg-green-500/10"
+                    : "border-red-500/25 bg-red-500/10"
                 }`}
               >
                 <p
-                  className={`text-sm font-medium ${
+                  className={`text-sm font-semibold ${
                     message.type === "success"
-                      ? "text-green-600"
-                      : "text-red-400"
+                      ? "text-green-300"
+                      : "text-red-300"
                   }`}
                 >
                   {message.type === "success"
@@ -680,7 +680,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center rounded-xl bg-[#0a1b33] px-4 py-3.5 font-semibold text-white transition hover:bg-[#0a152d] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center justify-center rounded-xl bg-blue-600 hover:bg-blue-500 py-3.5 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer shadow-md"
             >
               {loading ? (
                 <span className="flex items-center gap-3">
@@ -694,12 +694,12 @@ export default function SignupPage() {
           </form>
 
           {/* Login Link */}
-          <div className="mt-7 border-t border-slate-200 pt-6">
-            <p className="text-center text-sm text-slate-400">
+          <div className="mt-7 border-t border-white/5 pt-6">
+            <p className="text-center text-xs text-slate-400 font-semibold">
               Already have an account?{" "}
               <Link
                 href="/login"
-                className="font-semibold text-blue-600 transition hover:text-blue-500"
+                className="text-blue-400 hover:underline"
               >
                 Login
               </Link>
@@ -708,7 +708,7 @@ export default function SignupPage() {
         </div>
 
         {/* Footer */}
-        <p className="mt-6 text-center text-xs text-slate-600">
+        <p className="mt-6 text-center text-xs text-slate-500 font-bold tracking-wide">
           LPUIANS · Learn smarter, prepare better.
         </p>
       </div>
