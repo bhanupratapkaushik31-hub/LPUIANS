@@ -43,13 +43,13 @@ export default function LoginPage() {
       | "password"
   ) {
     const baseClass =
-      "w-full rounded-xl border bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600";
+      "w-full rounded-xl border bg-slate-50 border-slate-200/80 px-4 py-3 text-[#0a1b33] outline-none transition placeholder:text-slate-400 focus:bg-white";
 
     if (errorField === field) {
-      return `${baseClass} border-red-500/70 focus:border-red-400 focus:ring-2 focus:ring-red-500/10`;
+      return `${baseClass} border-red-500/70 focus:border-red-400 focus:ring-2 focus:ring-red-500/5`;
     }
 
-    return `${baseClass} border-white/10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10`;
+    return `${baseClass} border-slate-200/80 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/5`;
   }
 
   async function handleSubmit(
@@ -138,7 +138,11 @@ export default function LoginPage() {
 
       // Short delay so success message is visible
       window.setTimeout(() => {
-        router.push("/dashboard");
+        if (data.user?.role === "ADMIN") {
+          router.push("/admin");
+        } else {
+          router.push("/dashboard");
+        }
         router.refresh();
       }, 700);
     } catch (error) {
@@ -156,14 +160,12 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-6 py-12 text-white">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f9fafb] px-6 py-12 text-[#0a1b33]">
       {/* Background Effects */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-600/10 blur-3xl" />
-
-        <div className="absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-indigo-600/10 blur-3xl" />
-
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.05),transparent_55%)]" />
+        <div className="editorial-grid absolute inset-0 opacity-[0.6]" />
+        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-500/5 blur-3xl" />
+        <div className="absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-indigo-500/5 blur-3xl" />
       </div>
 
       <div className="relative z-10 w-full max-w-md">
@@ -171,25 +173,24 @@ export default function LoginPage() {
         <div className="mb-8 text-center">
           <Link
             href="/"
-            className="inline-block text-3xl font-bold tracking-tight text-white transition hover:text-blue-400"
+            className="inline-block font-display text-3xl font-extrabold tracking-tight text-[#0a1b33] transition hover:text-blue-600"
           >
             LPUIANS
           </Link>
 
-          <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-blue-500" />
+          <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-blue-600" />
 
-          <h1 className="mt-7 text-3xl font-bold sm:text-4xl">
+          <h1 className="mt-7 font-display text-3xl font-extrabold sm:text-4xl">
             Welcome back
           </h1>
 
-          <p className="mt-3 text-sm leading-6 text-slate-400">
-            Login to continue your learning
-            journey.
+          <p className="mt-3 text-sm leading-6 text-slate-500">
+            Login to continue your learning journey.
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-xl sm:p-8">
+        <div className="arch-card shadow-xl sm:p-8 p-6 bg-white">
           <form
             onSubmit={handleSubmit}
             className="space-y-5"
@@ -198,7 +199,7 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="registrationNumber"
-                className="mb-2 block text-sm font-medium text-slate-300"
+                className="mb-2 block text-sm font-semibold text-slate-700"
               >
                 Registration Number
               </label>
@@ -242,14 +243,14 @@ export default function LoginPage() {
               <div className="mb-2 flex items-center justify-between gap-4">
                 <label
                   htmlFor="password"
-                  className="block text-sm font-medium text-slate-300"
+                  className="block text-sm font-semibold text-slate-700"
                 >
                   Password
                 </label>
 
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-semibold text-blue-400 transition hover:text-blue-300"
+                  className="text-xs font-semibold text-blue-600 transition hover:text-blue-500"
                 >
                   Forgot password?
                 </Link>
@@ -341,7 +342,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3.5 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center rounded-xl bg-[#0a1b33] px-4 py-3.5 font-semibold text-white transition hover:bg-[#0a152d] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer shadow-md"
             >
               {isLoading ? (
                 <span className="flex items-center gap-3">
@@ -356,12 +357,12 @@ export default function LoginPage() {
           </form>
 
           {/* Create Account */}
-          <div className="mt-7 border-t border-white/10 pt-6">
-            <p className="text-center text-sm text-slate-400">
+          <div className="mt-7 border-t border-slate-100 pt-6">
+            <p className="text-center text-sm text-slate-500">
               Don&apos;t have an account?{" "}
               <Link
                 href="/signup"
-                className="font-semibold text-blue-400 transition hover:text-blue-300"
+                className="font-semibold text-blue-600 transition hover:text-blue-500"
               >
                 Create account
               </Link>

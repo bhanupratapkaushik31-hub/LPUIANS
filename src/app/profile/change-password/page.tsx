@@ -120,7 +120,7 @@ export default function ChangePasswordPage() {
 
           <form
             onSubmit={handleSubmit}
-            className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8"
+            className="mt-10 rounded-2xl p-6 sm:p-8 glass-panel"
           >
             {error && (
               <div className="mb-6 rounded-xl border border-red-500/20 bg-red-500/10 p-4">

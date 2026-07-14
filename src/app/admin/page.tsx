@@ -45,10 +45,11 @@ export default async function AdminPage() {
   }
 
   // Dashboard statistics
-  const [userCount, semesterCount, subjectCount] = await Promise.all([
+  const [userCount, semesterCount, subjectCount, announcementCount] = await Promise.all([
     prisma.user.count(),
     prisma.semester.count(),
     prisma.subject.count(),
+    prisma.announcement.count(),
   ]);
 
   return (
@@ -79,8 +80,8 @@ export default async function AdminPage() {
         </div>
 
         {/* Statistics */}
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border border-white/10 p-6 glass-panel">
             <p className="text-sm text-slate-400">
               Total Users
             </p>
@@ -90,7 +91,7 @@ export default async function AdminPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <div className="rounded-2xl border border-white/10 p-6 glass-panel">
             <p className="text-sm text-slate-400">
               Total Semesters
             </p>
@@ -100,13 +101,23 @@ export default async function AdminPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+          <div className="rounded-2xl border border-white/10 p-6 glass-panel">
             <p className="text-sm text-slate-400">
               Total Subjects
             </p>
 
             <p className="mt-3 text-4xl font-bold">
               {subjectCount}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 p-6 glass-panel">
+            <p className="text-sm text-slate-400">
+              Total Announcements
+            </p>
+
+            <p className="mt-3 text-4xl font-bold">
+              {announcementCount}
             </p>
           </div>
         </div>
@@ -121,11 +132,11 @@ export default async function AdminPage() {
             Manage Platform
           </h2>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {/* Subjects */}
             <Link
               href="/admin/subjects"
-              className="group rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:border-blue-500/50 hover:bg-white/10"
+              className="group rounded-2xl border border-white/10 p-6 transition glass-panel-interactive"
             >
               <h3 className="text-xl font-bold transition group-hover:text-blue-400">
                 Subjects
@@ -141,39 +152,58 @@ export default async function AdminPage() {
             </Link>
 
             {/* Study Content */}
-<Link
-  href="/admin/content"
-  className="group rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:border-blue-500/50 hover:bg-white/10"
->
-  <h3 className="text-xl font-bold transition group-hover:text-blue-400">
-    Study Content
-  </h3>
+            <Link
+              href="/admin/content"
+              className="group rounded-2xl border border-white/10 p-6 transition glass-panel-interactive"
+            >
+              <h3 className="text-xl font-bold transition group-hover:text-blue-400">
+                Study Content
+              </h3>
 
-  <p className="mt-3 text-sm leading-6 text-slate-400">
-    Manage units, topics, notes, MCQs and PYQs for all subjects.
-  </p>
+              <p className="mt-3 text-sm leading-6 text-slate-400">
+                Manage units, topics, notes, MCQs and PYQs for all subjects.
+              </p>
 
-  <p className="mt-6 text-sm font-semibold text-blue-400">
-    Manage Content →
-  </p>
-</Link>
+              <p className="mt-6 text-sm font-semibold text-blue-400">
+                Manage Content →
+              </p>
+            </Link>
+
             {/* Users */}
-<Link
-  href="/admin/users"
-  className="group rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:border-blue-500/50 hover:bg-white/10"
->
-  <h3 className="text-xl font-bold transition group-hover:text-blue-400">
-    Users
-  </h3>
+            <Link
+              href="/admin/users"
+              className="group rounded-2xl border border-white/10 p-6 transition glass-panel-interactive"
+            >
+              <h3 className="text-xl font-bold transition group-hover:text-blue-400">
+                Users
+              </h3>
 
-  <p className="mt-3 text-sm leading-6 text-slate-400">
-    View registered users and manage platform access.
-  </p>
+              <p className="mt-3 text-sm leading-6 text-slate-400">
+                View registered users and manage platform access.
+              </p>
 
-  <p className="mt-6 text-sm font-semibold text-blue-400">
-    Manage Users →
-  </p>
-</Link>
+              <p className="mt-6 text-sm font-semibold text-blue-400">
+                Manage Users →
+              </p>
+            </Link>
+
+            {/* Announcements */}
+            <Link
+              href="/admin/announcements"
+              className="group rounded-2xl border border-white/10 p-6 transition glass-panel-interactive"
+            >
+              <h3 className="text-xl font-bold transition group-hover:text-blue-400">
+                Announcements
+              </h3>
+
+              <p className="mt-3 text-sm leading-6 text-slate-400">
+                Publish and delete global announcements for students.
+              </p>
+
+              <p className="mt-6 text-sm font-semibold text-blue-400">
+                Manage Notices →
+              </p>
+            </Link>
           </div>
         </section>
       </div>

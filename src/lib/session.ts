@@ -11,6 +11,7 @@ const secretKey = new TextEncoder().encode(secret);
 export type SessionPayload = {
   userId: string;
   registrationNumber: string;
+  role: string;
 };
 
 export async function createSessionToken(

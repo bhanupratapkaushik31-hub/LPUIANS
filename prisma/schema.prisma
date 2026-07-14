@@ -17,7 +17,11 @@ model User {
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
   passwordHash       String
-  role               Role     @default(USER)
+  role               Role              @default(USER)
+  xpPoints           Int               @default(0)
+  streakCount        Int               @default(0)
+  lastActiveDate     String?           // Format: "YYYY-MM-DD"
+  achievements       UserAchievement[]
 }
 
 model Semester {
@@ -198,4 +202,24 @@ model PYQProgress {
 enum Role {
   USER
   ADMIN
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String   // Identifier (e.g. "FIRST_TOPIC", "MCQ_EXPERT")
+  unlockedAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
+import { trackGamificationProgress } from "@/lib/gamification";
 
 export async function PATCH(request: Request) {
   try {
@@ -82,6 +83,21 @@ export async function PATCH(request: Request) {
       );
     }
 
+    // Check if progress already exists to prevent XP farming on repeated toggles
+    const existingProgress = await prisma.topicProgress.findUnique({
+      where: {
+        userId_topicId: {
+          userId: session.userId,
+          topicId,
+        },
+      },
+      select: {
+        completed: true,
+      },
+    });
+
+    const isNewCompletion = completed && (!existingProgress || !existingProgress.completed);
+
     // Create or update topic progress
     const progress = await prisma.topicProgress.upsert({
       where: {
@@ -102,6 +118,11 @@ export async function PATCH(request: Request) {
       },
     });
 
+    // Track gamification only on new completions
+    const gamification = isNewCompletion
+      ? await trackGamificationProgress(session.userId, 10)
+      : null;
+
     return NextResponse.json(
       {
         message: completed
@@ -112,6 +133,7 @@ export async function PATCH(request: Request) {
           completed: progress.completed,
           completedAt: progress.completedAt,
         },
+        gamification,
       },
       {
         status: 200,

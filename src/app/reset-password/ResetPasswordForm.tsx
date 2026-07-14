@@ -97,42 +97,48 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 py-12 text-white">
-      <div className="w-full max-w-md">
+    <main className="relative flex min-h-screen items-center justify-center bg-[#f9fafb] px-6 py-12 text-[#0a1b33]">
+      {/* Background Effects */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="editorial-grid absolute inset-0 opacity-[0.6]" />
+        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-500/5 blur-3xl" />
+        <div className="absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-indigo-500/5 blur-3xl" />
+      </div>
+
+      <div className="relative z-10 w-full max-w-md">
         {/* Brand */}
         <div className="text-center">
           <Link
             href="/"
-            className="text-3xl font-bold tracking-tight"
+            className="font-display text-3xl font-extrabold tracking-tight text-[#0a1b33] transition hover:text-blue-600"
           >
-            <span className="text-blue-400">LPU</span>
-            IANS
+            LPUIANS
           </Link>
 
-          <h1 className="mt-8 text-3xl font-bold">
+          <h1 className="mt-8 font-display text-3xl font-extrabold text-[#0a1b33]">
             Reset Password
           </h1>
 
-          <p className="mt-3 leading-6 text-slate-400">
+          <p className="mt-3 leading-6 text-slate-500 text-sm">
             Create a new password for your LPUIANS account.
           </p>
         </div>
 
         {/* Invalid Token */}
         {!token && (
-          <div className="mt-10 rounded-2xl border border-red-500/20 bg-red-500/10 p-6 text-center">
+          <div className="mt-10 arch-card shadow-xl p-6 border-red-500/20 bg-red-500/5 text-center bg-white">
             <p className="font-semibold text-red-400">
               Invalid Reset Link
             </p>
 
-            <p className="mt-2 text-sm leading-6 text-slate-400">
+            <p className="mt-2 text-sm leading-6 text-slate-500">
               This password reset link is invalid. Please
               restart the password recovery process.
             </p>
 
             <Link
               href="/forgot-password"
-              className="mt-5 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
+              className="mt-5 inline-flex rounded-xl bg-[#0a1b33] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0a152d]"
             >
               Try Again
             </Link>
@@ -143,7 +149,7 @@ export default function ResetPasswordPage() {
         {token && (
           <form
             onSubmit={handleSubmit}
-            className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8"
+            className="mt-10 arch-card shadow-xl p-6 sm:p-8 bg-white"
           >
             {/* Error Message */}
             {error && (
@@ -167,7 +173,7 @@ export default function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="newPassword"
-                className="block text-sm font-semibold text-slate-300"
+                className="block text-sm font-semibold text-slate-700 font-semibold"
               >
                 New Password
               </label>
@@ -183,7 +189,7 @@ export default function ResetPasswordPage() {
                   setNewPassword(event.target.value)
                 }
                 placeholder="Enter your new password"
-                className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                className="mt-2 w-full rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3 text-[#0a1b33] outline-none transition placeholder:text-slate-500 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/5"
               />
 
               <p className="mt-2 text-xs text-slate-500">
@@ -195,7 +201,7 @@ export default function ResetPasswordPage() {
             <div className="mt-6">
               <label
                 htmlFor="confirmPassword"
-                className="block text-sm font-semibold text-slate-300"
+                className="block text-sm font-semibold text-slate-700 font-semibold"
               >
                 Confirm New Password
               </label>
@@ -211,7 +217,7 @@ export default function ResetPasswordPage() {
                   setConfirmPassword(event.target.value)
                 }
                 placeholder="Enter your new password again"
-                className="mt-2 w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                className="mt-2 w-full rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-3 text-[#0a1b33] outline-none transition placeholder:text-slate-500 focus:bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/5"
               />
             </div>
 
@@ -219,7 +225,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={isSubmitting || Boolean(success)}
-              className="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-8 inline-flex w-full items-center justify-center rounded-xl bg-[#0a1b33] px-5 py-3 font-semibold text-white transition hover:bg-[#0a152d] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting
                 ? "Resetting Password..."
@@ -232,7 +238,7 @@ export default function ResetPasswordPage() {
             {success && (
               <Link
                 href="/login"
-                className="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:bg-white/10"
+                className="mt-4 inline-flex w-full items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-5 py-3 text-sm font-semibold text-slate-700 font-semibold transition hover:bg-slate-100"
               >
                 Continue to Login →
               </Link>
@@ -244,7 +250,7 @@ export default function ResetPasswordPage() {
         <div className="mt-6 text-center">
           <Link
             href="/login"
-            className="text-sm font-semibold text-blue-400 transition hover:text-blue-300"
+            className="text-sm font-semibold text-blue-600 transition hover:text-blue-500"
           >
             ← Back to Login
           </Link>

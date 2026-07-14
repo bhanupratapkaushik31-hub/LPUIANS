@@ -15,11 +15,13 @@ type MCQ = {
 };
 
 type MCQPracticeProps = {
+  unitId: string;
   mcqs: MCQ[];
   initialAttemptedIds: string[];
 };
 
 export default function MCQPractice({
+  unitId,
   mcqs,
   initialAttemptedIds,
 }: MCQPracticeProps) {
@@ -190,6 +192,38 @@ export default function MCQPractice({
     setCheckedAnswers({});
   }
 
+  // Reset database progress
+  async function resetDatabaseProgress() {
+    const confirmed = window.confirm(
+      "Are you sure you want to reset your quiz progress for this unit? This will clear your score and statistics."
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/progress/mcq?unitId=${unitId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to reset MCQ progress");
+      }
+
+      // Clear states
+      setSelectedAnswers({});
+      setCheckedAnswers({});
+      setAttemptedIds(new Set());
+
+      // Refresh to update parent components/navbars progress count
+      router.refresh();
+    } catch (error) {
+      console.error("Failed to reset MCQ progress:", error);
+      alert("Something went wrong while resetting progress. Please try again.");
+    }
+  }
+
   // --------------------------------
   // CURRENT SESSION STATISTICS
   // --------------------------------
@@ -342,6 +376,18 @@ export default function MCQPractice({
                 been completed.
               </p>
             )}
+
+          {completedQuestions > 0 && (
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={resetDatabaseProgress}
+                className="rounded-xl border border-red-500/20 bg-red-500/10 px-5 py-2.5 text-sm font-semibold text-red-400 transition hover:border-red-500/40 hover:bg-red-500/20 hover:text-red-300"
+              >
+                Reset Quiz Progress
+              </button>
+            </div>
+          )}
         </div>
       </section>
 

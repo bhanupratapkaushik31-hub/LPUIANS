@@ -99,7 +99,7 @@ export default async function TopicsPage({
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
-      <StudentNavbar />
+      <StudentNavbar role={session?.role} />
 
       <main className="px-6 py-12">
         <div className="mx-auto max-w-5xl">
@@ -128,7 +128,7 @@ export default async function TopicsPage({
           </div>
 
           {/* Progress Overview */}
-          <section className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8">
+          <section className="mt-10 rounded-2xl border border-white/10 p-6 sm:p-8 glass-panel">
             <div className="grid gap-6 sm:grid-cols-3">
               {/* Total Topics */}
               <div>
@@ -207,8 +207,8 @@ export default async function TopicsPage({
                     key={topic.id}
                     className={`rounded-2xl border p-6 transition sm:p-8 ${
                       isCompleted
-                        ? "border-green-500/20 bg-green-500/[0.04]"
-                        : "border-white/10 bg-white/5"
+                        ? "border-green-500/20 bg-green-500/[0.04] glass-panel"
+                        : "border-white/10 glass-panel hover:border-blue-500/35"
                     }`}
                   >
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-start">

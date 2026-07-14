@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
+import { trackGamificationProgress } from "@/lib/gamification";
 
 export async function POST(
   request: Request
@@ -95,6 +96,21 @@ export async function POST(
       );
     }
 
+    // Check if progress already exists to prevent duplicate XP awards
+    const existingProgress = await prisma.pYQProgress.findUnique({
+      where: {
+        userId_pyqId: {
+          userId: session.userId,
+          pyqId,
+        },
+      },
+      select: {
+        completed: true,
+      },
+    });
+
+    const isNewCompletion = completed && (!existingProgress || !existingProgress.completed);
+
     // Create or update progress
     const progress =
       await prisma.pYQProgress.upsert({
@@ -120,9 +136,15 @@ export async function POST(
         },
       });
 
+    // Track gamification only on new completions
+    const gamification = isNewCompletion
+      ? await trackGamificationProgress(session.userId, 15)
+      : null;
+
     return NextResponse.json({
       success: true,
       completed: progress.completed,
+      gamification,
     });
   } catch (error) {
     console.error(

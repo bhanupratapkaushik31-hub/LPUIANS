@@ -116,7 +116,7 @@ export default async function PYQsPage({
   return (
     <div className="min-h-screen bg-slate-950 text-white">
       {/* Student Navigation */}
-      <StudentNavbar />
+      <StudentNavbar role={session?.role} />
 
       {/* Main Content */}
       <main className="px-6 py-12">
@@ -148,7 +148,7 @@ export default async function PYQsPage({
           </div>
 
           {/* PYQ Progress Overview */}
-          <section className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8">
+          <section className="mt-10 rounded-2xl border border-white/10 p-6 sm:p-8 glass-panel">
             <div className="grid gap-6 sm:grid-cols-3">
               {/* Total PYQs */}
               <div>
@@ -245,10 +245,10 @@ export default async function PYQsPage({
                 return (
                   <article
                     key={pyq.id}
-                    className={`flex flex-col rounded-2xl border p-6 transition hover:-translate-y-1 sm:p-7 ${
+                    className={`flex flex-col rounded-2xl border p-6 transition sm:p-7 glass-panel-interactive ${
                       isCompleted
                         ? "border-green-500/20 bg-green-500/[0.04] hover:border-green-500/40"
-                        : "border-white/10 bg-white/5 hover:border-blue-500/30 hover:bg-white/[0.07]"
+                        : "border-white/10 hover:border-blue-500/30"
                     }`}
                   >
                     {/* PYQ Header */}

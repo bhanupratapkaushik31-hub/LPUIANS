@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
+import { trackGamificationProgress } from "@/lib/gamification";
 
 export async function POST(request: Request) {
   try {
@@ -73,6 +74,21 @@ export async function POST(request: Request) {
       );
     }
 
+    // Check if progress already exists to prevent XP farming on repeated toggles
+    const existingProgress = await prisma.noteProgress.findUnique({
+      where: {
+        userId_noteId: {
+          userId: session.userId,
+          noteId,
+        },
+      },
+      select: {
+        completed: true,
+      },
+    });
+
+    const isNewCompletion = completed && (!existingProgress || !existingProgress.completed);
+
     // Create or update note progress
     const progress =
       await prisma.noteProgress.upsert({
@@ -98,9 +114,15 @@ export async function POST(request: Request) {
         },
       });
 
+    // Track gamification only on new completions
+    const gamification = isNewCompletion
+      ? await trackGamificationProgress(session.userId, 10)
+      : null;
+
     return NextResponse.json({
       success: true,
       progress,
+      gamification,
     });
   } catch (error) {
     console.error(

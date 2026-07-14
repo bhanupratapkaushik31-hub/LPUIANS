@@ -98,8 +98,8 @@ export async function POST(request: Request) {
     // Create signed session token
     const sessionToken = await createSessionToken({
       userId: user.id,
-      registrationNumber:
-        user.registrationNumber,
+      registrationNumber: user.registrationNumber,
+      role: user.role,
     });
 
     // Create successful response

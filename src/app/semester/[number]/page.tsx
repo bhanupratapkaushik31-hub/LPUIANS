@@ -273,7 +273,7 @@ export default async function SemesterPage({
   return (
     <div className="min-h-screen bg-slate-950 text-white">
       {/* Student Navigation */}
-      <StudentNavbar />
+      <StudentNavbar role={session?.role} />
 
       {/* Main Content */}
       <main className="px-6 py-12">
@@ -304,10 +304,10 @@ export default async function SemesterPage({
 
           {/* Semester Progress */}
           <section
-            className={`mt-10 rounded-3xl border p-6 sm:p-8 ${
+            className={`mt-10 rounded-3xl border p-6 sm:p-8 glass-panel ${
               isSemesterComplete
-                ? "border-green-500/20 bg-gradient-to-br from-green-500/10 via-white/5 to-transparent"
-                : "border-blue-500/20 bg-gradient-to-br from-blue-600/10 via-white/5 to-transparent"
+                ? "border-green-500/20 bg-gradient-to-br from-green-500/10 via-slate-900/50 to-transparent"
+                : "border-blue-500/20 bg-gradient-to-br from-blue-600/10 via-slate-900/50 to-transparent"
             }`}
           >
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -363,7 +363,7 @@ export default async function SemesterPage({
             {/* Resource Breakdown */}
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {/* Topics */}
-              <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4">
+              <div className="rounded-xl border border-white/10 p-4 glass-panel">
                 <p className="text-xs text-slate-500">
                   Topics
                 </p>
@@ -375,7 +375,7 @@ export default async function SemesterPage({
               </div>
 
               {/* Notes */}
-              <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4">
+              <div className="rounded-xl border border-white/10 p-4 glass-panel">
                 <p className="text-xs text-slate-500">
                   Notes
                 </p>
@@ -387,7 +387,7 @@ export default async function SemesterPage({
               </div>
 
               {/* MCQs */}
-              <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4">
+              <div className="rounded-xl border border-white/10 p-4 glass-panel">
                 <p className="text-xs text-slate-500">
                   MCQs
                 </p>
@@ -399,7 +399,7 @@ export default async function SemesterPage({
               </div>
 
               {/* PYQs */}
-              <div className="rounded-xl border border-white/10 bg-slate-950/40 p-4">
+              <div className="rounded-xl border border-white/10 p-4 glass-panel">
                 <p className="text-xs text-slate-500">
                   PYQs
                 </p>
@@ -546,10 +546,10 @@ export default async function SemesterPage({
                       href={`/subject/${encodeURIComponent(
                         subject.code
                       )}`}
-                      className={`group flex flex-col rounded-2xl border p-6 transition hover:-translate-y-1 ${
+                      className={`group flex flex-col rounded-2xl border p-6 transition glass-panel-interactive ${
                         isSubjectComplete
                           ? "border-green-500/20 bg-green-500/[0.04] hover:border-green-500/50"
-                          : "border-white/10 bg-white/5 hover:border-blue-500/50 hover:bg-white/10"
+                          : "border-white/10 hover:border-blue-500/50"
                       }`}
                     >
                       {/* Subject Header */}

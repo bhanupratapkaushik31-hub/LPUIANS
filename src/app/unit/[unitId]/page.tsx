@@ -363,7 +363,7 @@ export default async function UnitPage({
   return (
     <div className="min-h-screen bg-slate-950 text-white">
       {/* Student Navigation */}
-      <StudentNavbar />
+      <StudentNavbar role={session?.role} />
 
       {/* Main Content */}
       <main className="px-6 py-12">
@@ -383,7 +383,7 @@ export default async function UnitPage({
               UNIT HEADER
           =================================== */}
 
-          <section className="mt-8 overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-blue-600/15 via-white/5 to-transparent p-7 sm:p-10">
+          <section className="mt-8 overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-blue-600/15 via-slate-900/50 to-transparent p-7 sm:p-10 glass-panel">
             <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
 
               <div className="max-w-3xl">
@@ -414,7 +414,7 @@ export default async function UnitPage({
 
               <div className="grid shrink-0 grid-cols-2 gap-3">
 
-                <div className="min-w-32 rounded-2xl border border-white/10 bg-slate-950/50 p-5">
+                <div className="min-w-32 rounded-2xl border border-white/10 p-5 glass-panel">
                   <p className="text-sm text-slate-400">
                     Resources
                   </p>
@@ -424,7 +424,7 @@ export default async function UnitPage({
                   </p>
                 </div>
 
-                <div className="min-w-32 rounded-2xl border border-white/10 bg-slate-950/50 p-5">
+                <div className="min-w-32 rounded-2xl border border-white/10 p-5 glass-panel">
                   <p className="text-sm text-slate-400">
                     Progress
                   </p>
@@ -449,7 +449,7 @@ export default async function UnitPage({
               OVERALL UNIT PROGRESS
           =================================== */}
 
-          <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
+          <section className="mt-8 rounded-2xl border border-white/10 p-6 sm:p-8 glass-panel">
 
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
 
@@ -557,10 +557,10 @@ export default async function UnitPage({
                   <Link
                     key={resource.title}
                     href={resource.href}
-                    className={`group flex min-h-64 flex-col rounded-2xl border p-6 transition duration-200 hover:-translate-y-1 sm:p-8 ${
+                    className={`group flex min-h-64 flex-col rounded-2xl border p-6 transition duration-200 glass-panel-interactive sm:p-8 ${
                       isComplete
                         ? "border-green-500/20 bg-green-500/[0.04] hover:border-green-500/50"
-                        : "border-white/10 bg-white/5 hover:border-blue-500/50 hover:bg-white/[0.08]"
+                        : "border-white/10 hover:border-blue-500/50"
                     }`}
                   >
 
@@ -679,7 +679,7 @@ export default async function UnitPage({
               RECOMMENDED LEARNING FLOW
           =================================== */}
 
-          <section className="mt-12 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
+          <section className="mt-12 rounded-2xl border border-white/10 p-6 sm:p-8 glass-panel">
 
             <p className="text-sm font-semibold text-blue-400">
               Recommended Learning Flow
@@ -712,7 +712,7 @@ export default async function UnitPage({
               ].map((step) => (
                 <div
                   key={step.number}
-                  className="rounded-xl border border-white/10 bg-slate-950/40 p-4"
+                  className="rounded-xl border border-white/10 p-4 glass-panel"
                 >
                   <p className="text-xs font-bold text-blue-400">
                     {step.number}

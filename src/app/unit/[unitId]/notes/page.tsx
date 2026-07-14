@@ -101,7 +101,7 @@ export default async function NotesPage({
   return (
     <div className="min-h-screen bg-slate-950 text-white">
       {/* Student Navigation */}
-      <StudentNavbar />
+      <StudentNavbar role={session?.role} />
 
       {/* Main Content */}
       <main className="px-6 py-12">
@@ -131,7 +131,7 @@ export default async function NotesPage({
           </div>
 
           {/* Notes Progress Overview */}
-          <section className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8">
+          <section className="mt-10 rounded-2xl border border-white/10 p-6 sm:p-8 glass-panel">
             <div className="grid gap-6 sm:grid-cols-3">
               {/* Total Notes */}
               <div>
@@ -210,8 +210,8 @@ export default async function NotesPage({
                     key={note.id}
                     className={`rounded-2xl border p-6 transition sm:p-8 ${
                       isCompleted
-                        ? "border-green-500/20 bg-green-500/[0.04]"
-                        : "border-white/10 bg-white/5 hover:border-blue-500/30"
+                        ? "border-green-500/20 bg-green-500/[0.04] glass-panel"
+                        : "border-white/10 glass-panel hover:border-blue-500/30"
                     }`}
                   >
                     <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
@@ -262,7 +262,7 @@ export default async function NotesPage({
 
                         {/* Note Content */}
                         {note.content && (
-                          <div className="mt-6 whitespace-pre-wrap rounded-xl border border-white/10 bg-slate-950/50 p-5 text-base leading-8 text-slate-300">
+                          <div className="mt-6 whitespace-pre-wrap rounded-xl border border-white/10 p-5 text-base leading-8 text-slate-300 glass-panel">
                             {note.content}
                           </div>
                         )}

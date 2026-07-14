@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
+import SubjectForm from "../../SubjectForm";
 
 type EditSubjectPageProps = {
   params: Promise<{
@@ -54,6 +55,13 @@ export default async function EditSubjectPage({
     where: {
       id,
     },
+    select: {
+      id: true,
+      name: true,
+      code: true,
+      semesterId: true,
+      description: true,
+    },
   });
 
   if (!subject) {
@@ -69,6 +77,11 @@ export default async function EditSubjectPage({
     },
     orderBy: {
       number: "asc",
+    },
+    select: {
+      id: true,
+      number: true,
+      title: true,
     },
   });
 
@@ -99,112 +112,9 @@ export default async function EditSubjectPage({
         </div>
 
         {/* Edit Subject Form */}
-        <form
-          action={`/api/admin/subjects/${subject.id}`}
-          method="POST"
-          className="mt-10 space-y-6 rounded-2xl border border-white/10 bg-white/5 p-8"
-        >
-          {/* Subject Name */}
-          <div>
-            <label
-              htmlFor="name"
-              className="mb-2 block text-sm font-semibold text-slate-300"
-            >
-              Subject Name
-            </label>
-
-            <input
-              id="name"
-              name="name"
-              type="text"
-              required
-              defaultValue={subject.name}
-              className="w-full rounded-lg border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
-            />
-          </div>
-
-          {/* Subject Code */}
-          <div>
-            <label
-              htmlFor="code"
-              className="mb-2 block text-sm font-semibold text-slate-300"
-            >
-              Subject Code
-            </label>
-
-            <input
-              id="code"
-              name="code"
-              type="text"
-              required
-              defaultValue={subject.code}
-              className="w-full rounded-lg border border-white/10 bg-slate-950 px-4 py-3 uppercase text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
-            />
-          </div>
-
-          {/* Semester */}
-          <div>
-            <label
-              htmlFor="semesterId"
-              className="mb-2 block text-sm font-semibold text-slate-300"
-            >
-              Semester
-            </label>
-
-            <select
-              id="semesterId"
-              name="semesterId"
-              required
-              defaultValue={subject.semesterId}
-              className="w-full rounded-lg border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none transition focus:border-blue-500"
-            >
-              {semesters.map((semester) => (
-                <option
-                  key={semester.id}
-                  value={semester.id}
-                >
-                  Semester {semester.number} — {semester.title}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label
-              htmlFor="description"
-              className="mb-2 block text-sm font-semibold text-slate-300"
-            >
-              Description
-            </label>
-
-            <textarea
-              id="description"
-              name="description"
-              rows={5}
-              defaultValue={subject.description ?? ""}
-              placeholder="Enter subject description (optional)"
-              className="w-full resize-none rounded-lg border border-white/10 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
-            />
-          </div>
-
-          {/* Buttons */}
-          <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-            <button
-              type="submit"
-              className="rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
-            >
-              Save Changes
-            </button>
-
-            <Link
-              href="/admin/subjects"
-              className="rounded-lg border border-white/10 bg-white/5 px-6 py-3 text-center font-semibold text-white transition hover:bg-white/10"
-            >
-              Cancel
-            </Link>
-          </div>
-        </form>
+        <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-8">
+          <SubjectForm semesters={semesters} initialSubject={subject} />
+        </div>
       </div>
     </main>
   );

@@ -118,7 +118,7 @@ export default async function MCQsPage({
   return (
     <div className="min-h-screen bg-slate-950 text-white">
       {/* Student Navigation */}
-      <StudentNavbar />
+      <StudentNavbar role={session?.role} />
 
       {/* Main Content */}
       <main className="px-6 py-12">
@@ -245,6 +245,7 @@ export default async function MCQsPage({
           {/* MCQ Practice */}
           {unit.mcqs.length > 0 && (
             <MCQPractice
+              unitId={unit.id}
               mcqs={unit.mcqs}
               initialAttemptedIds={
                 initialAttemptedIds
