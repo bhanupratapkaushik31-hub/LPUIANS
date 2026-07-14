@@ -14,6 +14,7 @@ type ErrorField =
 
 export default function LoginPage() {
   const router = useRouter();
+  console.log("LoginPage Rendered");
 
   const [
     registrationNumber,
