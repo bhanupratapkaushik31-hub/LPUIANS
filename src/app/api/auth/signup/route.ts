@@ -6,21 +6,53 @@ import { signupSchema } from "@/lib/validations";
 
 export async function POST(request: Request) {
   try {
+    // Read request body
     const body = await request.json();
 
+    // Validate and normalize incoming data
     const parsedData = signupSchema.safeParse({
-      ...body,
+      fullName:
+        typeof body.fullName === "string"
+          ? body.fullName.trim()
+          : body.fullName,
+
+      registrationNumber:
+        typeof body.registrationNumber === "string"
+          ? body.registrationNumber.trim().toUpperCase()
+          : body.registrationNumber,
+
+      section:
+        typeof body.section === "string"
+          ? body.section.trim().toUpperCase()
+          : body.section,
+
       admissionYear: Number(body.admissionYear),
+
+      mobileNumber:
+        typeof body.mobileNumber === "string"
+          ? body.mobileNumber.trim()
+          : body.mobileNumber,
+
+      password: body.password,
+
+      confirmPassword: body.confirmPassword,
     });
 
+    // Validation failed
     if (!parsedData.success) {
       return NextResponse.json(
         {
+          success: false,
           message:
             parsedData.error.issues[0]?.message ||
-            "Invalid form data",
+            "Invalid form data.",
+          field:
+            parsedData.error.issues[0]?.path[0] ||
+            null,
         },
-        { status: 400 }
+        {
+          status: 400,
+        }
       );
     }
 
@@ -33,66 +65,103 @@ export async function POST(request: Request) {
       password,
     } = parsedData.data;
 
-    const normalizedRegistrationNumber =
-      registrationNumber.toUpperCase();
+    // Check registration number separately
+    const existingRegistration =
+      await prisma.user.findUnique({
+        where: {
+          registrationNumber,
+        },
+        select: {
+          id: true,
+        },
+      });
 
-    const existingUser = await prisma.user.findFirst({
-      where: {
-        OR: [
-          {
-            registrationNumber:
-              normalizedRegistrationNumber,
-          },
-          {
-            mobileNumber,
-          },
-        ],
-      },
-      select: {
-        registrationNumber: true,
-        mobileNumber: true,
-      },
-    });
-
-    if (existingUser) {
+    if (existingRegistration) {
       return NextResponse.json(
         {
+          success: false,
           message:
-            "An account with these details already exists.",
+            "An account with this registration number already exists.",
+          field: "registrationNumber",
         },
-        { status: 409 }
+        {
+          status: 409,
+        }
       );
     }
 
+    // Check mobile number separately
+    const existingMobile =
+      await prisma.user.findUnique({
+        where: {
+          mobileNumber,
+        },
+        select: {
+          id: true,
+        },
+      });
+
+    if (existingMobile) {
+      return NextResponse.json(
+        {
+          success: false,
+          message:
+            "An account with this mobile number already exists.",
+          field: "mobileNumber",
+        },
+        {
+          status: 409,
+        }
+      );
+    }
+
+    // Securely hash password
     const passwordHash = await argon2.hash(password);
 
-    await prisma.user.create({
+    // Create new user
+    const user = await prisma.user.create({
       data: {
         fullName,
-        registrationNumber:
-          normalizedRegistrationNumber,
-        section: section.toUpperCase(),
+        registrationNumber,
+        section,
         admissionYear,
         mobileNumber,
         passwordHash,
       },
+      select: {
+        id: true,
+        fullName: true,
+        registrationNumber: true,
+        section: true,
+        admissionYear: true,
+        createdAt: true,
+      },
     });
 
+    // Success response
     return NextResponse.json(
       {
-        message: "Account created successfully.",
+        success: true,
+        message:
+          "Account created successfully! Redirecting to login...",
+        user,
       },
-      { status: 201 }
+      {
+        status: 201,
+      }
     );
   } catch (error) {
     console.error("Signup error:", error);
 
     return NextResponse.json(
       {
+        success: false,
         message:
-          "Something went wrong. Please try again.",
+          "Something went wrong while creating your account. Please try again.",
       },
-      { status: 500 }
+      {
+        status: 500,
+      }
     );
   }
 }

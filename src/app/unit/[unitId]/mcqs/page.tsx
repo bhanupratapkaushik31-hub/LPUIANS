@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 
 import StudentNavbar from "@/components/StudentNavbar";
 import { prisma } from "@/lib/prisma";
+import { verifySessionToken } from "@/lib/session";
+
 import MCQPractice from "./MCQPractice";
 
 type MCQsPageProps = {
@@ -17,6 +20,25 @@ export default async function MCQsPage({
   // Get unit ID from URL
   const { unitId } = await params;
 
+  // Get session cookie
+  const cookieStore = await cookies();
+  const sessionToken =
+    cookieStore.get("session")?.value;
+
+  // Redirect if user is not logged in
+  if (!sessionToken) {
+    redirect("/login");
+  }
+
+  // Verify logged-in user
+  const session =
+    await verifySessionToken(sessionToken);
+
+  // Redirect if session is invalid
+  if (!session) {
+    redirect("/login");
+  }
+
   // Get unit with subject and MCQs
   const unit = await prisma.unit.findUnique({
     where: {
@@ -28,6 +50,7 @@ export default async function MCQsPage({
           semester: true,
         },
       },
+
       mcqs: {
         orderBy: {
           createdAt: "asc",
@@ -40,6 +63,57 @@ export default async function MCQsPage({
   if (!unit) {
     notFound();
   }
+
+  // Get all MCQ IDs of this unit
+  const mcqIds = unit.mcqs.map(
+    (mcq) => mcq.id
+  );
+
+  // Get attempted MCQs of current user
+  const completedProgress =
+    mcqIds.length > 0
+      ? await prisma.mCQProgress.findMany({
+          where: {
+            userId: session.userId,
+
+            // MCQ is considered completed
+            // when it has been attempted
+            attempted: true,
+
+            mcqId: {
+              in: mcqIds,
+            },
+          },
+
+          select: {
+            mcqId: true,
+          },
+        })
+      : [];
+
+  // Get IDs of already attempted MCQs
+  const initialAttemptedIds =
+    completedProgress.map(
+      (progress) => progress.mcqId
+    );
+
+  // Total MCQs
+  const totalQuestions =
+    unit.mcqs.length;
+
+  // Completed / attempted MCQs
+  const completedQuestions =
+    initialAttemptedIds.length;
+
+  // Calculate MCQ progress percentage
+  const progressPercentage =
+    totalQuestions > 0
+      ? Math.round(
+          (completedQuestions /
+            totalQuestions) *
+            100
+        )
+      : 0;
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
@@ -60,7 +134,8 @@ export default async function MCQsPage({
           {/* Header */}
           <div className="mt-10">
             <p className="text-sm font-semibold text-blue-400">
-              {unit.subject.code} · Unit {unit.number}
+              {unit.subject.code} · Unit{" "}
+              {unit.number}
             </p>
 
             <h1 className="mt-2 text-4xl font-bold">
@@ -68,25 +143,113 @@ export default async function MCQsPage({
             </h1>
 
             <p className="mt-3 text-slate-400">
-              Test your understanding of {unit.title} by
-              answering the questions below.
+              Test your understanding of{" "}
+              {unit.title} by answering the
+              questions below.
             </p>
           </div>
 
-          {/* MCQ Count */}
-          <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6">
-            <p className="text-sm text-slate-400">
-              Total Questions
-            </p>
+          {/* MCQ Progress Overview */}
+          <section className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8">
+            <div className="grid gap-6 sm:grid-cols-3">
+              {/* Total Questions */}
+              <div>
+                <p className="text-sm text-slate-400">
+                  Total Questions
+                </p>
 
-            <p className="mt-2 text-4xl font-bold">
-              {unit.mcqs.length}
-            </p>
-          </div>
+                <p className="mt-2 text-4xl font-bold">
+                  {totalQuestions}
+                </p>
+              </div>
+
+              {/* Completed Questions */}
+              <div>
+                <p className="text-sm text-slate-400">
+                  Attempted
+                </p>
+
+                <p className="mt-2 text-4xl font-bold text-green-400">
+                  {completedQuestions}
+                </p>
+              </div>
+
+              {/* Progress Percentage */}
+              <div>
+                <p className="text-sm text-slate-400">
+                  Your Progress
+                </p>
+
+                <p
+                  className={`mt-2 text-4xl font-bold ${
+                    progressPercentage ===
+                      100 &&
+                    totalQuestions > 0
+                      ? "text-green-400"
+                      : "text-blue-400"
+                  }`}
+                >
+                  {progressPercentage}%
+                </p>
+              </div>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="mt-7">
+              <div className="mb-2 flex items-center justify-between gap-4">
+                <p className="text-sm font-medium text-slate-300">
+                  MCQ Progress
+                </p>
+
+                <p
+                  className={`text-sm font-semibold ${
+                    progressPercentage ===
+                      100 &&
+                    totalQuestions > 0
+                      ? "text-green-400"
+                      : "text-blue-400"
+                  }`}
+                >
+                  {completedQuestions} /{" "}
+                  {totalQuestions}
+                </p>
+              </div>
+
+              <div className="h-3 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    progressPercentage ===
+                      100 &&
+                    totalQuestions > 0
+                      ? "bg-green-500"
+                      : "bg-blue-500"
+                  }`}
+                  style={{
+                    width: `${progressPercentage}%`,
+                  }}
+                />
+              </div>
+
+              {/* Completion Message */}
+              {progressPercentage === 100 &&
+                totalQuestions > 0 && (
+                  <p className="mt-4 text-sm font-semibold text-green-400">
+                    🎉 Great job! You have
+                    attempted all MCQs in this
+                    unit.
+                  </p>
+                )}
+            </div>
+          </section>
 
           {/* MCQ Practice */}
           {unit.mcqs.length > 0 && (
-            <MCQPractice mcqs={unit.mcqs} />
+            <MCQPractice
+              mcqs={unit.mcqs}
+              initialAttemptedIds={
+                initialAttemptedIds
+              }
+            />
           )}
 
           {/* No MCQs */}
@@ -101,7 +264,8 @@ export default async function MCQsPage({
               </h2>
 
               <p className="mt-3 text-slate-400">
-                MCQs have not been added to this unit yet.
+                MCQs have not been added to
+                this unit yet.
               </p>
             </div>
           )}

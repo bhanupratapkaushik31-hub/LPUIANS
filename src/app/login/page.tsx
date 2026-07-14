@@ -1,79 +1,200 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  FormEvent,
+  useState,
+} from "react";
+
+type ErrorField =
+  | "registrationNumber"
+  | "password"
+  | null;
 
 export default function LoginPage() {
   const router = useRouter();
 
-  const [registrationNumber, setRegistrationNumber] = useState("");
-  const [password, setPassword] = useState("");
+  const [
+    registrationNumber,
+    setRegistrationNumber,
+  ] = useState("");
+
+  const [password, setPassword] =
+    useState("");
+
+  const [showPassword, setShowPassword] =
+    useState(false);
 
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [success, setSuccess] =
+    useState("");
+
+  const [errorField, setErrorField] =
+    useState<ErrorField>(null);
+
+  const [isLoading, setIsLoading] =
+    useState(false);
+
+  function getInputClass(
+    field:
+      | "registrationNumber"
+      | "password"
+  ) {
+    const baseClass =
+      "w-full rounded-xl border bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600";
+
+    if (errorField === field) {
+      return `${baseClass} border-red-500/70 focus:border-red-400 focus:ring-2 focus:ring-red-500/10`;
+    }
+
+    return `${baseClass} border-white/10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10`;
+  }
+
+  async function handleSubmit(
+    event: FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
+
+    // Prevent double submit
+    if (isLoading) {
+      return;
+    }
 
     setError("");
     setSuccess("");
+    setErrorField(null);
+
+    // Normalize registration number
+    const normalizedRegistrationNumber =
+      registrationNumber
+        .trim()
+        .toUpperCase();
+
+    // Client-side validation
+    if (!normalizedRegistrationNumber) {
+      setError(
+        "Registration number is required."
+      );
+
+      setErrorField(
+        "registrationNumber"
+      );
+
+      return;
+    }
+
+    if (!password) {
+      setError("Password is required.");
+
+      setErrorField("password");
+
+      return;
+    }
+
     setIsLoading(true);
 
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          registrationNumber,
-          password,
-        }),
-      });
+      const response = await fetch(
+        "/api/auth/login",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify({
+            registrationNumber:
+              normalizedRegistrationNumber,
+            password,
+          }),
+        }
+      );
 
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.error || "Login failed.");
+        setError(
+          data.message ||
+            data.error ||
+            "Login failed."
+        );
+
+        if (
+          data.field ===
+            "registrationNumber" ||
+          data.field === "password"
+        ) {
+          setErrorField(data.field);
+        }
+
         return;
       }
 
-      setSuccess(`Welcome back, ${data.user.fullName}!`);
+      setSuccess(
+        `Welcome back, ${data.user.fullName}! Redirecting to your dashboard...`
+      );
 
-      router.push("/dashboard");
-      router.refresh();
+      // Short delay so success message is visible
+      window.setTimeout(() => {
+        router.push("/dashboard");
+        router.refresh();
+      }, 700);
     } catch (error) {
-      console.error("Login request error:", error);
-      setError("Unable to connect to the server.");
+      console.error(
+        "Login request error:",
+        error
+      );
+
+      setError(
+        "Unable to connect to the server. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 py-12 text-white">
-      <div className="w-full max-w-md">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-6 py-12 text-white">
+      {/* Background Effects */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-600/10 blur-3xl" />
+
+        <div className="absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-indigo-600/10 blur-3xl" />
+
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.05),transparent_55%)]" />
+      </div>
+
+      <div className="relative z-10 w-full max-w-md">
+        {/* Header */}
         <div className="mb-8 text-center">
           <Link
             href="/"
-            className="text-3xl font-bold tracking-tight text-white"
+            className="inline-block text-3xl font-bold tracking-tight text-white transition hover:text-blue-400"
           >
             LPUIANS
           </Link>
 
-          <h1 className="mt-6 text-3xl font-bold">
+          <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-blue-500" />
+
+          <h1 className="mt-7 text-3xl font-bold sm:text-4xl">
             Welcome back
           </h1>
 
-          <p className="mt-2 text-sm text-slate-400">
-            Login to continue your learning journey.
+          <p className="mt-3 text-sm leading-6 text-slate-400">
+            Login to continue your learning
+            journey.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl">
-          <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Login Card */}
+        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-xl sm:p-8">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-5"
+          >
+            {/* Registration Number */}
             <div>
               <label
                 htmlFor="registrationNumber"
@@ -87,80 +208,171 @@ export default function LoginPage() {
                 name="registrationNumber"
                 type="text"
                 value={registrationNumber}
-                onChange={(event) =>
-                  setRegistrationNumber(event.target.value)
-                }
+                onChange={(event) => {
+                  const value =
+                    event.target.value.toUpperCase();
+
+                  setRegistrationNumber(value);
+
+                  if (
+                    errorField ===
+                    "registrationNumber"
+                  ) {
+                    setErrorField(null);
+                  }
+
+                  if (error) {
+                    setError("");
+                  }
+                }}
                 placeholder="Enter your registration number"
                 required
-                className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                autoComplete="username"
+                autoCapitalize="characters"
+                spellCheck={false}
+                disabled={isLoading}
+                className={getInputClass(
+                  "registrationNumber"
+                )}
               />
             </div>
 
+            {/* Password */}
             <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-medium text-slate-300"
-              >
-                Password
-              </label>
+              <div className="mb-2 flex items-center justify-between gap-4">
+                <label
+                  htmlFor="password"
+                  className="block text-sm font-medium text-slate-300"
+                >
+                  Password
+                </label>
 
-              <input
-                id="password"
-                name="password"
-                type="password"
-                value={password}
-                onChange={(event) =>
-                  setPassword(event.target.value)
-                }
-                placeholder="Enter your password"
-                required
-                className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
-              />
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-semibold text-blue-400 transition hover:text-blue-300"
+                >
+                  Forgot password?
+                </Link>
+              </div>
+
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={
+                    showPassword
+                      ? "text"
+                      : "password"
+                  }
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(
+                      event.target.value
+                    );
+
+                    if (
+                      errorField ===
+                      "password"
+                    ) {
+                      setErrorField(null);
+                    }
+
+                    if (error) {
+                      setError("");
+                    }
+                  }}
+                  placeholder="Enter your password"
+                  required
+                  autoComplete="current-password"
+                  disabled={isLoading}
+                  className={`${getInputClass(
+                    "password"
+                  )} pr-20`}
+                />
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowPassword(
+                      (previous) =>
+                        !previous
+                    )
+                  }
+                  disabled={isLoading}
+                  aria-label={
+                    showPassword
+                      ? "Hide password"
+                      : "Show password"
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-blue-400 transition hover:bg-blue-500/10 hover:text-blue-300 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {showPassword
+                    ? "Hide"
+                    : "Show"}
+                </button>
+              </div>
             </div>
 
-            <div className="flex justify-end">
-              <Link
-                href="/forgot-password"
-                className="text-sm font-medium text-blue-400 hover:text-blue-300"
-              >
-                Forgot password?
-              </Link>
-            </div>
-
+            {/* Error Message */}
             {error && (
-              <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-                {error}
+              <div
+                role="alert"
+                className="rounded-xl border border-red-500/20 bg-red-500/10 p-4"
+              >
+                <p className="text-sm font-medium text-red-400">
+                  ✕ {error}
+                </p>
               </div>
             )}
 
+            {/* Success Message */}
             {success && (
-              <div className="rounded-lg border border-green-500/20 bg-green-500/10 px-4 py-3 text-sm text-green-400">
-                {success}
+              <div
+                role="status"
+                className="rounded-xl border border-green-500/20 bg-green-500/10 p-4"
+              >
+                <p className="text-sm font-medium text-green-400">
+                  ✓ {success}
+                </p>
               </div>
             )}
 
+            {/* Login Button */}
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3.5 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isLoading ? "Logging in..." : "Login"}
+              {isLoading ? (
+                <span className="flex items-center gap-3">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+
+                  Logging in...
+                </span>
+              ) : (
+                "Login"
+              )}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-400">
-            Don&apos;t have an account?{" "}
-            <Link
-              href="/signup"
-              className="font-semibold text-blue-400 hover:text-blue-300"
-            >
-              Create account
-            </Link>
-          </p>
+          {/* Create Account */}
+          <div className="mt-7 border-t border-white/10 pt-6">
+            <p className="text-center text-sm text-slate-400">
+              Don&apos;t have an account?{" "}
+              <Link
+                href="/signup"
+                className="font-semibold text-blue-400 transition hover:text-blue-300"
+              >
+                Create account
+              </Link>
+            </p>
+          </div>
         </div>
 
+        {/* Footer */}
         <p className="mt-8 text-center text-xs text-slate-600">
-          © 2026 LPUIANS. All Rights Reserved.
+          © 2026 LPUIANS. All Rights
+          Reserved.
         </p>
       </div>
     </main>

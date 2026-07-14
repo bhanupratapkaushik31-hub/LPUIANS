@@ -1,78 +1,303 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+type MessageState = {
+  type: "success" | "error";
+  text: string;
+} | null;
+
+type FieldName =
+  | "fullName"
+  | "registrationNumber"
+  | "section"
+  | "admissionYear"
+  | "mobileNumber"
+  | "password"
+  | "confirmPassword";
+
 export default function SignupPage() {
-  const [message, setMessage] = useState("");
+  const router = useRouter();
+
+  const [message, setMessage] =
+    useState<MessageState>(null);
+
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const [showPassword, setShowPassword] =
+    useState(false);
+
+  const [
+    showConfirmPassword,
+    setShowConfirmPassword,
+  ] = useState(false);
+
+  const [password, setPassword] = useState("");
+
+  const [confirmPassword, setConfirmPassword] =
+    useState("");
+
+  const [errorField, setErrorField] =
+    useState<FieldName | null>(null);
+
+  // Password checks
+  const hasMinimumLength = password.length >= 8;
+
+  const hasUppercase = /[A-Z]/.test(password);
+
+  const hasLowercase = /[a-z]/.test(password);
+
+  const hasNumber = /\d/.test(password);
+
+  const passwordsMatch =
+    confirmPassword.length > 0 &&
+    password === confirmPassword;
+
+  function getInputClass(field: FieldName) {
+    const baseClass =
+      "w-full rounded-xl border bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600";
+
+    if (errorField === field) {
+      return `${baseClass} border-red-500/70 focus:border-red-400 focus:ring-2 focus:ring-red-500/10`;
+    }
+
+    return `${baseClass} border-white/10 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10`;
+  }
+
+  async function handleSubmit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault();
 
+    if (loading) {
+      return;
+    }
+
     setLoading(true);
-    setMessage("");
+    setMessage(null);
+    setErrorField(null);
 
     const form = event.currentTarget;
     const formData = new FormData(form);
 
+    const fullName = String(
+      formData.get("fullName") || ""
+    ).trim();
+
+    const registrationNumber = String(
+      formData.get("registrationNumber") || ""
+    )
+      .trim()
+      .toUpperCase();
+
+    const section = String(
+      formData.get("section") || ""
+    )
+      .trim()
+      .toUpperCase();
+
+    const admissionYear = Number(
+      formData.get("admissionYear")
+    );
+
+    const mobileNumber = String(
+      formData.get("mobileNumber") || ""
+    ).trim();
+
+    // Basic client-side checks
+    if (fullName.length < 2) {
+      setMessage({
+        type: "error",
+        text: "Full name must be at least 2 characters.",
+      });
+
+      setErrorField("fullName");
+      setLoading(false);
+      return;
+    }
+
+    if (registrationNumber.length < 5) {
+      setMessage({
+        type: "error",
+        text: "Enter a valid registration number.",
+      });
+
+      setErrorField("registrationNumber");
+      setLoading(false);
+      return;
+    }
+
+    if (section.length < 2) {
+      setMessage({
+        type: "error",
+        text: "Enter a valid section.",
+      });
+
+      setErrorField("section");
+      setLoading(false);
+      return;
+    }
+
+    if (
+      !Number.isInteger(admissionYear) ||
+      admissionYear < 2020 ||
+      admissionYear > 2035
+    ) {
+      setMessage({
+        type: "error",
+        text: "Enter a valid admission year.",
+      });
+
+      setErrorField("admissionYear");
+      setLoading(false);
+      return;
+    }
+
+    if (!/^[6-9]\d{9}$/.test(mobileNumber)) {
+      setMessage({
+        type: "error",
+        text: "Enter a valid 10-digit Indian mobile number.",
+      });
+
+      setErrorField("mobileNumber");
+      setLoading(false);
+      return;
+    }
+
+    if (password.length < 8) {
+      setMessage({
+        type: "error",
+        text: "Password must be at least 8 characters.",
+      });
+
+      setErrorField("password");
+      setLoading(false);
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setMessage({
+        type: "error",
+        text: "Passwords do not match.",
+      });
+
+      setErrorField("confirmPassword");
+      setLoading(false);
+      return;
+    }
+
     const data = {
-      fullName: formData.get("fullName"),
-      registrationNumber: formData.get("registrationNumber"),
-      section: formData.get("section"),
-      admissionYear: Number(formData.get("admissionYear")),
-      mobileNumber: formData.get("mobileNumber"),
-      password: formData.get("password"),
-      confirmPassword: formData.get("confirmPassword"),
+      fullName,
+      registrationNumber,
+      section,
+      admissionYear,
+      mobileNumber,
+      password,
+      confirmPassword,
     };
 
     try {
-      const response = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
+      const response = await fetch(
+        "/api/auth/signup",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+          body: JSON.stringify(data),
+        }
+      );
 
       const result = await response.json();
 
       if (!response.ok) {
-        setMessage(result.error || "Something went wrong.");
+        setMessage({
+          type: "error",
+          text:
+            result.message ||
+            "Something went wrong.",
+        });
+
+        if (result.field) {
+          setErrorField(
+            result.field as FieldName
+          );
+        }
+
         return;
       }
 
-      setMessage("Account created successfully!");
+      setMessage({
+        type: "success",
+        text:
+          result.message ||
+          "Account created successfully! Redirecting to login...",
+      });
+
+      setErrorField(null);
+
       form.reset();
+
+      setPassword("");
+      setConfirmPassword("");
+
+      // Redirect to login after success
+      window.setTimeout(() => {
+        router.push("/login");
+      }, 1500);
     } catch {
-      setMessage("Unable to connect to the server.");
+      setMessage({
+        type: "error",
+        text: "Unable to connect to the server. Please try again.",
+      });
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 py-12 text-white">
-      <div className="w-full max-w-lg">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 px-6 py-12 text-white">
+      {/* Background Effects */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-600/10 blur-3xl" />
+
+        <div className="absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-indigo-600/10 blur-3xl" />
+
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.05),transparent_55%)]" />
+      </div>
+
+      <div className="relative z-10 w-full max-w-lg">
+        {/* Header */}
         <div className="mb-8 text-center">
           <Link
             href="/"
-            className="text-3xl font-bold tracking-tight text-white"
+            className="inline-block text-3xl font-bold tracking-tight text-white transition hover:text-blue-400"
           >
             LPUIANS
           </Link>
 
-          <h1 className="mt-6 text-3xl font-bold">
+          <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-blue-500" />
+
+          <h1 className="mt-7 text-3xl font-bold sm:text-4xl">
             Create your account
           </h1>
 
-          <p className="mt-2 text-sm text-slate-400">
-            Join LPUIANS and start your learning journey.
+          <p className="mt-3 text-sm leading-6 text-slate-400">
+            Join LPUIANS and start your learning
+            journey.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl">
-          <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Signup Card */}
+        <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur-xl sm:p-8">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-5"
+          >
+            {/* Full Name */}
             <div>
               <label
                 htmlFor="fullName"
@@ -86,11 +311,22 @@ export default function SignupPage() {
                 name="fullName"
                 type="text"
                 required
+                autoComplete="name"
                 placeholder="Enter your full name"
-                className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                onChange={() => {
+                  if (
+                    errorField === "fullName"
+                  ) {
+                    setErrorField(null);
+                  }
+                }}
+                className={getInputClass(
+                  "fullName"
+                )}
               />
             </div>
 
+            {/* Registration Number */}
             <div>
               <label
                 htmlFor="registrationNumber"
@@ -104,12 +340,29 @@ export default function SignupPage() {
                 name="registrationNumber"
                 type="text"
                 required
+                autoComplete="off"
                 placeholder="Enter your registration number"
-                className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                onInput={(event) => {
+                  event.currentTarget.value =
+                    event.currentTarget.value.toUpperCase();
+                }}
+                onChange={() => {
+                  if (
+                    errorField ===
+                    "registrationNumber"
+                  ) {
+                    setErrorField(null);
+                  }
+                }}
+                className={getInputClass(
+                  "registrationNumber"
+                )}
               />
             </div>
 
+            {/* Section and Admission Year */}
             <div className="grid gap-5 sm:grid-cols-2">
+              {/* Section */}
               <div>
                 <label
                   htmlFor="section"
@@ -123,11 +376,26 @@ export default function SignupPage() {
                   name="section"
                   type="text"
                   required
+                  autoComplete="off"
                   placeholder="e.g. K25AB"
-                  className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                  onInput={(event) => {
+                    event.currentTarget.value =
+                      event.currentTarget.value.toUpperCase();
+                  }}
+                  onChange={() => {
+                    if (
+                      errorField === "section"
+                    ) {
+                      setErrorField(null);
+                    }
+                  }}
+                  className={getInputClass(
+                    "section"
+                  )}
                 />
               </div>
 
+              {/* Admission Year */}
               <div>
                 <label
                   htmlFor="admissionYear"
@@ -141,12 +409,26 @@ export default function SignupPage() {
                   name="admissionYear"
                   type="number"
                   required
+                  min={2020}
+                  max={2035}
+                  inputMode="numeric"
                   placeholder="e.g. 2025"
-                  className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                  onChange={() => {
+                    if (
+                      errorField ===
+                      "admissionYear"
+                    ) {
+                      setErrorField(null);
+                    }
+                  }}
+                  className={getInputClass(
+                    "admissionYear"
+                  )}
                 />
               </div>
             </div>
 
+            {/* Mobile Number */}
             <div>
               <label
                 htmlFor="mobileNumber"
@@ -160,11 +442,36 @@ export default function SignupPage() {
                 name="mobileNumber"
                 type="tel"
                 required
-                placeholder="Enter your mobile number"
-                className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
+                inputMode="numeric"
+                autoComplete="tel"
+                maxLength={10}
+                placeholder="Enter 10-digit mobile number"
+                onInput={(event) => {
+                  event.currentTarget.value =
+                    event.currentTarget.value
+                      .replace(/\D/g, "")
+                      .slice(0, 10);
+                }}
+                onChange={() => {
+                  if (
+                    errorField ===
+                    "mobileNumber"
+                  ) {
+                    setErrorField(null);
+                  }
+                }}
+                className={getInputClass(
+                  "mobileNumber"
+                )}
               />
+
+              <p className="mt-2 text-xs text-slate-500">
+                Enter a valid 10-digit Indian mobile
+                number.
+              </p>
             </div>
 
+            {/* Password */}
             <div>
               <label
                 htmlFor="password"
@@ -173,16 +480,111 @@ export default function SignupPage() {
                 Password
               </label>
 
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                placeholder="Create a strong password"
-                className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
-              />
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={
+                    showPassword
+                      ? "text"
+                      : "password"
+                  }
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  autoComplete="new-password"
+                  placeholder="Create a strong password"
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(
+                      event.target.value
+                    );
+
+                    if (
+                      errorField === "password"
+                    ) {
+                      setErrorField(null);
+                    }
+                  }}
+                  className={`${getInputClass(
+                    "password"
+                  )} pr-20`}
+                />
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowPassword(
+                      (previous) => !previous
+                    )
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-blue-400 transition hover:bg-blue-500/10 hover:text-blue-300"
+                >
+                  {showPassword
+                    ? "Hide"
+                    : "Show"}
+                </button>
+              </div>
+
+              {/* Password Requirements */}
+              {password.length > 0 && (
+                <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-slate-950/50 p-3">
+                  <p
+                    className={`text-xs ${
+                      hasMinimumLength
+                        ? "text-green-400"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {hasMinimumLength
+                      ? "✓"
+                      : "○"}{" "}
+                    8+ characters
+                  </p>
+
+                  <p
+                    className={`text-xs ${
+                      hasUppercase
+                        ? "text-green-400"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {hasUppercase
+                      ? "✓"
+                      : "○"}{" "}
+                    Uppercase letter
+                  </p>
+
+                  <p
+                    className={`text-xs ${
+                      hasLowercase
+                        ? "text-green-400"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {hasLowercase
+                      ? "✓"
+                      : "○"}{" "}
+                    Lowercase letter
+                  </p>
+
+                  <p
+                    className={`text-xs ${
+                      hasNumber
+                        ? "text-green-400"
+                        : "text-slate-500"
+                    }`}
+                  >
+                    {hasNumber
+                      ? "✓"
+                      : "○"}{" "}
+                    Number
+                  </p>
+                </div>
+              )}
             </div>
 
+            {/* Confirm Password */}
             <div>
               <label
                 htmlFor="confirmPassword"
@@ -191,41 +593,127 @@ export default function SignupPage() {
                 Confirm Password
               </label>
 
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                required
-                placeholder="Enter your password again"
-                className="w-full rounded-lg border border-white/10 bg-slate-900 px-4 py-3 text-white outline-none transition placeholder:text-slate-600 focus:border-blue-500"
-              />
+              <div className="relative">
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type={
+                    showConfirmPassword
+                      ? "text"
+                      : "password"
+                  }
+                  required
+                  autoComplete="new-password"
+                  placeholder="Enter your password again"
+                  value={confirmPassword}
+                  onChange={(event) => {
+                    setConfirmPassword(
+                      event.target.value
+                    );
+
+                    if (
+                      errorField ===
+                      "confirmPassword"
+                    ) {
+                      setErrorField(null);
+                    }
+                  }}
+                  className={`${getInputClass(
+                    "confirmPassword"
+                  )} pr-20`}
+                />
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowConfirmPassword(
+                      (previous) => !previous
+                    )
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-blue-400 transition hover:bg-blue-500/10 hover:text-blue-300"
+                >
+                  {showConfirmPassword
+                    ? "Hide"
+                    : "Show"}
+                </button>
+              </div>
+
+              {/* Password Match Status */}
+              {confirmPassword.length > 0 && (
+                <p
+                  className={`mt-2 text-xs font-medium ${
+                    passwordsMatch
+                      ? "text-green-400"
+                      : "text-red-400"
+                  }`}
+                >
+                  {passwordsMatch
+                    ? "✓ Passwords match"
+                    : "✕ Passwords do not match"}
+                </p>
+              )}
             </div>
 
+            {/* Success / Error Message */}
             {message && (
-              <p className="text-center text-sm text-slate-300">
-                {message}
-              </p>
+              <div
+                role="alert"
+                className={`rounded-xl border p-4 ${
+                  message.type === "success"
+                    ? "border-green-500/20 bg-green-500/10"
+                    : "border-red-500/20 bg-red-500/10"
+                }`}
+              >
+                <p
+                  className={`text-sm font-medium ${
+                    message.type === "success"
+                      ? "text-green-400"
+                      : "text-red-400"
+                  }`}
+                >
+                  {message.type === "success"
+                    ? "✓ "
+                    : "✕ "}
+                  {message.text}
+                </p>
+              </div>
             )}
 
+            {/* Submit Button */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3.5 font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? "Creating Account..." : "Create Account"}
+              {loading ? (
+                <span className="flex items-center gap-3">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                  Creating Account...
+                </span>
+              ) : (
+                "Create Account"
+              )}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-400">
-            Already have an account?{" "}
-            <Link
-              href="/login"
-              className="font-semibold text-blue-400 hover:text-blue-300"
-            >
-              Login
-            </Link>
-          </p>
+          {/* Login Link */}
+          <div className="mt-7 border-t border-white/10 pt-6">
+            <p className="text-center text-sm text-slate-400">
+              Already have an account?{" "}
+              <Link
+                href="/login"
+                className="font-semibold text-blue-400 transition hover:text-blue-300"
+              >
+                Login
+              </Link>
+            </p>
+          </div>
         </div>
+
+        {/* Footer */}
+        <p className="mt-6 text-center text-xs text-slate-600">
+          LPUIANS · Learn smarter, prepare better.
+        </p>
       </div>
     </main>
   );

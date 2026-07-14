@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 type MCQ = {
@@ -15,23 +16,41 @@ type MCQ = {
 
 type MCQPracticeProps = {
   mcqs: MCQ[];
+  initialAttemptedIds: string[];
 };
 
 export default function MCQPractice({
   mcqs,
+  initialAttemptedIds,
 }: MCQPracticeProps) {
+  const router = useRouter();
+
+  // Selected answers in current session
   const [selectedAnswers, setSelectedAnswers] = useState<
     Record<string, string>
   >({});
 
+  // Questions checked in current session
   const [checkedAnswers, setCheckedAnswers] = useState<
     Record<string, boolean>
   >({});
 
+  // MCQs already attempted and saved in database
+  const [attemptedIds, setAttemptedIds] = useState<
+    Set<string>
+  >(() => new Set(initialAttemptedIds));
+
+  // MCQs currently being saved
+  const [savingIds, setSavingIds] = useState<
+    Set<string>
+  >(() => new Set());
+
+  // Select an answer
   function selectAnswer(
     mcqId: string,
     option: string
   ) {
+    // Prevent changing answer after checking
     if (checkedAnswers[mcqId]) {
       return;
     }
@@ -42,26 +61,141 @@ export default function MCQPractice({
     }));
   }
 
-  function checkAnswer(mcqId: string) {
-    if (!selectedAnswers[mcqId]) {
+  // Check answer and save progress
+  async function checkAnswer(mcqId: string) {
+    const selectedOption =
+      selectedAnswers[mcqId];
+
+    // No option selected
+    if (!selectedOption) {
       return;
     }
 
+    // Prevent duplicate requests
+    if (savingIds.has(mcqId)) {
+      return;
+    }
+
+    // Show result immediately
     setCheckedAnswers((previous) => ({
       ...previous,
       [mcqId]: true,
     }));
+
+    /*
+      If this MCQ was already attempted before,
+      we don't need to increase progress again.
+
+      The student can still answer it again in
+      the current UI session.
+    */
+    if (attemptedIds.has(mcqId)) {
+      return;
+    }
+
+    // Add MCQ to saving state
+    setSavingIds((previous) => {
+      const next = new Set(previous);
+
+      next.add(mcqId);
+
+      return next;
+    });
+
+    try {
+      // Save MCQ attempt in database
+      const response = await fetch(
+        "/api/progress/mcq",
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json",
+          },
+
+          body: JSON.stringify({
+            mcqId,
+            selectedOption,
+          }),
+        }
+      );
+
+      // Handle API error
+      if (!response.ok) {
+        const data = await response.json();
+
+        throw new Error(
+          data.error ||
+            "Failed to save MCQ progress"
+        );
+      }
+
+      // Add MCQ to completed/attempted IDs
+      setAttemptedIds((previous) => {
+        const next = new Set(previous);
+
+        next.add(mcqId);
+
+        return next;
+      });
+
+      /*
+        Refresh Server Components so:
+        - MCQ page progress updates
+        - Unit page progress updates
+        - Dashboard progress can update
+      */
+      router.refresh();
+    } catch (error) {
+      console.error(
+        "Failed to save MCQ progress:",
+        error
+      );
+
+      /*
+        If database save failed,
+        remove checked state so user can retry.
+      */
+      setCheckedAnswers((previous) => {
+        const next = {
+          ...previous,
+        };
+
+        delete next[mcqId];
+
+        return next;
+      });
+    } finally {
+      // Remove saving state
+      setSavingIds((previous) => {
+        const next = new Set(previous);
+
+        next.delete(mcqId);
+
+        return next;
+      });
+    }
   }
 
+  // Reset only current quiz UI
   function resetQuiz() {
+    /*
+      This does NOT delete saved database progress.
+
+      It only allows the student to practice
+      the questions again in the current session.
+    */
     setSelectedAnswers({});
     setCheckedAnswers({});
   }
 
-  // Quiz statistics
-  const attemptedQuestions = Object.keys(
-    checkedAnswers
-  ).length;
+  // --------------------------------
+  // CURRENT SESSION STATISTICS
+  // --------------------------------
+
+  const sessionAttemptedQuestions =
+    Object.keys(checkedAnswers).length;
 
   const correctAnswers = mcqs.filter(
     (mcq) =>
@@ -71,23 +205,40 @@ export default function MCQPractice({
   ).length;
 
   const incorrectAnswers =
-    attemptedQuestions - correctAnswers;
+    sessionAttemptedQuestions -
+    correctAnswers;
+
+  // --------------------------------
+  // PERSISTENT DATABASE PROGRESS
+  // --------------------------------
+
+  const completedQuestions =
+    attemptedIds.size;
 
   const quizProgress =
     mcqs.length > 0
       ? Math.round(
-          (attemptedQuestions / mcqs.length) * 100
+          (completedQuestions /
+            mcqs.length) *
+            100
         )
       : 0;
 
+  // --------------------------------
+  // CURRENT QUIZ FINAL RESULT
+  // --------------------------------
+
   const isQuizComplete =
     mcqs.length > 0 &&
-    attemptedQuestions === mcqs.length;
+    sessionAttemptedQuestions ===
+      mcqs.length;
 
   const finalScore =
     mcqs.length > 0
       ? Math.round(
-          (correctAnswers / mcqs.length) * 100
+          (correctAnswers /
+            mcqs.length) *
+            100
         )
       : 0;
 
@@ -96,6 +247,7 @@ export default function MCQPractice({
       {/* Quiz Progress Overview */}
       <section className="mb-8 rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          {/* Progress Information */}
           <div>
             <p className="text-sm font-semibold text-blue-400">
               Quiz Progress
@@ -106,20 +258,21 @@ export default function MCQPractice({
             </h2>
 
             <p className="mt-2 text-sm text-slate-400">
-              Answer all questions to complete this
-              practice session.
+              Answer questions to complete your
+              MCQ practice progress.
             </p>
           </div>
 
+          {/* Statistics */}
           <div className="grid grid-cols-3 gap-3">
-            {/* Attempted */}
+            {/* Completed */}
             <div className="min-w-24 rounded-xl border border-white/10 bg-slate-950/50 p-4 text-center">
               <p className="text-xs text-slate-500">
-                Attempted
+                Completed
               </p>
 
               <p className="mt-1 text-2xl font-bold text-blue-400">
-                {attemptedQuestions}
+                {completedQuestions}
               </p>
             </div>
 
@@ -154,19 +307,41 @@ export default function MCQPractice({
               Questions Completed
             </p>
 
-            <p className="text-sm font-semibold text-blue-400">
-              {attemptedQuestions} / {mcqs.length}
+            <p
+              className={`text-sm font-semibold ${
+                quizProgress === 100 &&
+                mcqs.length > 0
+                  ? "text-green-400"
+                  : "text-blue-400"
+              }`}
+            >
+              {completedQuestions} /{" "}
+              {mcqs.length}
             </p>
           </div>
 
           <div className="h-3 overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-blue-500 transition-all duration-500"
+              className={`h-full rounded-full transition-all duration-500 ${
+                quizProgress === 100 &&
+                mcqs.length > 0
+                  ? "bg-green-500"
+                  : "bg-blue-500"
+              }`}
               style={{
                 width: `${quizProgress}%`,
               }}
             />
           </div>
+
+          {/* Completion Message */}
+          {quizProgress === 100 &&
+            mcqs.length > 0 && (
+              <p className="mt-4 text-sm font-semibold text-green-400">
+                ✓ All MCQs in this unit have
+                been completed.
+              </p>
+            )}
         </div>
       </section>
 
@@ -174,6 +349,7 @@ export default function MCQPractice({
       {isQuizComplete && (
         <section className="mb-8 rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-600/10 via-white/5 to-transparent p-6 sm:p-8">
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            {/* Result Information */}
             <div>
               <p className="text-sm font-semibold text-blue-400">
                 Quiz Completed
@@ -184,11 +360,14 @@ export default function MCQPractice({
               </h2>
 
               <p className="mt-3 text-slate-400">
-                You answered {correctAnswers} out of{" "}
-                {mcqs.length} questions correctly.
+                You answered{" "}
+                {correctAnswers} out of{" "}
+                {mcqs.length} questions
+                correctly.
               </p>
             </div>
 
+            {/* Final Score */}
             <div className="shrink-0 text-left sm:text-right">
               <p className="text-5xl font-bold text-blue-400">
                 {finalScore}%
@@ -211,7 +390,7 @@ export default function MCQPractice({
             </p>
           </div>
 
-          {/* Reset Quiz */}
+          {/* Retry Quiz */}
           <button
             type="button"
             onClick={resetQuiz}
@@ -225,15 +404,28 @@ export default function MCQPractice({
       {/* MCQ Questions */}
       <div className="space-y-6">
         {mcqs.map((mcq, index) => {
+          // Current selected option
           const selectedOption =
             selectedAnswers[mcq.id];
 
+          // Is question checked?
           const isChecked =
             checkedAnswers[mcq.id];
 
+          // Is current answer correct?
           const isCorrect =
-            selectedOption === mcq.correctOption;
+            selectedOption ===
+            mcq.correctOption;
 
+          // Was question already completed?
+          const isPreviouslyCompleted =
+            attemptedIds.has(mcq.id);
+
+          // Is progress currently saving?
+          const isSaving =
+            savingIds.has(mcq.id);
+
+          // MCQ options
           const options = [
             {
               key: "A",
@@ -261,27 +453,35 @@ export default function MCQPractice({
                   ? isCorrect
                     ? "border-green-500/20 bg-green-500/[0.03]"
                     : "border-red-500/20 bg-red-500/[0.03]"
-                  : "border-white/10 bg-white/5"
+                  : isPreviouslyCompleted
+                    ? "border-green-500/20 bg-green-500/[0.03]"
+                    : "border-white/10 bg-white/5"
               }`}
             >
               {/* Question Header */}
               <div className="flex items-start gap-4">
+                {/* Question Number / Status */}
                 <div
                   className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-bold ${
                     isChecked
                       ? isCorrect
                         ? "bg-green-500/20 text-green-400"
                         : "bg-red-500/20 text-red-400"
-                      : "bg-blue-600 text-white"
+                      : isPreviouslyCompleted
+                        ? "bg-green-500/20 text-green-400"
+                        : "bg-blue-600 text-white"
                   }`}
                 >
                   {isChecked
                     ? isCorrect
                       ? "✓"
                       : "✕"
-                    : index + 1}
+                    : isPreviouslyCompleted
+                      ? "✓"
+                      : index + 1}
                 </div>
 
+                {/* Question Content */}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <p
@@ -290,12 +490,23 @@ export default function MCQPractice({
                           ? isCorrect
                             ? "text-green-400"
                             : "text-red-400"
-                          : "text-blue-400"
+                          : isPreviouslyCompleted
+                            ? "text-green-400"
+                            : "text-blue-400"
                       }`}
                     >
                       Question {index + 1}
                     </p>
 
+                    {/* Previously Completed Badge */}
+                    {isPreviouslyCompleted &&
+                      !isChecked && (
+                        <span className="w-fit rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-400">
+                          Completed
+                        </span>
+                      )}
+
+                    {/* Current Result Badge */}
                     {isChecked && (
                       <span
                         className={`w-fit rounded-full border px-3 py-1 text-xs font-semibold ${
@@ -321,18 +532,25 @@ export default function MCQPractice({
               <div className="mt-6 grid gap-3">
                 {options.map((option) => {
                   const isSelected =
-                    selectedOption === option.key;
+                    selectedOption ===
+                    option.key;
 
                   const isCorrectOption =
-                    mcq.correctOption === option.key;
+                    mcq.correctOption ===
+                    option.key;
 
+                  // Default styles
                   let optionStyle =
                     "border-white/10 bg-slate-950/50 hover:border-blue-500/50 hover:bg-blue-500/5";
 
                   let optionCircleStyle =
                     "border-white/10 text-slate-400";
 
-                  if (!isChecked && isSelected) {
+                  // Selected option
+                  if (
+                    !isChecked &&
+                    isSelected
+                  ) {
                     optionStyle =
                       "border-blue-500 bg-blue-500/10";
 
@@ -340,6 +558,7 @@ export default function MCQPractice({
                       "border-blue-500 bg-blue-500/20 text-blue-400";
                   }
 
+                  // Correct answer after checking
                   if (
                     isChecked &&
                     isCorrectOption
@@ -351,6 +570,7 @@ export default function MCQPractice({
                       "border-green-500 bg-green-500/20 text-green-400";
                   }
 
+                  // Wrong selected answer
                   if (
                     isChecked &&
                     isSelected &&
@@ -380,12 +600,14 @@ export default function MCQPractice({
                           : "cursor-pointer"
                       }`}
                     >
+                      {/* Option Letter */}
                       <span
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-bold ${optionCircleStyle}`}
                       >
                         {option.key}
                       </span>
 
+                      {/* Option Text */}
                       <span className="pt-1 text-slate-200">
                         {option.value}
                       </span>
@@ -398,17 +620,22 @@ export default function MCQPractice({
               {!isChecked && (
                 <button
                   type="button"
-                  disabled={!selectedOption}
+                  disabled={
+                    !selectedOption ||
+                    isSaving
+                  }
                   onClick={() =>
                     checkAnswer(mcq.id)
                   }
                   className="mt-6 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Check Answer
+                  {isSaving
+                    ? "Saving..."
+                    : "Check Answer"}
                 </button>
               )}
 
-              {/* Result */}
+              {/* Answer Result */}
               {isChecked && (
                 <div
                   className={`mt-6 rounded-xl border p-5 ${
@@ -417,6 +644,7 @@ export default function MCQPractice({
                       : "border-red-500/30 bg-red-500/10"
                   }`}
                 >
+                  {/* Correct / Incorrect Message */}
                   <p
                     className={`font-bold ${
                       isCorrect
@@ -429,6 +657,7 @@ export default function MCQPractice({
                       : `✕ Incorrect. Correct answer is ${mcq.correctOption}.`}
                   </p>
 
+                  {/* Explanation */}
                   {mcq.explanation && (
                     <div className="mt-4 border-t border-white/10 pt-4">
                       <p className="text-sm font-semibold text-blue-400">
@@ -448,7 +677,7 @@ export default function MCQPractice({
       </div>
 
       {/* Bottom Reset Button */}
-      {attemptedQuestions > 0 &&
+      {sessionAttemptedQuestions > 0 &&
         !isQuizComplete && (
           <div className="mt-8 flex justify-end">
             <button
@@ -456,7 +685,7 @@ export default function MCQPractice({
               onClick={resetQuiz}
               className="rounded-xl border border-white/10 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-300 transition hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400"
             >
-              Reset Quiz
+              Reset Current Session
             </button>
           </div>
         )}

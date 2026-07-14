@@ -7,22 +7,29 @@ import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
 
 export default async function ProfilePage() {
-  // Get session cookie
+  // -----------------------------------
+  // AUTHENTICATION
+  // -----------------------------------
+
   const cookieStore = await cookies();
-  const sessionToken = cookieStore.get("session")?.value;
+  const sessionToken =
+    cookieStore.get("session")?.value;
 
   if (!sessionToken) {
     redirect("/login");
   }
 
-  // Verify session
-  const session = await verifySessionToken(sessionToken);
+  const session =
+    await verifySessionToken(sessionToken);
 
   if (!session) {
     redirect("/login");
   }
 
-  // Get current user
+  // -----------------------------------
+  // GET CURRENT USER
+  // -----------------------------------
+
   const user = await prisma.user.findUnique({
     where: {
       id: session.userId,
@@ -32,6 +39,7 @@ export default async function ProfilePage() {
       registrationNumber: true,
       section: true,
       admissionYear: true,
+      mobileNumber: true,
       role: true,
       createdAt: true,
     },
@@ -41,46 +49,110 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
-  // Get Semester 1 to Semester 4 with all topic IDs
-  const semesters = await prisma.semester.findMany({
-    where: {
-      number: {
-        in: [1, 2, 3, 4],
+  // -----------------------------------
+  // GET SEMESTER CONTENT
+  // -----------------------------------
+
+  const semesters =
+    await prisma.semester.findMany({
+      where: {
+        number: {
+          in: [1, 2, 3, 4],
+        },
       },
-    },
-    orderBy: {
-      number: "asc",
-    },
-    include: {
-      subjects: {
-        include: {
-          units: {
-            include: {
-              topics: {
-                select: {
-                  id: true,
+      orderBy: {
+        number: "asc",
+      },
+      include: {
+        subjects: {
+          orderBy: {
+            code: "asc",
+          },
+          include: {
+            units: {
+              orderBy: {
+                number: "asc",
+              },
+              include: {
+                topics: {
+                  select: {
+                    id: true,
+                  },
+                },
+                notes: {
+                  select: {
+                    id: true,
+                  },
+                },
+                mcqs: {
+                  select: {
+                    id: true,
+                  },
+                },
+                pyqs: {
+                  select: {
+                    id: true,
+                  },
                 },
               },
             },
           },
         },
       },
-    },
-  });
+    });
 
-  // Get all topic IDs from Semester 1 to Semester 4
-  const allTopicIds = semesters.flatMap((semester) =>
-    semester.subjects.flatMap((subject) =>
-      subject.units.flatMap((unit) =>
-        unit.topics.map((topic) => topic.id)
+  // -----------------------------------
+  // GET ALL RESOURCE IDS
+  // -----------------------------------
+
+  const allTopicIds =
+    semesters.flatMap((semester) =>
+      semester.subjects.flatMap((subject) =>
+        subject.units.flatMap((unit) =>
+          unit.topics.map((topic) => topic.id)
+        )
       )
-    )
-  );
+    );
 
-  // Get completed topics for current user
-  const completedProgress =
+  const allNoteIds =
+    semesters.flatMap((semester) =>
+      semester.subjects.flatMap((subject) =>
+        subject.units.flatMap((unit) =>
+          unit.notes.map((note) => note.id)
+        )
+      )
+    );
+
+  const allMcqIds =
+    semesters.flatMap((semester) =>
+      semester.subjects.flatMap((subject) =>
+        subject.units.flatMap((unit) =>
+          unit.mcqs.map((mcq) => mcq.id)
+        )
+      )
+    );
+
+  const allPyqIds =
+    semesters.flatMap((semester) =>
+      semester.subjects.flatMap((subject) =>
+        subject.units.flatMap((unit) =>
+          unit.pyqs.map((pyq) => pyq.id)
+        )
+      )
+    );
+
+  // -----------------------------------
+  // GET USER PROGRESS
+  // -----------------------------------
+
+  const [
+    completedTopicProgress,
+    completedNoteProgress,
+    attemptedMcqProgress,
+    completedPyqProgress,
+  ] = await Promise.all([
     allTopicIds.length > 0
-      ? await prisma.topicProgress.findMany({
+      ? prisma.topicProgress.findMany({
           where: {
             userId: session.userId,
             completed: true,
@@ -92,25 +164,152 @@ export default async function ProfilePage() {
             topicId: true,
           },
         })
-      : [];
+      : Promise.resolve([]),
 
-  // Create completed topic ID set
+    allNoteIds.length > 0
+      ? prisma.noteProgress.findMany({
+          where: {
+            userId: session.userId,
+            completed: true,
+            noteId: {
+              in: allNoteIds,
+            },
+          },
+          select: {
+            noteId: true,
+          },
+        })
+      : Promise.resolve([]),
+
+    allMcqIds.length > 0
+      ? prisma.mCQProgress.findMany({
+          where: {
+            userId: session.userId,
+            attempted: true,
+            mcqId: {
+              in: allMcqIds,
+            },
+          },
+          select: {
+            mcqId: true,
+          },
+        })
+      : Promise.resolve([]),
+
+    allPyqIds.length > 0
+      ? prisma.pYQProgress.findMany({
+          where: {
+            userId: session.userId,
+            completed: true,
+            pyqId: {
+              in: allPyqIds,
+            },
+          },
+          select: {
+            pyqId: true,
+          },
+        })
+      : Promise.resolve([]),
+  ]);
+
+  // -----------------------------------
+  // CREATE COMPLETED ID SETS
+  // -----------------------------------
+
   const completedTopicIds = new Set(
-    completedProgress.map((progress) => progress.topicId)
+    completedTopicProgress.map(
+      (progress) => progress.topicId
+    )
   );
 
-  // Calculate overall progress
+  const completedNoteIds = new Set(
+    completedNoteProgress.map(
+      (progress) => progress.noteId
+    )
+  );
+
+  const attemptedMcqIds = new Set(
+    attemptedMcqProgress.map(
+      (progress) => progress.mcqId
+    )
+  );
+
+  const completedPyqIds = new Set(
+    completedPyqProgress.map(
+      (progress) => progress.pyqId
+    )
+  );
+
+  // -----------------------------------
+  // OVERALL RESOURCE STATISTICS
+  // -----------------------------------
+
   const totalTopics = allTopicIds.length;
-  const completedTopics = completedTopicIds.size;
-  const remainingTopics = Math.max(
-    totalTopics - completedTopics,
+  const totalNotes = allNoteIds.length;
+  const totalMcqs = allMcqIds.length;
+  const totalPyqs = allPyqIds.length;
+
+  const completedTopics =
+    completedTopicIds.size;
+
+  const completedNotes =
+    completedNoteIds.size;
+
+  const completedMcqs =
+    attemptedMcqIds.size;
+
+  const completedPyqs =
+    completedPyqIds.size;
+
+  const totalResources =
+    totalTopics +
+    totalNotes +
+    totalMcqs +
+    totalPyqs;
+
+  const completedResources =
+    completedTopics +
+    completedNotes +
+    completedMcqs +
+    completedPyqs;
+
+  const remainingResources = Math.max(
+    totalResources - completedResources,
     0
   );
 
   const overallProgress =
-    totalTopics > 0
-      ? Math.round((completedTopics / totalTopics) * 100)
+    totalResources > 0
+      ? Math.round(
+          (completedResources /
+            totalResources) *
+            100
+        )
       : 0;
+
+  const isOverallComplete =
+    totalResources > 0 &&
+    overallProgress === 100;
+
+  // -----------------------------------
+  // PROFILE INFORMATION
+  // -----------------------------------
+
+  const userInitial =
+    user.fullName
+      .trim()
+      .charAt(0)
+      .toUpperCase() || "U";
+
+  const memberSince =
+    user.createdAt.toLocaleDateString(
+      "en-IN",
+      {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }
+    );
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
@@ -119,7 +318,7 @@ export default async function ProfilePage() {
 
       {/* Main Content */}
       <main className="px-6 py-10 sm:py-12">
-        <div className="mx-auto max-w-5xl">
+        <div className="mx-auto max-w-6xl">
           {/* Page Header */}
           <div>
             <p className="text-sm font-semibold text-blue-400">
@@ -131,52 +330,89 @@ export default async function ProfilePage() {
             </h1>
 
             <p className="mt-3 text-slate-400">
-              View your account, academic information and
+              View your account information,
+              academic details and complete
               learning progress.
             </p>
           </div>
 
-          {/* Profile Header Card */}
+          {/* -------------------------------- */}
+          {/* PROFILE HERO */}
+          {/* -------------------------------- */}
+
           <section className="mt-10 overflow-hidden rounded-3xl border border-blue-500/20 bg-gradient-to-br from-blue-600/15 via-white/5 to-transparent p-7 sm:p-10">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
               {/* User Information */}
               <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
                 {/* Avatar */}
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-3xl font-bold text-white">
-                  {user.fullName.charAt(0).toUpperCase()}
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border border-blue-400/20 bg-blue-600 text-4xl font-bold text-white shadow-lg shadow-blue-600/20">
+                  {userInitial}
                 </div>
 
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-wider text-blue-400">
-                    {user.role === "ADMIN"
-                      ? "Administrator"
-                      : "Student"}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400">
+                      {user.role === "ADMIN"
+                        ? "Administrator"
+                        : "Student"}
+                    </span>
 
-                  <h2 className="mt-2 text-3xl font-bold">
+                    {isOverallComplete && (
+                      <span className="rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-400">
+                        Learning Complete ✓
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="mt-4 text-3xl font-bold sm:text-4xl">
                     {user.fullName}
                   </h2>
 
                   <p className="mt-2 text-slate-400">
-                    Registration No. {user.registrationNumber}
+                    Registration No.{" "}
+                    {user.registrationNumber}
                   </p>
+
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <span className="rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-xs text-slate-300">
+                      Section {user.section}
+                    </span>
+
+                    <span className="rounded-lg border border-white/10 bg-slate-950/40 px-3 py-2 text-xs text-slate-300">
+                      Batch {user.admissionYear}
+                    </span>
+                  </div>
                 </div>
               </div>
 
               {/* Overall Progress */}
-              <div className="shrink-0 rounded-2xl border border-white/10 bg-slate-950/40 px-6 py-5">
+              <div className="shrink-0 rounded-2xl border border-white/10 bg-slate-950/50 p-6">
                 <p className="text-sm text-slate-400">
                   Overall Progress
                 </p>
 
-                <p className="mt-2 text-4xl font-bold text-blue-400">
+                <p
+                  className={`mt-2 text-5xl font-bold ${
+                    isOverallComplete
+                      ? "text-green-400"
+                      : "text-blue-400"
+                  }`}
+                >
                   {overallProgress}%
+                </p>
+
+                <p className="mt-2 text-xs text-slate-500">
+                  {completedResources} of{" "}
+                  {totalResources} resources
                 </p>
               </div>
             </div>
           </section>
 
-          {/* Learning Progress */}
+          {/* -------------------------------- */}
+          {/* LEARNING PROGRESS */}
+          {/* -------------------------------- */}
+
           <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.04] p-6 sm:p-8">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -185,88 +421,228 @@ export default async function ProfilePage() {
                 </p>
 
                 <h2 className="mt-2 text-2xl font-bold">
-                  Your Study Progress
+                  Your Complete Study Progress
                 </h2>
 
-                <p className="mt-3 text-sm leading-6 text-slate-400">
-                  Track your completed topics across all
-                  available semesters.
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
+                  Progress includes completed
+                  topics, notes, attempted MCQs
+                  and completed previous year
+                  questions.
                 </p>
               </div>
 
-              <p className="text-5xl font-bold text-blue-400">
+              <p
+                className={`text-5xl font-bold ${
+                  isOverallComplete
+                    ? "text-green-400"
+                    : "text-blue-400"
+                }`}
+              >
                 {overallProgress}%
               </p>
             </div>
 
-            {/* Overall Progress Bar */}
+            {/* Progress Bar */}
             <div className="mt-8">
               <div className="mb-3 flex items-center justify-between gap-4">
                 <p className="text-sm font-medium text-slate-300">
-                  Overall Topic Progress
+                  Overall Resource Progress
                 </p>
 
-                <p className="text-sm font-semibold text-blue-400">
-                  {completedTopics} / {totalTopics}
+                <p
+                  className={`text-sm font-semibold ${
+                    isOverallComplete
+                      ? "text-green-400"
+                      : "text-blue-400"
+                  }`}
+                >
+                  {completedResources} /{" "}
+                  {totalResources}
                 </p>
               </div>
 
               <div className="h-3 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-blue-500 transition-all duration-500"
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    isOverallComplete
+                      ? "bg-green-500"
+                      : "bg-blue-500"
+                  }`}
                   style={{
                     width: `${overallProgress}%`,
                   }}
                 />
               </div>
 
-              {overallProgress === 100 && totalTopics > 0 && (
+              {isOverallComplete && (
                 <p className="mt-4 text-sm font-semibold text-green-400">
-                  🎉 Amazing! You have completed all available
-                  topics.
+                  🎉 Amazing! You have completed
+                  all available learning
+                  resources.
                 </p>
               )}
             </div>
 
-            {/* Progress Statistics */}
+            {/* Overall Statistics */}
             <div className="mt-8 grid gap-4 sm:grid-cols-3">
-              {/* Total Topics */}
               <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-5">
                 <p className="text-sm text-slate-500">
-                  Total Topics
+                  Total Resources
                 </p>
 
                 <p className="mt-2 text-3xl font-bold">
-                  {totalTopics}
+                  {totalResources}
                 </p>
               </div>
 
-              {/* Completed Topics */}
               <div className="rounded-2xl border border-green-500/10 bg-green-500/[0.04] p-5">
                 <p className="text-sm text-slate-500">
                   Completed
                 </p>
 
                 <p className="mt-2 text-3xl font-bold text-green-400">
-                  {completedTopics}
+                  {completedResources}
                 </p>
               </div>
 
-              {/* Remaining Topics */}
               <div className="rounded-2xl border border-blue-500/10 bg-blue-500/[0.04] p-5">
                 <p className="text-sm text-slate-500">
                   Remaining
                 </p>
 
                 <p className="mt-2 text-3xl font-bold text-blue-400">
-                  {remainingTopics}
+                  {remainingResources}
                 </p>
               </div>
             </div>
           </section>
 
-          {/* Semester Progress */}
+          {/* -------------------------------- */}
+          {/* RESOURCE BREAKDOWN */}
+          {/* -------------------------------- */}
+
           <section className="mt-10">
+            <div>
+              <p className="text-sm font-semibold text-blue-400">
+                Progress Breakdown
+              </p>
+
+              <h2 className="mt-2 text-2xl font-bold">
+                Learning Activity
+              </h2>
+
+              <p className="mt-3 text-sm text-slate-400">
+                See your progress across every
+                type of learning resource.
+              </p>
+            </div>
+
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  title: "Topics",
+                  icon: "📚",
+                  completed: completedTopics,
+                  total: totalTopics,
+                },
+                {
+                  title: "Notes",
+                  icon: "📝",
+                  completed: completedNotes,
+                  total: totalNotes,
+                },
+                {
+                  title: "MCQs",
+                  icon: "✅",
+                  completed: completedMcqs,
+                  total: totalMcqs,
+                },
+                {
+                  title: "PYQs",
+                  icon: "📄",
+                  completed: completedPyqs,
+                  total: totalPyqs,
+                },
+              ].map((resource) => {
+                const progress =
+                  resource.total > 0
+                    ? Math.round(
+                        (resource.completed /
+                          resource.total) *
+                          100
+                      )
+                    : 0;
+
+                const isComplete =
+                  resource.total > 0 &&
+                  progress === 100;
+
+                return (
+                  <div
+                    key={resource.title}
+                    className={`rounded-2xl border p-6 ${
+                      isComplete
+                        ? "border-green-500/20 bg-green-500/[0.04]"
+                        : "border-white/10 bg-white/5"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div
+                        className={`flex h-12 w-12 items-center justify-center rounded-xl text-xl ${
+                          isComplete
+                            ? "bg-green-500/10"
+                            : "bg-blue-600/10"
+                        }`}
+                      >
+                        {isComplete
+                          ? "✓"
+                          : resource.icon}
+                      </div>
+
+                      <span
+                        className={`text-sm font-bold ${
+                          isComplete
+                            ? "text-green-400"
+                            : "text-blue-400"
+                        }`}
+                      >
+                        {progress}%
+                      </span>
+                    </div>
+
+                    <h3 className="mt-5 text-lg font-bold">
+                      {resource.title}
+                    </h3>
+
+                    <p className="mt-2 text-sm text-slate-500">
+                      {resource.completed} of{" "}
+                      {resource.total} completed
+                    </p>
+
+                    <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10">
+                      <div
+                        className={`h-full rounded-full ${
+                          isComplete
+                            ? "bg-green-500"
+                            : "bg-blue-500"
+                        }`}
+                        style={{
+                          width: `${progress}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* -------------------------------- */}
+          {/* SEMESTER-WISE PROGRESS */}
+          {/* -------------------------------- */}
+
+          <section className="mt-12">
             <div>
               <p className="text-sm font-semibold text-blue-400">
                 Academic Progress
@@ -277,51 +653,116 @@ export default async function ProfilePage() {
               </h2>
 
               <p className="mt-3 text-sm text-slate-400">
-                View your topic completion progress for each
+                Complete progress across Topics,
+                Notes, MCQs and PYQs for every
                 semester.
               </p>
             </div>
 
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
               {semesters.map((semester) => {
-                // Get topic IDs for this semester
                 const semesterTopicIds =
-                  semester.subjects.flatMap((subject) =>
-                    subject.units.flatMap((unit) =>
-                      unit.topics.map((topic) => topic.id)
-                    )
+                  semester.subjects.flatMap(
+                    (subject) =>
+                      subject.units.flatMap(
+                        (unit) =>
+                          unit.topics.map(
+                            (topic) => topic.id
+                          )
+                      )
                   );
 
-                // Count completed topics
-                const completedSemesterTopics =
-                  semesterTopicIds.filter((topicId) =>
-                    completedTopicIds.has(topicId)
+                const semesterNoteIds =
+                  semester.subjects.flatMap(
+                    (subject) =>
+                      subject.units.flatMap(
+                        (unit) =>
+                          unit.notes.map(
+                            (note) => note.id
+                          )
+                      )
+                  );
+
+                const semesterMcqIds =
+                  semester.subjects.flatMap(
+                    (subject) =>
+                      subject.units.flatMap(
+                        (unit) =>
+                          unit.mcqs.map(
+                            (mcq) => mcq.id
+                          )
+                      )
+                  );
+
+                const semesterPyqIds =
+                  semester.subjects.flatMap(
+                    (subject) =>
+                      subject.units.flatMap(
+                        (unit) =>
+                          unit.pyqs.map(
+                            (pyq) => pyq.id
+                          )
+                      )
+                  );
+
+                const semesterTotal =
+                  semesterTopicIds.length +
+                  semesterNoteIds.length +
+                  semesterMcqIds.length +
+                  semesterPyqIds.length;
+
+                const semesterCompleted =
+                  semesterTopicIds.filter(
+                    (id) =>
+                      completedTopicIds.has(id)
+                  ).length +
+                  semesterNoteIds.filter(
+                    (id) =>
+                      completedNoteIds.has(id)
+                  ).length +
+                  semesterMcqIds.filter(
+                    (id) =>
+                      attemptedMcqIds.has(id)
+                  ).length +
+                  semesterPyqIds.filter(
+                    (id) =>
+                      completedPyqIds.has(id)
                   ).length;
 
-                const totalSemesterTopics =
-                  semesterTopicIds.length;
-
-                // Calculate semester percentage
                 const semesterProgress =
-                  totalSemesterTopics > 0
+                  semesterTotal > 0
                     ? Math.round(
-                        (completedSemesterTopics /
-                          totalSemesterTopics) *
+                        (semesterCompleted /
+                          semesterTotal) *
                           100
                       )
                     : 0;
+
+                const isComplete =
+                  semesterTotal > 0 &&
+                  semesterProgress === 100;
 
                 return (
                   <Link
                     key={semester.id}
                     href={`/semester/${semester.number}`}
-                    className="group rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:-translate-y-1 hover:border-blue-500/50 hover:bg-white/[0.08]"
+                    className={`group rounded-2xl border p-6 transition hover:-translate-y-1 ${
+                      isComplete
+                        ? "border-green-500/20 bg-green-500/[0.04] hover:border-green-500/50"
+                        : "border-white/10 bg-white/5 hover:border-blue-500/50 hover:bg-white/[0.08]"
+                    }`}
                   >
-                    {/* Semester Header */}
                     <div className="flex items-start justify-between gap-4">
                       <div>
-                        <p className="text-sm font-semibold text-blue-400">
-                          Semester {semester.number}
+                        <p
+                          className={`text-sm font-semibold ${
+                            isComplete
+                              ? "text-green-400"
+                              : "text-blue-400"
+                          }`}
+                        >
+                          Semester{" "}
+                          {semester.number}
                         </p>
 
                         <h3 className="mt-2 text-xl font-bold transition group-hover:text-blue-400">
@@ -329,27 +770,36 @@ export default async function ProfilePage() {
                         </h3>
                       </div>
 
-                      <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-400">
+                      <span
+                        className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                          isComplete
+                            ? "border-green-500/20 bg-green-500/10 text-green-400"
+                            : "border-blue-500/20 bg-blue-500/10 text-blue-400"
+                        }`}
+                      >
                         {semesterProgress}%
                       </span>
                     </div>
 
-                    {/* Semester Progress */}
                     <div className="mt-6">
                       <div className="flex items-center justify-between gap-4">
                         <p className="text-xs text-slate-500">
-                          Topic Progress
+                          Resource Progress
                         </p>
 
                         <p className="text-xs font-semibold text-slate-400">
-                          {completedSemesterTopics} /{" "}
-                          {totalSemesterTopics}
+                          {semesterCompleted} /{" "}
+                          {semesterTotal}
                         </p>
                       </div>
 
                       <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
                         <div
-                          className="h-full rounded-full bg-blue-500 transition-all duration-500"
+                          className={`h-full rounded-full ${
+                            isComplete
+                              ? "bg-green-500"
+                              : "bg-blue-500"
+                          }`}
                           style={{
                             width: `${semesterProgress}%`,
                           }}
@@ -357,8 +807,16 @@ export default async function ProfilePage() {
                       </div>
                     </div>
 
-                    <p className="mt-5 text-sm font-semibold text-blue-400">
-                      View Semester →
+                    <p
+                      className={`mt-5 text-sm font-semibold ${
+                        isComplete
+                          ? "text-green-400"
+                          : "text-blue-400"
+                      }`}
+                    >
+                      {isComplete
+                        ? "Completed ✓"
+                        : "View Semester →"}
                     </p>
                   </Link>
                 );
@@ -366,7 +824,10 @@ export default async function ProfilePage() {
             </div>
           </section>
 
-          {/* Account Information */}
+          {/* -------------------------------- */}
+          {/* ACCOUNT INFORMATION */}
+          {/* -------------------------------- */}
+
           <section className="mt-12">
             <div>
               <p className="text-sm font-semibold text-blue-400">
@@ -378,157 +839,115 @@ export default async function ProfilePage() {
               </h2>
             </div>
 
-            <div className="mt-6 grid gap-5 sm:grid-cols-2">
-              {/* Full Name */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-xl">
-                    👤
-                  </div>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                {
+                  icon: "👤",
+                  label: "Full Name",
+                  value: user.fullName,
+                },
+                {
+                  icon: "🎓",
+                  label:
+                    "Registration Number",
+                  value:
+                    user.registrationNumber,
+                },
+                {
+                  icon: "👥",
+                  label: "Section",
+                  value: user.section,
+                },
+                {
+                  icon: "📅",
+                  label: "Admission Year",
+                  value: String(
+                    user.admissionYear
+                  ),
+                },
+                {
+                  icon: "📱",
+                  label: "Mobile Number",
+                  value: user.mobileNumber,
+                },
+                {
+                  icon: "🛡️",
+                  label: "Account Role",
+                  value:
+                    user.role === "ADMIN"
+                      ? "Administrator"
+                      : "Student",
+                },
+                {
+                  icon: "✨",
+                  label: "Member Since",
+                  value: memberSince,
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-white/10 bg-white/5 p-6"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-xl">
+                      {item.icon}
+                    </div>
 
-                  <div>
-                    <p className="text-sm text-slate-500">
-                      Full Name
-                    </p>
+                    <div className="min-w-0">
+                      <p className="text-sm text-slate-500">
+                        {item.label}
+                      </p>
 
-                    <p className="mt-2 font-semibold text-slate-200">
-                      {user.fullName}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Registration Number */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-xl">
-                    🎓
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-sm text-slate-500">
-                      Registration Number
-                    </p>
-
-                    <p className="mt-2 break-all font-semibold text-slate-200">
-                      {user.registrationNumber}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Section */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-xl">
-                    👥
-                  </div>
-
-                  <div>
-                    <p className="text-sm text-slate-500">
-                      Section
-                    </p>
-
-                    <p className="mt-2 font-semibold text-slate-200">
-                      {user.section}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Admission Year */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-xl">
-                    📅
-                  </div>
-
-                  <div>
-                    <p className="text-sm text-slate-500">
-                      Admission Year
-                    </p>
-
-                    <p className="mt-2 font-semibold text-slate-200">
-                      {user.admissionYear}
-                    </p>
+                      <p className="mt-2 break-words font-semibold text-slate-200">
+                        {item.value}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              {/* Account Role */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-xl">
-                    🛡️
-                  </div>
-
-                  <div>
-                    <p className="text-sm text-slate-500">
-                      Account Role
-                    </p>
-
-                    <p className="mt-2 font-semibold text-slate-200">
-                      {user.role === "ADMIN"
-                        ? "Administrator"
-                        : "Student"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Member Since */}
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600/10 text-xl">
-                    ✨
-                  </div>
-
-                  <div>
-                    <p className="text-sm text-slate-500">
-                      Member Since
-                    </p>
-
-                    <p className="mt-2 font-semibold text-slate-200">
-                      {user.createdAt.toLocaleDateString(
-                        "en-IN",
-                        {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        }
-                      )}
-                    </p>
-                  </div>
-                </div>
-              </div>
+              ))}
             </div>
           </section>
 
-          {/* Security Section */}
-          <section className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8">
-            <p className="text-sm font-semibold text-blue-400">
-              Account Security
-            </p>
+          {/* -------------------------------- */}
+          {/* SECURITY */}
+          {/* -------------------------------- */}
 
-            <h2 className="mt-2 text-xl font-bold">
-              Keep your account secure
-            </h2>
+          <section className="mt-12 rounded-3xl border border-blue-500/20 bg-gradient-to-br from-blue-600/10 via-white/[0.03] to-transparent p-6 sm:p-8">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold text-blue-400">
+                  Account Security
+                </p>
 
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
-              Never share your login credentials or session
-              information with anyone.
-            </p>
+                <h2 className="mt-2 text-xl font-bold">
+                  Keep your account secure
+                </h2>
 
-            {/* Change Password Button */}
-            <div className="mt-6">
+                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
+                  Use a strong password and
+                  never share your login
+                  credentials with anyone.
+                </p>
+              </div>
+
               <Link
                 href="/profile/change-password"
-                className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
+                className="inline-flex shrink-0 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-500"
               >
                 Change Password →
               </Link>
             </div>
           </section>
+
+          {/* Back to Dashboard */}
+          <div className="mt-8">
+            <Link
+              href="/dashboard"
+              className="text-sm font-semibold text-blue-400 transition hover:text-blue-300"
+            >
+              ← Back to Dashboard
+            </Link>
+          </div>
         </div>
       </main>
     </div>
