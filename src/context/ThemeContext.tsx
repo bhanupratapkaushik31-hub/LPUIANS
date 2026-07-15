@@ -6,29 +6,35 @@ export type Theme = "light" | "dark" | "system";
 
 interface ThemeContextValue {
   theme: Theme;
+  resolvedTheme: "light" | "dark";
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: "system",
+  resolvedTheme: "dark",
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>("system");
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("dark");
   const [mounted, setMounted] = useState(false);
 
   // Helper to apply theme attribute
   const applyTheme = (t: Theme) => {
     const root = window.document.documentElement;
+    let resolved: "light" | "dark" = "light";
     if (t === "system") {
       const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      root.setAttribute("data-theme", prefersDark ? "dark" : "light");
+      resolved = prefersDark ? "dark" : "light";
     } else {
-      root.setAttribute("data-theme", t);
+      resolved = t as "light" | "dark";
     }
+    root.setAttribute("data-theme", resolved);
+    setResolvedTheme(resolved);
   };
 
   useEffect(() => {
@@ -73,14 +79,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // Prevent hydration mismatch — render with system/light fallback
   if (!mounted) {
     return (
-      <ThemeContext.Provider value={{ theme: "system", toggleTheme, setTheme }}>
+      <ThemeContext.Provider value={{ theme: "system", resolvedTheme: "dark", toggleTheme, setTheme }}>
         {children}
       </ThemeContext.Provider>
     );
   }
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
+    <ThemeContext.Provider value={{ theme, resolvedTheme, toggleTheme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );

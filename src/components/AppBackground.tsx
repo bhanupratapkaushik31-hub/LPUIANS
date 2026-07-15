@@ -5,13 +5,13 @@ import { useTheme } from "@/context/ThemeContext";
 
 export default function AppBackground() {
   const pathname = usePathname();
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
 
   // The landing page at "/" has its own full-width background
   const isLanding = pathname === "/";
   if (isLanding) return null;
 
-  if (theme === "light") {
+  if (resolvedTheme === "light") {
     return (
       <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
         {/* Clean white base */}

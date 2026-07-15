@@ -72,8 +72,8 @@ export default function LandingClientContent({
   userFullName,
 }: LandingClientContentProps) {
   const router = useRouter();
-  const { theme } = useTheme();
-  const isLight = theme === "light";
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
   const dashboardHref = userRole === "ADMIN" ? "/admin" : "/dashboard";
 
   // Background video & prefers-reduced-motion logic

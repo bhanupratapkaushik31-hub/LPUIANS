@@ -26,7 +26,7 @@ export default async function DashboardPage() {
   }
 
   // -----------------------------------
-  // PARALLEL BATCH: FETCH USER, PROGRESS, AND ANNOUNCEMENTS
+  // PARALLEL BATCH: FETCH USER, PROGRESS, ROADMAPS, PROJECTS, TESTS & ANNOUNCEMENTS
   // -----------------------------------
 
   const [
@@ -36,6 +36,12 @@ export default async function DashboardPage() {
     attemptedMcqProgress,
     completedPyqProgress,
     announcements,
+    toolProgress,
+    savedRoadmaps,
+    generatedRoadmaps,
+    mockResults,
+    projectProgress,
+    opportunities
   ] = await Promise.all([
     prisma.user.findUnique({
       where: {
@@ -105,6 +111,52 @@ export default async function DashboardPage() {
         createdAt: "desc",
       },
     }),
+
+    prisma.toolProgress 
+      ? prisma.toolProgress.findMany({
+          where: { userId: session.userId },
+          include: { tool: true }
+        }) 
+      : Promise.resolve([]),
+
+    prisma.roadmapBookmark 
+      ? prisma.roadmapBookmark.findMany({
+          where: { userId: session.userId },
+          include: { roadmap: { include: { stages: { include: { items: true } } } } }
+        }) 
+      : Promise.resolve([]),
+
+    prisma.userGeneratedRoadmap 
+      ? prisma.userGeneratedRoadmap.findMany({
+          where: { userId: session.userId },
+          orderBy: { createdAt: "desc" },
+          take: 1
+        }) 
+      : Promise.resolve([]),
+
+    prisma.mockTestResult 
+      ? prisma.mockTestResult.findMany({
+          where: { userId: session.userId },
+          orderBy: { createdAt: "desc" },
+          take: 2,
+          include: { subject: { select: { code: true, name: true } } }
+        }) 
+      : Promise.resolve([]),
+
+    prisma.projectProgress 
+      ? prisma.projectProgress.findMany({
+          where: { userId: session.userId },
+          include: { project: true }
+        }) 
+      : Promise.resolve([]),
+
+    prisma.opportunity 
+      ? prisma.opportunity.findMany({
+          where: { published: true },
+          orderBy: { deadline: "asc" },
+          take: 3
+        }) 
+      : Promise.resolve([])
   ]);
 
   if (!user) {
@@ -174,8 +226,65 @@ export default async function DashboardPage() {
     createdAt: item.createdAt.toISOString(),
   }));
 
+  // Find users all completed items count to compute standard roadmaps progress later
+  const completedRoadmapItemProgress = prisma.userRoadmapProgress
+    ? await prisma.userRoadmapProgress.findMany({
+        where: { userId: session.userId, completed: true },
+        select: { itemId: true }
+      })
+    : [];
+  const completedRoadmapItemIds = completedRoadmapItemProgress.map((p: any) => p.itemId);
+
+  const serializedRoadmaps = savedRoadmaps.map((rb) => {
+    const allItems = rb.roadmap.stages.flatMap((stage) => stage.items);
+    const totalCount = allItems.length;
+    const completedCount = allItems.filter((item) => completedRoadmapItemIds.includes(item.id)).length;
+    const progressPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+    return {
+      id: rb.roadmap.id,
+      slug: rb.roadmap.slug,
+      title: rb.roadmap.title,
+      description: rb.roadmap.description,
+      difficulty: rb.roadmap.difficulty,
+      duration: rb.roadmap.duration,
+      progressPercent
+    };
+  });
+
+  const serializedGenerated = generatedRoadmaps.map((g) => ({
+    id: g.id,
+    title: g.title,
+    careerGoal: g.careerGoal,
+    createdAt: g.createdAt.toISOString()
+  }));
+
+  const serializedMockResults = mockResults.map((mr) => ({
+    id: mr.id,
+    score: mr.score,
+    totalQuestions: mr.totalQuestions,
+    correctCount: mr.correctCount,
+    accuracy: mr.accuracy,
+    createdAt: mr.createdAt.toISOString(),
+    subject: mr.subject
+  }));
+
+  const serializedProjectProgress = projectProgress.map((pp) => ({
+    id: pp.id,
+    status: pp.status,
+    project: pp.project
+  }));
+
+  const serializedOpportunities = opportunities.map((o) => ({
+    id: o.id,
+    title: o.title,
+    organization: o.organization,
+    category: o.category,
+    deadline: o.deadline.toISOString()
+  }));
+
   return (
-    <div className="min-h-screen text-white">
+    <div className="min-h-screen text-white bg-slate-950">
       {/* Student Navigation */}
       <StudentNavbar role={user.role} />
 
@@ -190,6 +299,12 @@ export default async function DashboardPage() {
           initialMcqIds={Array.from(attemptedMcqIds)}
           initialPyqIds={Array.from(completedPyqIds)}
           announcements={serializedAnnouncements}
+          toolProgress={toolProgress}
+          savedRoadmaps={serializedRoadmaps}
+          generatedRoadmaps={serializedGenerated}
+          mockResults={serializedMockResults}
+          projectProgress={serializedProjectProgress}
+          opportunities={serializedOpportunities}
         />
       </main>
     </div>

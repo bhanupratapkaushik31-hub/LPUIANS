@@ -28,6 +28,16 @@ model User {
   programCode        String?
   program            Program?                @relation(fields: [programCode], references: [code], onDelete: SetNull)
   electiveSelections UserElectiveSelection[]
+
+  toolProgress         ToolProgress[]
+  websiteBookmarks     WebsiteBookmark[]
+  roadmapProgress      UserRoadmapProgress[]
+  roadmapBookmarks     RoadmapBookmark[]
+  generatedRoadmaps    UserGeneratedRoadmap[]
+  mockTestResults      MockTestResult[]
+  examPrepPlans        ExamPrepPlan[]
+  projectProgress      ProjectProgress[]
+  opportunityBookmarks OpportunityBookmark[]
 }
 
 model Semester {
@@ -49,11 +59,27 @@ model Subject {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  // Syllabus & Study Guide
+  officialSyllabus       String?
+  importantTopics        String?
+  examWeightage          String?
+  recommendedPrepOrder   String?
+  estimatedDifficulty    String?
+  prerequisites          String?
+  howToStart             String?
+  studyOrder             String?
+  commonMistakes         String?
+  examStrategy           String?
+  recommendedResources   String?
+  lastMinuteRevision     String?
+
   semester           Semester                @relation(fields: [semesterId], references: [id], onDelete: Cascade)
   units              Unit[]
   programSubjects    ProgramSubject[]
   electiveOptions    ElectiveBasketOption[]
   electiveSelections UserElectiveSelection[]
+  mockTestResults    MockTestResult[]
+  examPrepPlans      ExamPrepPlan[]
 
   @@index([semesterId])
 }
@@ -171,6 +197,7 @@ model Note {
   fileUrl     String?
   order       Int      @default(1)
   unitId      String
+  resourceType String   @default("Notes") // e.g. Notes, PPT, PDF, Handwritten Notes, Video Lecture, YouTube Playlist, etc.
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -335,4 +362,269 @@ model Feedback {
   user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model ToolGuide {
+  id            String         @id @default(cuid())
+  name          String         @unique
+  logo          String?        // icon name or URL
+  category      String         // DEVELOPER, AI, CAREER, PRODUCTIVITY
+  description   String
+  whyUse        String
+  whenToStart   String
+  beginnerSetup String
+  stepByStep    String
+  shortcuts     String?
+  bestPractices String?
+  mistakes      String?
+  websiteUrl    String?
+  docsUrl       String?
+  tutorials     String?
+  relatedTools  String?
+  difficulty    String         // Beginner, Intermediate, Advanced
+  learningTime  String
+  published     Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  userProgress  ToolProgress[]
+}
+
+model ToolProgress {
+  id         String    @id @default(cuid())
+  userId     String
+  toolId     String
+  status     String    @default("NOT_STARTED") // NOT_STARTED, LEARNING, COMPLETED
+  bookmarked Boolean   @default(false)
+  updatedAt  DateTime  @updatedAt
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tool       ToolGuide @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, toolId])
+  @@index([userId])
+  @@index([toolId])
+}
+
+model UsefulWebsite {
+  id           String            @id @default(cuid())
+  name         String            @unique
+  logo         String?
+  category     String            // CODING_PRACTICE, LEARNING, DEVELOPER_RESOURCES, DESIGN, AI_RESEARCH, ACADEMICS, INTERNSHIPS_JOBS
+  description  String
+  useCase      String
+  whoShouldUse String
+  whenToUse    String
+  priceLabel   String            // Free, Paid, Freemium
+  url          String
+  published    Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  userBookmarks WebsiteBookmark[]
+}
+
+model WebsiteBookmark {
+  id        String        @id @default(cuid())
+  userId    String
+  websiteId String
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website   UsefulWebsite @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, websiteId])
+  @@index([userId])
+  @@index([websiteId])
+}
+
+model Roadmap {
+  id           String         @id @default(cuid())
+  slug         String         @unique
+  title        String
+  description  String
+  category     String         // ACADEMIC, CAREER, CORE_BRANCH
+  targetRole   String?
+  difficulty   String
+  duration     String
+  prerequisites String?
+  published    Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  stages       RoadmapStage[]
+  bookmarks    RoadmapBookmark[]
+}
+
+model RoadmapBookmark {
+  id        String   @id @default(cuid())
+  userId    String
+  roadmapId String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roadmap   Roadmap  @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roadmapId])
+  @@index([userId])
+  @@index([roadmapId])
+}
+
+model RoadmapStage {
+  id          String             @id @default(cuid())
+  roadmapId   String
+  title       String
+  description String?
+  order       Int                @default(1)
+  roadmap     Roadmap            @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  items       RoadmapStageItem[]
+
+  @@index([roadmapId])
+}
+
+model RoadmapStageItem {
+  id           String                 @id @default(cuid())
+  stageId      String
+  title        String
+  description  String?
+  order        Int                    @default(1)
+  type         String                 // SKILL, TOOL, PROJECT, RESOURCE
+  details      String?
+  resources    String?                // Markdown or JSON list of links
+  stage        RoadmapStage           @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  userProgress UserRoadmapProgress[]
+
+  @@index([stageId])
+}
+
+model UserRoadmapProgress {
+  id        String           @id @default(cuid())
+  userId    String
+  itemId    String
+  completed Boolean          @default(false)
+  updatedAt DateTime         @updatedAt
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item      RoadmapStageItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+  @@index([userId])
+  @@index([itemId])
+}
+
+model UserGeneratedRoadmap {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String?
+  careerGoal  String
+  preferences String?  // JSON input questions
+  roadmapData String   // JSON of the generated steps/weeks
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model MockTestResult {
+  id             String   @id @default(cuid())
+  userId         String
+  subjectId      String
+  score          Int
+  totalQuestions Int
+  correctCount   Int
+  incorrectCount Int
+  accuracy       Float
+  timeTaken      Int      // in seconds
+  weakTopics     String?  // comma-separated or JSON list of unit/topics
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject        Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([subjectId])
+}
+
+model ExamPrepPlan {
+  id          String   @id @default(cuid())
+  userId      String
+  subjectId   String
+  examType    String   // MST, EST, Quiz
+  durationDays Int
+  tasksData   String   // JSON containing units, topics, revisions per day
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject     Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([subjectId])
+}
+
+model ProjectIdea {
+  id                String            @id @default(cuid())
+  title             String            @unique
+  problemStatement  String
+  learningGoals     String
+  requiredSkills    String
+  technologies      String
+  suggestedFeatures String
+  difficulty        String            // Beginner, Intermediate, Advanced
+  timeRequired      String
+  domain            String            // Web Development, Machine Learning, Mobile App, etc.
+  published         Boolean           @default(true)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  userProgress      ProjectProgress[]
+}
+
+model ProjectProgress {
+  id        String      @id @default(cuid())
+  userId    String
+  projectId String
+  status    String      @default("BOOKMARKED") // BOOKMARKED, STARTED, COMPLETED
+  updatedAt DateTime    @updatedAt
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   ProjectIdea @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, projectId])
+  @@index([userId])
+  @@index([projectId])
+}
+
+model Opportunity {
+  id           String                 @id @default(cuid())
+  title        String
+  organization String
+  category     String                 // HACKATHON, INTERNSHIP, COMPETITION, SCHOLARSHIP, WORKSHOP, CONTEST, OPEN_SOURCE
+  deadline     DateTime
+  eligibility  String
+  description  String
+  url          String
+  published    Boolean                @default(true)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  bookmarks    OpportunityBookmark[]
+}
+
+model OpportunityBookmark {
+  id            String      @id @default(cuid())
+  userId        String
+  opportunityId String
+  createdAt     DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, opportunityId])
+  @@index([userId])
+  @@index([opportunityId])
+}
+
+model AITool {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  logo        String?
+  category    String   // CODING, RESEARCH, WRITING, DESIGN, PRODUCTIVITY, PRESENTATION, LEARNING
+  description String
+  useCases    String
+  howToUse    String
+  limitations String?
+  priceLabel  String   // Free, Paid, Freemium
+  url         String
+  workflow    String?
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

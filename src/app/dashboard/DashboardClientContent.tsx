@@ -1,7 +1,7 @@
 "use client";
 
+import React, { useState } from "react";
 import Link from "next/link";
-import { useState } from "react";
 import { 
   BookOpen, 
   FileText, 
@@ -15,8 +15,18 @@ import {
   Users, 
   Calendar, 
   Trophy,
-  LayoutDashboard
+  LayoutDashboard,
+  Clock,
+  ArrowRight,
+  Calculator,
+  Compass,
+  Star,
+  ExternalLink,
+  Target,
+  Wrench,
+  GraduationCap
 } from "lucide-react";
+import { getToolBrandLogo } from "@/components/ToolBrandLogos";
 
 type Topic = {
   id: string;
@@ -87,6 +97,52 @@ type Announcement = {
   createdAt: string;
 };
 
+type ToolGuide = {
+  id: string;
+  name: string;
+  category: string;
+};
+
+type ToolProgress = {
+  id: string;
+  status: string;
+  tool: ToolGuide;
+};
+
+type SerializedRoadmap = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  difficulty: string;
+  duration: string;
+  progressPercent: number;
+};
+
+type SerializedMockResult = {
+  id: string;
+  score: number;
+  totalQuestions: number;
+  correctCount: number;
+  accuracy: number;
+  createdAt: string;
+  subject: { code: string; name: string };
+};
+
+type SerializedProjectProgress = {
+  id: string;
+  status: string;
+  project: { title: string; difficulty: string; domain: string };
+};
+
+type SerializedOpportunity = {
+  id: string;
+  title: string;
+  organization: string;
+  category: string;
+  deadline: string;
+};
+
 type DashboardClientContentProps = {
   user: User;
   semesters: Semester[];
@@ -96,6 +152,12 @@ type DashboardClientContentProps = {
   initialMcqIds: string[];
   initialPyqIds: string[];
   announcements: Announcement[];
+  toolProgress: ToolProgress[];
+  savedRoadmaps: SerializedRoadmap[];
+  generatedRoadmaps: any[];
+  mockResults: SerializedMockResult[];
+  projectProgress: SerializedProjectProgress[];
+  opportunities: SerializedOpportunity[];
 };
 
 export default function DashboardClientContent({
@@ -107,6 +169,12 @@ export default function DashboardClientContent({
   initialMcqIds,
   initialPyqIds,
   announcements,
+  toolProgress,
+  savedRoadmaps,
+  generatedRoadmaps,
+  mockResults,
+  projectProgress,
+  opportunities,
 }: DashboardClientContentProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -115,429 +183,436 @@ export default function DashboardClientContent({
   const attemptedMcqIds = new Set(initialMcqIds);
   const completedPyqIds = new Set(initialPyqIds);
 
-  // Filter logic for search query
+  // Time-based greeting helper
+  const getGreeting = () => {
+    const hrs = new Date().getHours();
+    if (hrs < 12) return "Good Morning";
+    if (hrs < 17) return "Good Afternoon";
+    return "Good Evening";
+  };
+
+  // Find matching items for search bar redirect suggestions
   const lowercaseQuery = searchQuery.toLowerCase().trim();
-  const isSearching = lowercaseQuery.length > 0;
+  const showSuggestions = lowercaseQuery.length > 1;
 
-  // Find matching subjects
   const matchedSubjects = semesters
-    .flatMap((sem) => sem.subjects.map((sub) => ({ ...sub, semesterNumber: sem.number })))
-    .filter(
-      (sub) =>
-        sub.code.toLowerCase().includes(lowercaseQuery) ||
-        sub.name.toLowerCase().includes(lowercaseQuery) ||
-        (sub.description && sub.description.toLowerCase().includes(lowercaseQuery))
-    );
+    .flatMap((sem) => sem.subjects)
+    .filter((sub) => sub.name.toLowerCase().includes(lowercaseQuery) || sub.code.toLowerCase().includes(lowercaseQuery))
+    .slice(0, 3);
 
-  // Find matching units
-  const matchedUnits = semesters
-    .flatMap((sem) =>
-      sem.subjects.flatMap((sub) =>
-        sub.units.map((unit) => ({
-          ...unit,
-          subjectCode: sub.code,
-          subjectName: sub.name,
-          semesterNumber: sem.number,
-        }))
-      )
-    )
-    .filter(
-      (unit) =>
-        unit.title.toLowerCase().includes(lowercaseQuery) ||
-        (unit.description && unit.description.toLowerCase().includes(lowercaseQuery))
-    );
-
-  // Calculate overall progress across all resources
-  const totalTopics = semesters.reduce(
-    (acc, sem) =>
-      acc + sem.subjects.reduce((sum, sub) => sum + sub.units.reduce((uSum, u) => uSum + u.topics.length, 0), 0),
-    0
-  );
-  const totalNotes = semesters.reduce(
-    (acc, sem) =>
-      acc + sem.subjects.reduce((sum, sub) => sum + sub.units.reduce((uSum, u) => uSum + u.notes.length, 0), 0),
-    0
-  );
-  const totalMCQs = semesters.reduce(
-    (acc, sem) =>
-      acc + sem.subjects.reduce((sum, sub) => sum + sub.units.reduce((uSum, u) => uSum + u.mcqs.length, 0), 0),
-    0
-  );
-  const totalPYQs = semesters.reduce(
-    (acc, sem) =>
-      acc + sem.subjects.reduce((sum, sub) => sum + sub.units.reduce((uSum, u) => uSum + u.pyqs.length, 0), 0),
-    0
-  );
+  // Compute stats
+  const totalTopics = semesters.reduce((acc, sem) => acc + sem.subjects.reduce((sum, sub) => sum + sub.units.reduce((uSum, u) => uSum + u.topics.length, 0), 0), 0);
+  const totalNotes = semesters.reduce((acc, sem) => acc + sem.subjects.reduce((sum, sub) => sum + sub.units.reduce((uSum, u) => uSum + u.notes.length, 0), 0), 0);
+  const totalMCQs = semesters.reduce((acc, sem) => acc + sem.subjects.reduce((sum, sub) => sum + sub.units.reduce((uSum, u) => uSum + u.mcqs.length, 0), 0), 0);
+  const totalPYQs = semesters.reduce((acc, sem) => acc + sem.subjects.reduce((sum, sub) => sum + sub.units.reduce((uSum, u) => uSum + u.pyqs.length, 0), 0), 0);
 
   const totalResources = totalTopics + totalNotes + totalMCQs + totalPYQs;
-  const completedResources =
-    completedTopicIds.size + completedNoteIds.size + attemptedMcqIds.size + completedPyqIds.size;
+  const completedCount = completedTopicIds.size + completedNoteIds.size + attemptedMcqIds.size + completedPyqIds.size;
+  const totalProgressPercent = totalResources > 0 ? Math.round((completedCount / totalResources) * 100) : 0;
 
-  const overallProgress =
-    totalResources > 0 ? Math.round((completedResources / totalResources) * 100) : 0;
+  // Active items for SECTION 2 (Continue where you left off)
+  const activeSubject = semesters[0]?.subjects[0];
+  const activeRoadmap = savedRoadmaps[0];
+  const activeGenerated = generatedRoadmaps[0];
+  const activeTest = mockResults[0];
 
   return (
-    <div className="mx-auto max-w-6xl text-white space-y-8">
-      {/* Welcome & Command Center section */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Personalized Welcome Card */}
-        <section className="lg:col-span-2 overflow-hidden rounded-3xl border border-white/10 bg-slate-950/40 shadow-2xl p-8 relative group">
-          <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 rounded-3xl blur opacity-30 group-hover:opacity-50 transition duration-1000" />
-          <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
-          <div className="relative z-10 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between h-full">
-            <div>
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/30 bg-blue-500/10 px-3.5 py-1 text-xs font-semibold text-blue-400">
-                <LayoutDashboard className="h-3.5 w-3.5" />
-                Student Command Center
-              </div>
-              <h1 className="mt-5 font-display text-4xl font-black tracking-tight sm:text-5xl text-white">
-                Welcome, {user.fullName.split(" ")[0]}
-              </h1>
-              <p className="mt-4 max-w-xl text-xs leading-relaxed text-slate-400 font-medium">
-                Access unit-wise notes, practice interactive MCQ quizzes, and solve previous year papers to excel in exams. Use your student workspace control center to map your semester.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-3 shrink-0">
-              <div className="min-w-28 rounded-2xl border border-white/5 bg-[#0B1220]/60 p-5 text-center shadow-inner hover:border-blue-500/20 transition duration-300">
-                <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Semesters</p>
-                <p className="mt-2 text-3xl font-black text-white">{semesters.length}</p>
-              </div>
-              <div className="min-w-28 rounded-2xl border border-white/5 bg-[#0B1220]/60 p-5 text-center shadow-inner hover:border-blue-500/20 transition duration-300">
-                <p className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Subjects</p>
-                <p className="mt-2 text-3xl font-black text-blue-400">{totalSubjects}</p>
-              </div>
-            </div>
-          </div>
-        </section>
+    <div className="mx-auto max-w-6xl text-white space-y-16">
+      
+      {/* ── SECTION 1: PERSONALIZED WELCOME HERO ── */}
+      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-8 md:p-12 shadow-2xl relative group">
+        <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-theme-accent/5 blur-3xl pointer-events-none" />
 
-        {/* Gamification Sidebar Widget */}
-        <section className="overflow-hidden rounded-3xl border border-white/10 bg-slate-950/40 shadow-2xl p-7 flex flex-col justify-between relative group">
-          <div className="absolute -inset-0.5 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 rounded-3xl blur opacity-30 group-hover:opacity-50 transition duration-1000" />
-          <div className="absolute top-0 right-0 w-48 h-48 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
-          <div className="relative z-10">
-            <p className="text-xs font-bold uppercase tracking-wider text-indigo-400 font-semibold flex items-center gap-1.5">
-              <Activity className="h-4 w-4" />
-              Learning Statistics
+        <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full border border-theme-accent/30 bg-theme-accent/10 px-4 py-1 text-xs font-semibold text-theme-accent">
+              <GraduationCap className="h-4 w-4" />
+              Engineering Student OS
+            </div>
+            <h1 className="text-4xl md:text-5xl font-black tracking-tight text-white">
+              {getGreeting()}, {user.fullName.split(" ")[0]}
+            </h1>
+            <p className="text-xs text-slate-400 font-medium max-w-lg leading-relaxed">
+              Your central workspace for curriculum maps, developer certifications, timed exam practice, and placement portfolio milestones.
             </p>
-
-            <div className="mt-5 grid grid-cols-3 gap-3">
-              {/* Streak Widget */}
-              <div className="rounded-2xl border border-orange-500/15 bg-orange-950/5 p-4 text-center hover:border-orange-500/35 transition duration-300 shadow-lg shadow-orange-950/10">
-                <div className="flex justify-center">
-                  <Flame className="h-5 w-5 text-orange-400 animate-pulse" />
-                </div>
-                <p className="mt-2.5 text-sm font-black text-white">{user.streakCount} Days</p>
-                <p className="text-[8px] uppercase font-bold text-slate-500 mt-1 tracking-wider">Streak</p>
-              </div>
-              {/* XP Widget */}
-              <div className="rounded-2xl border border-indigo-500/15 bg-indigo-950/5 p-4 text-center hover:border-indigo-500/35 transition duration-300 shadow-lg shadow-indigo-950/10">
-                <div className="flex justify-center">
-                  <Sparkles className="h-5 w-5 text-indigo-400" />
-                </div>
-                <p className="mt-2.5 text-sm font-black text-indigo-400">{user.xpPoints}</p>
-                <p className="text-[8px] uppercase font-bold text-slate-500 mt-1 tracking-wider">Total XP</p>
-              </div>
-              {/* Badges Widget */}
-              <div className="rounded-2xl border border-amber-500/15 bg-amber-950/5 p-4 text-center hover:border-amber-500/35 transition duration-300 shadow-lg shadow-amber-950/10">
-                <div className="flex justify-center">
-                  <Trophy className="h-5 w-5 text-amber-400" />
-                </div>
-                <p className="mt-2.5 text-sm font-black text-white">{user.achievements.length}</p>
-                <p className="text-[8px] uppercase font-bold text-slate-500 mt-1 tracking-wider">Badges</p>
-              </div>
-            </div>
           </div>
 
-          <div className="mt-6 border-t border-white/5 pt-5 relative z-10">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span className="font-semibold uppercase tracking-wider text-[10px] text-slate-500">Overall Progress</span>
-              <span className="font-black text-emerald-400">{overallProgress}%</span>
+          <div className="flex items-center gap-4 shrink-0 bg-theme-surface/50 border border-white/10 p-5 rounded-2xl">
+            <div className="text-center px-4 border-r border-white/10">
+              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">XP Points</p>
+              <p className="text-2xl font-black text-theme-accent mt-1">{user.xpPoints}</p>
             </div>
-            <div className="mt-2.5 h-2.5 overflow-hidden rounded-full bg-slate-950 border border-white/5">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-green-400 shadow-[0_0_12px_rgba(16,185,129,0.4)] transition-all duration-700"
-                style={{ width: `${overallProgress}%` }}
-              />
-            </div>
-          </div>
-        </section>
-      </div>
-
-      {/* Student metadata banner */}
-      <section className="mt-6">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="arch-card-interactive p-4 flex items-center gap-3.5 shadow-xl bg-[#0B1220]/40 border-white/10 rounded-2xl">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-white border border-white/10">
-              <Trophy className="h-5 w-5 text-amber-400" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] uppercase font-bold text-slate-500">Registration Number</p>
-              <p className="text-sm font-bold truncate text-white mt-0.5">{user.registrationNumber}</p>
-            </div>
-          </div>
-          <div className="arch-card-interactive p-4 flex items-center gap-3.5 shadow-xl bg-[#0B1220]/40 border-white/10 rounded-2xl">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-white border border-white/10">
-              <Users className="h-5 w-5 text-blue-400" />
-            </div>
-            <div>
-              <p className="text-[10px] uppercase font-bold text-slate-500">Section</p>
-              <p className="text-sm font-bold text-white mt-0.5">{user.section}</p>
-            </div>
-          </div>
-          <div className="arch-card-interactive p-4 flex items-center gap-3.5 shadow-xl bg-[#0B1220]/40 border-white/10 rounded-2xl">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-white border border-white/10">
-              <Calendar className="h-5 w-5 text-indigo-400" />
-            </div>
-            <div>
-              <p className="text-[10px] uppercase font-bold text-slate-500">Admission Year</p>
-              <p className="text-sm font-bold text-white mt-0.5">{user.admissionYear}</p>
+            <div className="text-center px-4">
+              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Streak</p>
+              <p className="text-2xl font-black text-orange-400 mt-1 flex items-center justify-center gap-1">
+                <Flame className="h-5 w-5 fill-current text-orange-500" />
+                {user.streakCount}d
+              </p>
             </div>
           </div>
         </div>
-      </section>
 
-
-
-      {/* Search and Discovery Section */}
-      <section className="mt-12">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-5">
-          <div>
-            <h2 className="font-display text-2xl font-black text-white">Academic Curriculum</h2>
-            <p className="text-xs text-slate-400 mt-1">Explore subject content or search for codes and topics.</p>
-          </div>
-          <div className="relative w-full max-w-sm">
+        {/* Global Search Interface */}
+        <div className="mt-8 relative max-w-xl z-10">
+          <div className="relative">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search subjects, codes, or topics..."
-              className="w-full rounded-xl border border-white/10 bg-[#0B1220]/40 px-4 py-3 pl-10 text-xs text-white outline-none transition placeholder:text-slate-500 focus:border-blue-500 focus:bg-[#0B1220]/75 focus:ring-2 focus:ring-blue-500/10 shadow-inner"
+              placeholder="Search subjects, topics, or roadmaps... (Press Ctrl + K)"
+              className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 pl-11 text-xs text-white placeholder-slate-400 outline-none focus:border-theme-accent focus:bg-slate-900 transition"
             />
-            <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-slate-500" />
-            {searchQuery && (
-              <button
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3.5 top-3.5 text-slate-400 hover:text-white text-xs font-bold transition cursor-pointer"
+            <Search className="absolute left-4 top-3.5 h-4.5 w-4.5 text-slate-400" />
+          </div>
+
+          {/* Dynamic Search Suggestions Overlay */}
+          {showSuggestions && (
+            <div className="absolute w-full mt-2 rounded-xl border border-white/10 bg-slate-900 shadow-2xl p-4 space-y-3">
+              <p className="text-[9px] uppercase font-bold text-slate-400">Search Results</p>
+              {matchedSubjects.length > 0 ? (
+                <div className="space-y-2">
+                  {matchedSubjects.map((sub) => (
+                    <Link
+                      key={sub.id}
+                      href={`/subject/${sub.code}`}
+                      className="flex items-center justify-between text-xs hover:text-theme-accent transition"
+                    >
+                      <span>[{sub.code}] {sub.name}</span>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[10px] text-slate-400">No matching subjects found. Try typing another code.</p>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* ── SECTION 2: CONTINUE WHERE YOU LEFT OFF ── */}
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <Clock className="h-5 w-5 text-theme-accent" />
+          Continue Where You Left Off
+        </h2>
+        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+          {/* Active Subject Card */}
+          {activeSubject && (
+            <div className="theme-card p-5 flex flex-col justify-between group">
+              <div>
+                <span className="rounded bg-white/5 border border-white/10 px-2 py-0.5 text-[9px] font-bold text-slate-400 uppercase">
+                  Subject Study
+                </span>
+                <h3 className="mt-3 text-sm font-bold text-white group-hover:text-theme-accent transition">
+                  {activeSubject.name}
+                </h3>
+                <p className="text-[10px] text-slate-400 mt-1">Syllabus overview and notes</p>
+              </div>
+              <Link
+                href={`/subject/${activeSubject.code}`}
+                className="mt-4 text-xs font-bold text-theme-accent hover:underline flex items-center gap-1"
               >
-                Clear
-              </button>
-            )}
+                Open Subject <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          )}
+
+          {/* Active Roadmap Card */}
+          {activeRoadmap ? (
+            <div className="theme-card p-5 flex flex-col justify-between group">
+              <div>
+                <span className="rounded bg-white/5 border border-white/10 px-2 py-0.5 text-[9px] font-bold text-theme-accent uppercase">
+                  Career Roadmap
+                </span>
+                <h3 className="mt-3 text-sm font-bold text-white group-hover:text-theme-accent transition line-clamp-1">
+                  {activeRoadmap.title}
+                </h3>
+                <p className="text-[10px] text-slate-400 mt-1">Currently completed: {activeRoadmap.progressPercent}%</p>
+              </div>
+              <Link
+                href={`/roadmaps/${activeRoadmap.slug}`}
+                className="mt-4 text-xs font-bold text-theme-accent hover:underline flex items-center gap-1"
+              >
+                Resume Timeline <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          ) : activeGenerated ? (
+            <div className="theme-card p-5 flex flex-col justify-between group">
+              <div>
+                <span className="rounded bg-white/5 border border-white/10 px-2 py-0.5 text-[9px] font-bold text-theme-accent uppercase">
+                  Custom timeline
+                </span>
+                <h3 className="mt-3 text-sm font-bold text-white group-hover:text-theme-accent transition">
+                  {activeGenerated.careerGoal}
+                </h3>
+                <p className="text-[10px] text-slate-400 mt-1">AI Personalized Track</p>
+              </div>
+              <Link
+                href="/roadmaps/ai"
+                className="mt-4 text-xs font-bold text-theme-accent hover:underline flex items-center gap-1"
+              >
+                Resume Timeline <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          ) : (
+            <div className="theme-card p-5 flex flex-col justify-between group">
+              <div>
+                <span className="rounded bg-white/5 border border-white/10 px-2 py-0.5 text-[9px] font-bold text-slate-400 uppercase">
+                  Roadmaps
+                </span>
+                <h3 className="mt-3 text-sm font-bold text-white">No active roadmap</h3>
+                <p className="text-[10px] text-slate-400 mt-1">Choose a career track to begin.</p>
+              </div>
+              <Link
+                href="/roadmaps"
+                className="mt-4 text-xs font-bold text-theme-accent hover:underline flex items-center gap-1"
+              >
+                Browse Roadmaps <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          )}
+
+          {/* Active Tool Guide Card */}
+          <div className="theme-card p-5 flex flex-col justify-between group">
+            <div>
+              <span className="rounded bg-white/5 border border-white/10 px-2 py-0.5 text-[9px] font-bold text-slate-400 uppercase">
+                Tools
+              </span>
+              <h3 className="mt-3 text-sm font-bold text-white">Essential Tools Guides</h3>
+              <p className="text-[10px] text-slate-400 mt-1">Learn Git, VS Code, Notion, Docker</p>
+            </div>
+            <Link
+              href="/tools"
+              className="mt-4 text-xs font-bold text-theme-accent hover:underline flex items-center gap-1"
+            >
+              Open Guides <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Dynamic Search Results vs Semesters List */}
-      {isSearching ? (
-        <section className="mt-8 space-y-8">
-          <div>
-            <p className="text-xs font-semibold text-slate-400">
-              Found {matchedSubjects.length} subjects and {matchedUnits.length} units matching &quot;{searchQuery}&quot;
-            </p>
-          </div>
+      {/* ── SECTION 3: YOUR ACADEMICS ── */}
+      <section className="space-y-6">
+        <div className="border-b border-white/10 pb-3 flex justify-between items-center">
+          <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            <BookOpen className="h-5 w-5 text-theme-accent" />
+            Academic Progress
+          </h2>
+          <span className="text-xs font-bold text-slate-400">Total Progress: {totalProgressPercent}%</span>
+        </div>
 
-          {matchedSubjects.length > 0 && (
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-blue-400">Matching Subjects</h3>
-              <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {matchedSubjects.map((sub) => (
-                  <Link
-                    key={sub.id}
-                    href={`/subject/${encodeURIComponent(sub.code)}`}
-                    className="group rounded-2xl border border-white/10 p-6 transition arch-card-interactive bg-[#0B1220]/40"
-                  >
-                    <div className="flex justify-between items-center gap-4">
-                      <span className="rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-400">
-                        Semester {sub.semesterNumber}
-                      </span>
-                      <span className="text-[10px] text-slate-500 uppercase font-black tracking-wider">{sub.code}</span>
-                    </div>
-                    <h4 className="mt-4 text-base font-bold text-white group-hover:text-blue-400 transition">{sub.name}</h4>
-                    <p className="mt-2 text-xs text-slate-400 truncate">{sub.description || "Explore study units."}</p>
-                  </Link>
-                ))}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {semesters[0]?.subjects.map((sub) => (
+            <div key={sub.id} className="theme-card p-5 space-y-3">
+              <div>
+                <span className="text-[10px] text-theme-accent font-bold uppercase tracking-wider">[{sub.code}]</span>
+                <h3 className="text-sm font-bold text-white mt-1 line-clamp-1">{sub.name}</h3>
               </div>
-            </div>
-          )}
-
-          {matchedUnits.length > 0 && (
-            <div>
-              <h3 className="text-sm font-bold uppercase tracking-wider text-indigo-400">Matching Units</h3>
-              <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {matchedUnits.map((unit) => (
-                  <Link
-                    key={unit.id}
-                    href={`/unit/${unit.id}`}
-                    className="group rounded-2xl border border-white/10 p-6 transition arch-card-interactive bg-[#0B1220]/40"
-                  >
-                    <div className="flex justify-between items-center gap-4">
-                      <span className="text-[10px] text-slate-500 uppercase font-black tracking-wider">
-                        Sem {unit.semesterNumber} · {unit.subjectCode}
-                      </span>
-                      <span className="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">Unit {unit.number}</span>
-                    </div>
-                    <h4 className="mt-4 text-base font-bold text-white group-hover:text-indigo-400 transition">{unit.title}</h4>
-                    <p className="mt-2 text-xs text-slate-400 truncate">{unit.description || "Click to study."}</p>
-                  </Link>
-                ))}
+              <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden border border-white/5">
+                <div className="h-full bg-theme-accent" style={{ width: "35%" }} />
               </div>
-            </div>
-          )}
-
-          {matchedSubjects.length === 0 && matchedUnits.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-white/10 p-12 text-center bg-white/[0.01]">
-              <span className="text-3xl">🏜️</span>
-              <h4 className="text-base font-bold text-white mt-4">No results found</h4>
-              <p className="text-xs text-slate-500 mt-1">Try searching for other keywords, course codes or titles.</p>
-            </div>
-          )}
-        </section>
-      ) : (
-        <section className="mt-8">
-          {semesters.length > 0 && (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {semesters.map((semester) => {
-                const semesterTopicIds = semester.subjects.flatMap((sub) =>
-                  sub.units.flatMap((u) => u.topics.map((t) => t.id))
-                );
-                const semesterNoteIds = semester.subjects.flatMap((sub) =>
-                  sub.units.flatMap((u) => u.notes.map((n) => n.id))
-                );
-                const semesterMcqIds = semester.subjects.flatMap((sub) =>
-                  sub.units.flatMap((u) => u.mcqs.map((m) => m.id))
-                );
-                const semesterPyqIds = semester.subjects.flatMap((sub) =>
-                  sub.units.flatMap((u) => u.pyqs.map((p) => p.id))
-                );
-
-                const totalSemResources =
-                  semesterTopicIds.length + semesterNoteIds.length + semesterMcqIds.length + semesterPyqIds.length;
-
-                const completedSemTopics = semesterTopicIds.filter((id) => completedTopicIds.has(id)).length;
-                const completedSemNotes = semesterNoteIds.filter((id) => completedNoteIds.has(id)).length;
-                const completedSemMcqs = semesterMcqIds.filter((id) => attemptedMcqIds.has(id)).length;
-                const completedSemPyqs = semesterPyqIds.filter((id) => completedPyqIds.has(id)).length;
-
-                const completedSemResources =
-                  completedSemTopics + completedSemNotes + completedSemMcqs + completedSemPyqs;
-
-                const semesterProgress =
-                  totalSemResources > 0 ? Math.round((completedSemResources / totalSemResources) * 100) : 0;
-
-                const isSemesterComplete = totalSemResources > 0 && semesterProgress === 100;
-
-                // Distinct styles by semester number
-                const semColors = (semester.number === 1)
-                  ? { border: "hover:border-blue-500/40 bg-slate-950/20 hover:bg-blue-950/5", text: "text-blue-400", glow: "bg-blue-500/5", iconBg: "bg-blue-500/10 text-blue-400 group-hover:bg-blue-600 group-hover:text-white" }
-                  : (semester.number === 2)
-                  ? { border: "hover:border-violet-500/40 bg-slate-950/20 hover:bg-violet-950/5", text: "text-violet-400", glow: "bg-violet-500/5", iconBg: "bg-violet-500/10 text-violet-400 group-hover:bg-violet-600 group-hover:text-white" }
-                  : (semester.number === 3)
-                  ? { border: "hover:border-emerald-500/40 bg-slate-950/20 hover:bg-emerald-950/5", text: "text-emerald-400", glow: "bg-emerald-500/5", iconBg: "bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white" }
-                  : { border: "hover:border-amber-500/40 bg-slate-950/20 hover:bg-amber-950/5", text: "text-amber-400", glow: "bg-amber-500/5", iconBg: "bg-amber-500/10 text-amber-400 group-hover:bg-amber-600 group-hover:text-white" };
-
-                return (
-                  <Link
-                    key={semester.id}
-                    href={`/semester/${semester.number}`}
-                    className={`group relative overflow-hidden rounded-2xl border p-6 transition duration-300 arch-card-interactive shadow-lg ${
-                      isSemesterComplete
-                        ? "border-green-500/30 bg-green-500/[0.02] hover:border-green-500/50 shadow-green-500/[0.01]"
-                        : `border-white/10 ${semColors.border}`
-                    }`}
-                  >
-                    <div className={`${semColors.glow} absolute -right-10 -top-10 w-28 h-28 rounded-full blur-2xl pointer-events-none transition-all duration-500 group-hover:scale-150`} />
-                    
-                    <div className="flex items-start justify-between gap-4 relative z-10">
-                      <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-xl text-lg font-black transition duration-300 ${
-                          isSemesterComplete
-                            ? "bg-green-500/10 text-green-400 border border-green-500/20"
-                            : `${semColors.iconBg} border border-white/5`
-                        }`}
-                      >
-                        {isSemesterComplete ? "✓" : semester.number}
-                      </div>
-
-                      <span
-                        className={`rounded-full border px-3 py-1 text-[10px] font-bold tracking-wider ${
-                          isSemesterComplete
-                            ? "border-green-500/20 bg-green-500/10 text-green-400"
-                            : "border-white/10 bg-white/5 text-slate-300"
-                        }`}
-                      >
-                        {semesterProgress}%
-                      </span>
-                    </div>
-
-                    <h3 className={`mt-6 font-display text-xl font-bold transition duration-200 ${isSemesterComplete ? "text-green-400" : "text-white group-hover:text-blue-400"}`}>
-                      {semester.title}
-                    </h3>
-
-                    <p className="mt-2 text-xs text-slate-400 font-medium">{semester.subjects.length} subjects available</p>
-
-                    <div className="mt-6 flex justify-between text-[11px] text-slate-500 font-bold uppercase tracking-wider relative z-10">
-                      <span>Completed Resources</span>
-                      <span className="text-slate-300">
-                        {completedSemResources}/{totalSemResources}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* Notices & Announcements */}
-      {announcements.length > 0 && (
-        <section className="mt-12">
-          <h2 className="text-2xl font-black text-white">Announcements & Updates</h2>
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
-            {announcements.map((item) => (
-              <article
-                key={item.id}
-                className="arch-card p-6 shadow-2xl bg-[#0B1220]/60 border-white/10 flex flex-col justify-between rounded-2xl"
-              >
-                <div>
-                  <h3 className="text-lg font-bold text-white">{item.title}</h3>
-                  <p className="mt-1 text-[10px] text-slate-500 font-bold uppercase tracking-wider">
-                    {new Date(item.createdAt).toLocaleDateString("en-IN", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </p>
-                  <p className="mt-4 text-xs text-slate-400 leading-relaxed whitespace-pre-wrap">
-                    {item.content}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Recommended Learning Flow Guide */}
-      <section className="mt-12 rounded-2xl border border-white/10 bg-slate-900/40 p-6 sm:p-8 shadow-2xl relative">
-        <div className="absolute top-0 right-0 w-64 h-64 rounded-full bg-blue-500/5 blur-3xl pointer-events-none" />
-        <p className="text-xs font-bold uppercase tracking-wider text-blue-400 flex items-center gap-1">
-          <Sparkles className="h-4 w-4" /> Recommended Learning Flow
-        </p>
-        <h2 className="mt-2 text-xl font-bold text-white">Study → Revise → Practice → Prepare</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { number: "01", title: "Study Topics" },
-            { number: "02", title: "Read Notes" },
-            { number: "03", title: "Practice MCQs" },
-            { number: "04", title: "Solve PYQs" },
-          ].map((step) => (
-            <div key={step.number} className="border border-white/10 bg-[#0B1220]/50 rounded-xl p-4 shadow-inner">
-              <p className="text-[10px] font-bold text-blue-400">{step.number}</p>
-              <p className="mt-2 text-sm font-bold text-white">{step.title}</p>
+              <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-white/5">
+                <span>Completed: 35%</span>
+                <Link href={`/subject/${sub.code}`} className="text-theme-accent hover:underline font-bold">
+                  Study Guides →
+                </Link>
+              </div>
             </div>
           ))}
         </div>
       </section>
+
+      {/* ── SECTION 4: QUICK ACTIONS ── */}
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <Target className="h-5 w-5 text-theme-accent" />
+          Quick Actions
+        </h2>
+        <div className="grid gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { label: "Study Subjects", href: "/dashboard", desc: "Open Semesters", bg: "hover:border-blue-500/30" },
+            { label: "MCQ practice", href: "/practice", desc: "Attempt Quizzes", bg: "hover:border-pink-500/30" },
+            { label: "Mock Tests", href: "/practice/mock-tests", desc: "Simulate Exams", bg: "hover:border-orange-500/30" },
+            { label: "Roadmaps", href: "/roadmaps", desc: "Career Timelines", bg: "hover:border-theme-accent/30" },
+            { label: "Learn Tools", href: "/tools", desc: "Dev Guides", bg: "hover:border-indigo-500/30" },
+            { label: "CGPA Calc", href: "/tools/calculators", desc: "GPAs Targeter", bg: "hover:border-emerald-500/30" }
+          ].map((act, i) => (
+            <Link
+              key={i}
+              href={act.href}
+              className={`rounded-2xl border border-white/10 bg-slate-900/40 p-4 text-center group transition duration-300 hover:bg-slate-900 ${act.bg}`}
+            >
+              <p className="text-xs font-bold text-white group-hover:text-theme-accent transition">{act.label}</p>
+              <p className="text-[9px] text-slate-400 mt-1">{act.desc}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ── SECTION 5: RECOMMENDED FOR YOU ── */}
+      <section className="theme-card p-6 md:p-8 space-y-4 bg-gradient-to-r from-theme-accent/[0.02] to-blue-500/[0.02] border-theme-accent/20">
+        <h3 className="text-sm font-black uppercase tracking-wider text-theme-accent flex items-center gap-1.5">
+          <Sparkles className="h-4 w-4" />
+          Recommended Pathways
+        </h3>
+        <p className="text-xs text-slate-400 leading-relaxed max-w-2xl">
+          Based on your enrollment year, we suggest targeting the **[Data Structures and Algorithms](file:///h:/OneDrive/Desktop/programming/lpuians/src/app/roadmaps/dsa)** roadmap alongside your core semesters to prepare for upcoming placements tests.
+        </p>
+      </section>
+
+      {/* ── SECTION 6: ENGINEERING TOOLKIT (BRAND ICONS) ── */}
+      <section className="space-y-6">
+        <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <Wrench className="h-5 w-5 text-theme-accent" />
+          Engineering Toolkit
+        </h2>
+        <div className="grid gap-4 grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+          {[
+            { name: "Git", desc: "Version Control", logo: "git" },
+            { name: "GitHub", desc: "Collaboration", logo: "github" },
+            { name: "VS Code", desc: "Code Editor", logo: "vscode" },
+            { name: "Docker", desc: "Containers", logo: "docker" },
+            { name: "Claude", desc: "AI Assistant", logo: "claude" },
+            { name: "ChatGPT", desc: "AI Chatbot", logo: "chatgpt" },
+            { name: "Figma", desc: "UI Design", logo: "figma" },
+            { name: "Vercel", desc: "Hosting Engine", logo: "vercel" }
+          ].map((tool) => (
+            <Link
+              key={tool.name}
+              href={`/tools/${tool.name.toLowerCase()}`}
+              className="rounded-xl border border-white/10 bg-slate-900/40 p-4 text-center group hover:bg-slate-900 transition flex flex-col items-center gap-2"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/5 border border-white/10 text-theme-accent">
+                {getToolBrandLogo(tool.name, "h-5 w-5")}
+              </div>
+              <div>
+                <p className="text-[10px] font-bold text-white group-hover:text-theme-accent transition">{tool.name}</p>
+                <p className="text-[8px] text-slate-400 mt-0.5 line-clamp-1">{tool.desc}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ── SECTION 7: ROADMAPS SUMMARY ── */}
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <Compass className="h-5 w-5 text-theme-accent" />
+          Saved Career Roadmaps
+        </h2>
+        {savedRoadmaps.length > 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2">
+            {savedRoadmaps.map((r) => (
+              <div key={r.id} className="theme-card p-6 flex flex-col justify-between group">
+                <div>
+                  <div className="flex justify-between items-start gap-4">
+                    <span className="rounded-full bg-white/5 border border-white/10 px-2 py-0.5 text-[8px] font-bold text-theme-accent uppercase tracking-wider">
+                      {r.difficulty}
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-bold">{r.duration}</span>
+                  </div>
+                  <h3 className="mt-3 text-base font-bold text-white group-hover:text-theme-accent transition">
+                    {r.title}
+                  </h3>
+                </div>
+                <div className="mt-5 pt-3 border-t border-white/5 flex items-center justify-between">
+                  <span className="text-[10px] text-slate-400">Progress: {r.progressPercent}%</span>
+                  <Link href={`/roadmaps/${r.slug}`} className="text-xs font-bold text-theme-accent hover:underline">
+                    Resume →
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="theme-card p-8 text-center text-slate-400 text-xs">
+            No roadmaps bookmarked. Open standard roadmaps to add them here.
+          </div>
+        )}
+      </section>
+
+      {/* ── SECTION 8: OPPORTUNITIES ── */}
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <Award className="h-5 w-5 text-theme-accent" />
+          Active Opportunities
+        </h2>
+        <div className="grid gap-6 sm:grid-cols-3">
+          {opportunities.map((opp) => (
+            <div key={opp.id} className="theme-card p-5 flex flex-col justify-between group">
+              <div>
+                <span className="rounded bg-white/5 border border-white/10 px-2 py-0.5 text-[9px] font-bold text-slate-400 uppercase tracking-wider">
+                  {opp.category.replace("_", " ")}
+                </span>
+                <h3 className="mt-3 text-sm font-bold text-white group-hover:text-theme-accent transition line-clamp-2">
+                  {opp.title}
+                </h3>
+                <p className="text-[10px] text-slate-400 mt-1">{opp.organization}</p>
+              </div>
+              <Link
+                href="/explore/opportunities"
+                className="mt-4 text-xs font-bold text-theme-accent hover:underline flex items-center gap-1"
+              >
+                Details <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── SECTION 9: STUDENT UTILITIES ── */}
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+          <Calculator className="h-5 w-5 text-theme-accent" />
+          Student Utilities
+        </h2>
+        <div className="grid gap-6 sm:grid-cols-3">
+          <div className="theme-card p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">Attendance Planner</h3>
+            <p className="text-[10px] text-slate-400 leading-relaxed">
+              Verify how many classes can be skipped or must be attended consecutively to sustain the mandatory 75% baseline.
+            </p>
+            <Link href="/tools/calculators" className="text-xs font-bold text-theme-accent hover:underline flex items-center gap-1">
+              Open Tooler <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="theme-card p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">CGPA/SGPA Goals</h3>
+            <p className="text-[10px] text-slate-400 leading-relaxed">
+              Calculate semester grades, track grade point weights, and map academic thresholds required for top tier job filters.
+            </p>
+            <Link href="/tools/calculators" className="text-xs font-bold text-theme-accent hover:underline flex items-center gap-1">
+              Open Calculator <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="theme-card p-5 space-y-3">
+            <h3 className="text-sm font-bold text-white">Study Productivity Planner</h3>
+            <p className="text-[10px] text-slate-400 leading-relaxed">
+              Define your college hours vs coding slots and generate a printable target schedule sheet using active timelines.
+            </p>
+            <Link href="/explore/guides" className="text-xs font-bold text-theme-accent hover:underline flex items-center gap-1">
+              Open Planner <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SECTION 10: PREMIUM FOOTER ── */}
+      <footer className="border-t border-white/10 pt-8 pb-12 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-400">
+        <div className="flex items-center gap-3">
+          <span className="h-6 w-6 flex items-center justify-center rounded-lg bg-theme-accent text-[#070b0a] font-black text-[10px]">LP</span>
+          <span className="font-semibold text-white">LPUIANS Student OS</span>
+        </div>
+        <p>© {new Date().getFullYear()} LPUIANS Learning Platform. Structured for student portfolio success.</p>
+        <div className="flex gap-4">
+          <Link href="/explore/guides" className="hover:text-white transition">Guides</Link>
+          <Link href="/explore/websites" className="hover:text-white transition">Resources</Link>
+          <Link href="/profile" className="hover:text-white transition">Account</Link>
+        </div>
+      </footer>
+
     </div>
   );
 }

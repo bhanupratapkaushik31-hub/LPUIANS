@@ -23,8 +23,8 @@ type FieldName =
 
 export default function SignupPage() {
   const router = useRouter();
-  const { theme } = useTheme();
-  const isLight = theme === "light";
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
 
   const [message, setMessage] = useState<MessageState>(null);
   const [loading, setLoading] = useState(false);

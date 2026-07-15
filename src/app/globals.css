@@ -1,9 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 @import "tailwindcss";
+
+@theme {
+  --color-theme-bg: var(--background);
+  --color-theme-fg: var(--foreground);
+  --color-theme-surface: var(--surface);
+  --color-theme-surface-elevated: var(--surface-elevated);
+  --color-theme-border: var(--border);
+  --color-theme-border-subtle: var(--border-subtle);
+  --color-theme-muted: var(--muted);
+  --color-theme-muted-foreground: var(--muted-foreground);
+  --color-theme-primary: var(--primary);
+  --color-theme-primary-foreground: var(--primary-foreground);
+  --color-theme-accent: var(--accent);
+}
 
 /* ============================================================
    GOOGLE FONTS
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
 
 /* ============================================================
    CUSTOM FONTS FALLBACKS
@@ -257,3 +272,87 @@ body {
   animation: shimmer 1.5s infinite;
   content: '';
 }
+
+/* ============================================================
+   LIGHT THEME INTERPOLATION FOR DARK UTILITIES
+   ============================================================ */
+[data-theme="light"] {
+  /* Override background utility classes */
+  .bg-slate-950,
+  .bg-slate-950\/40,
+  .bg-slate-950\/50,
+  .bg-slate-950\/80,
+  [class*="bg-[#030712]"],
+  [class*="bg-[#0B1220]/40"],
+  [class*="bg-[#0B1220]/50"],
+  [class*="bg-[#0B1220]/60"],
+  [class*="bg-[#0B1220]/75"],
+  [class*="bg-[#0e1614]"],
+  [class*="bg-[#0B1220]"],
+  .bg-white\/5 {
+    background-color: var(--surface) !important;
+  }
+
+  .bg-slate-900\/30,
+  .bg-slate-950\/30,
+  [class*="bg-[#0B1220]/10"],
+  [class*="bg-white/[0.01]"],
+  [class*="bg-white/[0.02]"] {
+    background-color: var(--scrollbar-track) !important;
+  }
+
+  /* Some containers should be white (elevated) */
+  .theme-card,
+  .theme-card-interactive,
+  .arch-card-interactive,
+  section.bg-slate-950\/40,
+  article[class*="bg-[#0B1220]/50"],
+  article.bg-slate-950\/40,
+  div.bg-slate-950\/40 {
+    background-color: var(--surface-elevated) !important;
+  }
+
+  /* Override text colors (except elements that must remain white/colored like primary buttons or accent badges) */
+  main.text-white,
+  h1.text-white,
+  h2.text-white,
+  h3.text-white,
+  h4.text-white,
+  span.text-white:not([class*="bg-blue"]):not([class*="bg-indigo"]):not([class*="bg-emerald"]):not([class*="bg-green"]):not([class*="bg-purple"]):not([class*="bg-red"]):not(.badge),
+  div.text-white:not([class*="bg-blue"]):not([class*="bg-indigo"]):not([class*="bg-emerald"]):not([class*="bg-green"]):not([class*="bg-purple"]):not([class*="bg-red"]):not(.badge),
+  p.text-white:not([class*="bg-blue"]):not([class*="bg-indigo"]):not([class*="bg-emerald"]):not([class*="bg-green"]):not([class*="bg-purple"]):not([class*="bg-red"]),
+  article.text-white {
+    color: var(--foreground) !important;
+  }
+
+  .text-slate-300,
+  .text-slate-400 {
+    color: var(--muted) !important;
+  }
+
+  .text-slate-500 {
+    color: var(--muted-foreground) !important;
+  }
+
+  /* Override border utility classes */
+  .border-white\/5,
+  .border-white\/10,
+  .border-white\/15,
+  .border-white\/25,
+  .border-white\/20,
+  .border-slate-800 {
+    border-color: var(--border) !important;
+  }
+
+  /* Specific overrides for inputs */
+  input[class*="bg-[#0B1220]/40"] {
+    background-color: var(--surface) !important;
+    border-color: var(--border) !important;
+    color: var(--foreground) !important;
+  }
+  input[class*="bg-[#0B1220]/40"]:focus {
+    background-color: var(--surface-elevated) !important;
+    border-color: var(--accent) !important;
+  }
+}
+
