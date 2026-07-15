@@ -66,6 +66,13 @@ The following models and fields were added or updated in [schema.prisma](file://
 - **GitHub**: Seeded a comprehensive setup, commands list, and profile guides for GitHub with its official brand logo SVG. Added custom SVGs for all other tech toolkit utilities.
 - **roadmap.sh**: Seeded the resource entry into `UsefulWebsite` under the directory and integrated it inside the roadmaps landing grid as a visual complementary helper card.
 
+### Unified Dashboard Search Experience
+- **Old Behavior**: Dashboard search input acted as a static text field placeholder, and clicking it or pressing `Ctrl + K` summoned a second, duplicate search bar/modal overlay.
+- **New Behavior**: Built [DashboardGlobalSearch.tsx](file:///h:/OneDrive/Desktop/programming/lpuians/src/components/DashboardGlobalSearch.tsx) which binds the inline input to the `/api/search` API with a 250ms debounce and active `AbortController`. It displays categorized dropdown suggestions directly under the input, handling keyboard navigation (`Arrow Down`/`Arrow Up`, `Enter` to navigate, `Escape` to close), click outside triggers, and focus listeners.
+- **Event Unification**: The global search palette (`CommandPalette.tsx`) bypasses rendering on `/dashboard` routes, allowing `Ctrl + K` to smoothly focus and scroll to the inline dashboard input. Clicking the Search button in the navbar also focuses the inline input when on the dashboard page.
+- **Search Dropdown Panel Visibility Patch**: Changed the parent hero section container's overflow status from `overflow-hidden` to `overflow-visible` so that search results dropdown float outside the bounds of the hero card card without being clipped. Wrapped background glow elements in a pointer-events-disabled `absolute inset-0 overflow-hidden rounded-3xl` mask to preserve visual designs.
+- **Scrolling & Focus Upgrades**: Configured the dropdown with `z-[100]`, a max-height of `min(420px, 60vh)`, overscroll containment, and standard scrollbar support. Added an `activeItemRef` that automatically calls `scrollIntoView({ block: "nearest" })` when selecting entries via keyboard.
+
 ---
 
 ## 4. Verification & Build Output
@@ -73,3 +80,5 @@ A production build was executed successfully via `npm run build` with:
 - Zero linting warning/error thresholds breached.
 - Zero TypeScript type mismatches.
 - Full output compilation for all dynamic and static pages.
+
+

@@ -218,7 +218,13 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
 
           {/* Search Trigger */}
           <button
-            onClick={() => window.dispatchEvent(new Event("toggle-command-palette"))}
+            onClick={() => {
+              if (pathname === "/dashboard") {
+                window.dispatchEvent(new Event("focus-dashboard-search"));
+              } else {
+                window.dispatchEvent(new Event("toggle-command-palette"));
+              }
+            }}
             className={`relative flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wider transition duration-200 shrink-0 cursor-pointer ${
               isLight
                 ? "text-[#273C46] hover:text-[#051A24] hover:bg-[#051A24]/05"

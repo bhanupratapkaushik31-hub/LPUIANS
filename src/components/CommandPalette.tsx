@@ -25,6 +25,9 @@ export default function CommandPalette() {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key === "k") {
+        if (window.location.pathname === "/dashboard") {
+          return; // Let the inline dashboard search handle it
+        }
         e.preventDefault();
         setIsOpen((prev) => !prev);
       }
@@ -33,6 +36,9 @@ export default function CommandPalette() {
       }
     }
     function handleCustomEvent() {
+      if (window.location.pathname === "/dashboard") {
+        return; // Ignore navbar click trigger event on dashboard page
+      }
       setIsOpen((prev) => !prev);
     }
     window.addEventListener("keydown", handleKeyDown);

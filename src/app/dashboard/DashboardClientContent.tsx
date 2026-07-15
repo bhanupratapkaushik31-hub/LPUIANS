@@ -10,8 +10,6 @@ import {
   Flame, 
   Activity, 
   Sparkles, 
-  Search, 
-  ChevronRight, 
   Users, 
   Calendar, 
   Trophy,
@@ -27,6 +25,7 @@ import {
   GraduationCap
 } from "lucide-react";
 import { getToolBrandLogo } from "@/components/ToolBrandLogos";
+import DashboardGlobalSearch from "@/components/DashboardGlobalSearch";
 
 type Topic = {
   id: string;
@@ -176,8 +175,6 @@ export default function DashboardClientContent({
   projectProgress,
   opportunities,
 }: DashboardClientContentProps) {
-  const [searchQuery, setSearchQuery] = useState("");
-
   const completedTopicIds = new Set(initialTopicIds);
   const completedNoteIds = new Set(initialNoteIds);
   const attemptedMcqIds = new Set(initialMcqIds);
@@ -190,15 +187,6 @@ export default function DashboardClientContent({
     if (hrs < 17) return "Good Afternoon";
     return "Good Evening";
   };
-
-  // Find matching items for search bar redirect suggestions
-  const lowercaseQuery = searchQuery.toLowerCase().trim();
-  const showSuggestions = lowercaseQuery.length > 1;
-
-  const matchedSubjects = semesters
-    .flatMap((sem) => sem.subjects)
-    .filter((sub) => sub.name.toLowerCase().includes(lowercaseQuery) || sub.code.toLowerCase().includes(lowercaseQuery))
-    .slice(0, 3);
 
   // Compute stats
   const totalTopics = semesters.reduce((acc, sem) => acc + sem.subjects.reduce((sum, sub) => sum + sub.units.reduce((uSum, u) => uSum + u.topics.length, 0), 0), 0);
@@ -220,9 +208,11 @@ export default function DashboardClientContent({
     <div className="mx-auto max-w-6xl text-white space-y-16">
       
       {/* ── SECTION 1: PERSONALIZED WELCOME HERO ── */}
-      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-8 md:p-12 shadow-2xl relative group">
-        <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-theme-accent/5 blur-3xl pointer-events-none" />
+      <section className="relative overflow-visible rounded-3xl border border-white/10 bg-slate-950 p-8 md:p-12 shadow-2xl group">
+        <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
+          <div className="absolute top-0 right-0 w-96 h-96 rounded-full bg-blue-500/10 blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-theme-accent/5 blur-3xl" />
+        </div>
 
         <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
           <div className="space-y-4">
@@ -254,41 +244,7 @@ export default function DashboardClientContent({
         </div>
 
         {/* Global Search Interface */}
-        <div className="mt-8 relative max-w-xl z-10">
-          <div className="relative">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search subjects, topics, or roadmaps... (Press Ctrl + K)"
-              className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 pl-11 text-xs text-white placeholder-slate-400 outline-none focus:border-theme-accent focus:bg-slate-900 transition"
-            />
-            <Search className="absolute left-4 top-3.5 h-4.5 w-4.5 text-slate-400" />
-          </div>
-
-          {/* Dynamic Search Suggestions Overlay */}
-          {showSuggestions && (
-            <div className="absolute w-full mt-2 rounded-xl border border-white/10 bg-slate-900 shadow-2xl p-4 space-y-3">
-              <p className="text-[9px] uppercase font-bold text-slate-400">Search Results</p>
-              {matchedSubjects.length > 0 ? (
-                <div className="space-y-2">
-                  {matchedSubjects.map((sub) => (
-                    <Link
-                      key={sub.id}
-                      href={`/subject/${sub.code}`}
-                      className="flex items-center justify-between text-xs hover:text-theme-accent transition"
-                    >
-                      <span>[{sub.code}] {sub.name}</span>
-                      <ChevronRight className="h-3.5 w-3.5" />
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-[10px] text-slate-400">No matching subjects found. Try typing another code.</p>
-              )}
-            </div>
-          )}
-        </div>
+        <DashboardGlobalSearch />
       </section>
 
       {/* ── SECTION 2: CONTINUE WHERE YOU LEFT OFF ── */}
