@@ -56,10 +56,75 @@ export default async function SemesterPage({
     redirect("/");
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { programCode: true, role: true },
-  });
+  // -----------------------------------
+  // PARALLEL BATCH 1: FETCH BASICS, SELECTIONS, AND PROGRESS
+  // -----------------------------------
+
+  const [
+    user,
+    semesterData,
+    allUserSelections,
+    completedTopicProgress,
+    completedNoteProgress,
+    completedMcqProgress,
+    completedPyqProgress,
+  ] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { programCode: true, role: true },
+    }),
+
+    prisma.semester.findUnique({
+      where: {
+        number: semesterNumber,
+      },
+    }),
+
+    prisma.userElectiveSelection.findMany({
+      where: { userId: session.userId },
+      include: { subject: { select: { code: true } }, basket: true },
+    }),
+
+    prisma.topicProgress.findMany({
+      where: {
+        userId: session.userId,
+        completed: true,
+      },
+      select: {
+        topicId: true,
+      },
+    }),
+
+    prisma.noteProgress.findMany({
+      where: {
+        userId: session.userId,
+        completed: true,
+      },
+      select: {
+        noteId: true,
+      },
+    }),
+
+    prisma.mCQProgress.findMany({
+      where: {
+        userId: session.userId,
+        attempted: true,
+      },
+      select: {
+        mcqId: true,
+      },
+    }),
+
+    prisma.pYQProgress.findMany({
+      where: {
+        userId: session.userId,
+        completed: true,
+      },
+      select: {
+        pyqId: true,
+      },
+    }),
+  ]);
 
   if (!user) {
     redirect("/");
@@ -69,37 +134,39 @@ export default async function SemesterPage({
     redirect("/onboarding");
   }
 
-  const programCode = user.programCode || "";
-
-  // 1. Fetch semester basic metadata
-  const semesterData = await prisma.semester.findUnique({
-    where: {
-      number: semesterNumber,
-    },
-  });
-
   if (!semesterData) {
     notFound();
   }
 
-  // 2. Fetch personalized subjects list for user and semester
-  const subjects = user.role === "ADMIN"
-    ? await prisma.subject.findMany({
-        where: { semesterId: semesterData.id },
-        orderBy: { code: "asc" },
-        include: {
-          units: {
-            orderBy: { number: "asc" },
-            include: {
-              topics: { select: { id: true } },
-              notes: { select: { id: true } },
-              mcqs: { select: { id: true } },
-              pyqs: { select: { id: true } },
+  const programCode = user.programCode || "";
+
+  // -----------------------------------
+  // PARALLEL BATCH 2: RESOLVE CURRICULUM & BASKETS
+  // -----------------------------------
+
+  const [subjects, unresolvedBaskets] = await Promise.all([
+    user.role === "ADMIN"
+      ? prisma.subject.findMany({
+          where: { semesterId: semesterData.id },
+          orderBy: { code: "asc" },
+          include: {
+            units: {
+              orderBy: { number: "asc" },
+              include: {
+                topics: { select: { id: true } },
+                notes: { select: { id: true } },
+                mcqs: { select: { id: true } },
+                pyqs: { select: { id: true } },
+              },
             },
           },
-        },
-      })
-    : await getPersonalizedSubjects(session.userId, programCode, semesterNumber);
+        })
+      : getPersonalizedSubjects(session.userId, programCode, semesterNumber),
+
+    user.role === "ADMIN"
+      ? []
+      : getUnresolvedBaskets(session.userId, programCode, semesterNumber),
+  ]);
 
   // Re-map to the `semester` variable used in subsequent parts of the page
   const semester = {
@@ -107,16 +174,7 @@ export default async function SemesterPage({
     subjects,
   };
 
-  // 3. Fetch unresolved elective baskets for this semester
-  const unresolvedBaskets = user.role === "ADMIN"
-    ? []
-    : await getUnresolvedBaskets(session.userId, programCode, semesterNumber);
-
   // Recommend Language Elective 2 continuation based on Language Elective 1 choice
-  const allUserSelections = await prisma.userElectiveSelection.findMany({
-    where: { userId: session.userId },
-    include: { subject: { select: { code: true } }, basket: true },
-  });
   const sem2LangSelection = allUserSelections.find((s) => s.basket.code === "LANGUAGE_ELECTIVE_1");
   const sem2LangCode = sem2LangSelection?.subject.code || "";
   const lang2Recommendation = LANGUAGE_CONTINUATION_MAP[sem2LangCode] || "";
@@ -133,6 +191,26 @@ export default async function SemesterPage({
     })),
     recommendation: b.code === "LANGUAGE_ELECTIVE_2" ? lang2Recommendation : undefined,
   }));
+
+  // -----------------------------------
+  // PROGRESS SETS MAPPING
+  // -----------------------------------
+
+  const completedTopicIds = new Set(
+    completedTopicProgress.map((progress) => progress.topicId)
+  );
+
+  const completedNoteIds = new Set(
+    completedNoteProgress.map((progress) => progress.noteId)
+  );
+
+  const completedMcqIds = new Set(
+    completedMcqProgress.map((progress) => progress.mcqId)
+  );
+
+  const completedPyqIds = new Set(
+    completedPyqProgress.map((progress) => progress.pyqId)
+  );
 
   // -----------------------------------
   // GET ALL RESOURCE IDs
@@ -165,109 +243,6 @@ export default async function SemesterPage({
         unit.pyqs.map((pyq) => pyq.id)
       )
     );
-
-  // -----------------------------------
-  // GET USER PROGRESS
-  // -----------------------------------
-
-  const [
-    completedTopicProgress,
-    completedNoteProgress,
-    completedMcqProgress,
-    completedPyqProgress,
-  ] = await Promise.all([
-    // Topics
-    semesterTopicIds.length > 0
-      ? prisma.topicProgress.findMany({
-          where: {
-            userId: session.userId,
-            completed: true,
-            topicId: {
-              in: semesterTopicIds,
-            },
-          },
-          select: {
-            topicId: true,
-          },
-        })
-      : Promise.resolve([]),
-
-    // Notes
-    semesterNoteIds.length > 0
-      ? prisma.noteProgress.findMany({
-          where: {
-            userId: session.userId,
-            completed: true,
-            noteId: {
-              in: semesterNoteIds,
-            },
-          },
-          select: {
-            noteId: true,
-          },
-        })
-      : Promise.resolve([]),
-
-    // MCQs
-    semesterMcqIds.length > 0
-      ? prisma.mCQProgress.findMany({
-          where: {
-            userId: session.userId,
-            attempted: true,
-            mcqId: {
-              in: semesterMcqIds,
-            },
-          },
-          select: {
-            mcqId: true,
-          },
-        })
-      : Promise.resolve([]),
-
-    // PYQs
-    semesterPyqIds.length > 0
-      ? prisma.pYQProgress.findMany({
-          where: {
-            userId: session.userId,
-            completed: true,
-            pyqId: {
-              in: semesterPyqIds,
-            },
-          },
-          select: {
-            pyqId: true,
-          },
-        })
-      : Promise.resolve([]),
-  ]);
-
-  // -----------------------------------
-  // CREATE COMPLETED ID SETS
-  // -----------------------------------
-
-  const completedTopicIds = new Set(
-    completedTopicProgress.map(
-      (progress) => progress.topicId
-    )
-  );
-
-  const completedNoteIds = new Set(
-    completedNoteProgress.map(
-      (progress) => progress.noteId
-    )
-  );
-
-  const completedMcqIds = new Set(
-    completedMcqProgress.map(
-      (progress) => progress.mcqId
-    )
-  );
-
-  const completedPyqIds = new Set(
-    completedPyqProgress.map(
-      (progress) => progress.pyqId
-    )
-  );
 
   // -----------------------------------
   // SEMESTER OVERALL PROGRESS

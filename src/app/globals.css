@@ -1,101 +1,259 @@
 @import "tailwindcss";
 
-:root {
-  --background: #030712;
-  --foreground: #f8fafc;
-  --font-sans: var(--font-sans), ui-sans-serif, system-ui;
-  --font-display: var(--font-display), ui-sans-serif, system-ui;
+/* ============================================================
+   GOOGLE FONTS
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+
+/* ============================================================
+   CUSTOM FONTS FALLBACKS
+   ============================================================ */
+@font-face {
+  font-family: 'PP Neue Montreal';
+  src: url('https://assets.website-files.com/6009ec8cda7f305645c9d91b/60176f9bb43e36419997ecfe_PPNeueMontreal-Book.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-display: var(--font-display);
+@font-face {
+  font-family: 'PP Neue Montreal';
+  src: url('https://assets.website-files.com/6009ec8cda7f305645c9d91b/60176f9b39c5673e51a86f5a_PPNeueMontreal-Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PP Mondwest';
+  src: url('/PPMondwest-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================
+   THEME SYSTEM — SEMANTIC CUSTOM PROPERTIES
+   ============================================================ */
+
+/* Light theme */
+:root,
+[data-theme="light"] {
+  --background: #fcfdfd;
+  --foreground: #091c1b;
+  --surface: #f2f6f5;
+  --surface-elevated: #ffffff;
+  --border: rgba(9, 28, 27, 0.08);
+  --border-subtle: rgba(9, 28, 27, 0.04);
+  --muted: #4a625e;
+  --muted-foreground: #8aa09c;
+  --primary: #091c1b;
+  --primary-foreground: #ffffff;
+  --accent: #5ed29c;
+  --danger: #ef4444;
+  --success: #10b981;
+  --shadow-card: 0 4px 20px rgba(9, 28, 27, 0.04), 0 1px 3px rgba(9, 28, 27, 0.02);
+  --shadow-nav: 0 2px 20px rgba(9, 28, 27, 0.05);
+  --scrollbar-track: #f2f6f5;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-thumb-hover: #94a3b8;
+}
+
+/* Dark theme (near-black with subtle green/cyan undertones) */
+[data-theme="dark"] {
+  --background: #070b0a;
+  --foreground: #f8fafc;
+  --surface: #0e1614;
+  --surface-elevated: rgba(14, 22, 20, 0.45);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.04);
+  --muted: #64748b;
+  --muted-foreground: #475569;
+  --primary: #5ed29c;
+  --primary-foreground: #070b0a;
+  --accent: #5ed29c;
+  --danger: #f87171;
+  --success: #34d399;
+  --shadow-card: 0 4px 30px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(255, 255, 255, 0.01);
+  --shadow-nav: 0 10px 40px rgba(0, 0, 0, 0.6);
+  --scrollbar-track: #070b0a;
+  --scrollbar-thumb: #1e292b;
+  --scrollbar-thumb-hover: #334143;
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  font-family: 'Inter', 'PP Neue Montreal', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
-/* Custom Scrollbar for Sleek/Premium feel */
+/* Typography styles */
+.font-mondwest {
+  font-family: 'PP Mondwest', 'Instrument Serif', 'Georgia', serif;
+}
+
+.font-neue {
+  font-family: 'PP Neue Montreal', 'Inter', sans-serif;
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+.font-serif-italic {
+  font-family: 'Instrument Serif', 'PP Mondwest', serif;
+  font-style: italic;
+}
+
+/* Scrollbar styles */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #030712;
+  background: var(--scrollbar-track);
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: var(--scrollbar-thumb);
   border-radius: 9999px;
-  border: 1px solid #030712;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: var(--scrollbar-thumb-hover);
 }
 
-/* Architectural rounded containers */
-.arch-card {
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(255, 255, 255, 0.02);
-  border-radius: 24px;
+/* ============================================================
+   VISUAL STYLINGS
+   ============================================================ */
+.btn-shadow-primary {
+  box-shadow:
+    0 1px 2px 0 rgba(9, 28, 27, 0.10),
+    0 4px 4px 0 rgba(9, 28, 27, 0.09),
+    inset 0 2px 8px 0 rgba(255, 255, 255, 0.20);
 }
 
-.arch-card-interactive {
-  background: rgba(15, 23, 42, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(255, 255, 255, 0.02);
-  border-radius: 24px;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+.theme-card {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  border-radius: 20px;
+  transition: all 0.2s ease;
 }
 
-.arch-card-interactive:hover {
+.theme-card-interactive {
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  border-radius: 20px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.theme-card-interactive:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(255, 255, 255, 0.04);
-  border-color: rgba(59, 130, 246, 0.35);
-  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(94, 210, 156, 0.35);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
 }
 
-/* Floating Glass Navigation Header */
+[data-theme="dark"] .theme-card-interactive:hover {
+  border-color: var(--primary);
+  box-shadow: 0 12px 40px rgba(94, 210, 156, 0.08);
+}
+
 .glass-nav {
-  background: rgba(15, 23, 42, 0.65);
+  background: rgba(var(--background), 0.8);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow-nav);
 }
 
-/* Pure CSS infinite Marquee */
-@keyframes marquee {
+.theme-input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  border-radius: 12px;
+  padding: 12px 16px;
+  width: 100%;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.theme-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(94, 210, 156, 0.15);
+}
+
+/* ============================================================
+   GRID AND SKELETON ANIMATIONS
+   ============================================================ */
+.editorial-grid {
+  background-size: 32px 32px;
+  background-image:
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+}
+
+@keyframes fadeInUp {
   0% {
-    transform: translateX(0);
+    opacity: 0;
+    transform: translateY(16px);
   }
   100% {
-    transform: translateX(-50%);
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 35s linear infinite;
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
 }
 
-.marquee-container:hover .marquee-track {
-  animation-play-state: paused;
+/* Shimmer skeleton styling */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
 }
 
-/* Technical blueprint background design */
-.editorial-grid {
-  background-size: 30px 30px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--surface);
+}
+
+.skeleton-shimmer::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.04) 20%,
+    rgba(255, 255, 255, 0.08) 60%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  [data-theme="light"] & {
+    background-image: linear-gradient(
+      90deg,
+      rgba(9, 28, 27, 0) 0%,
+      rgba(9, 28, 27, 0.02) 20%,
+      rgba(9, 28, 27, 0.05) 60%,
+      rgba(9, 28, 27, 0) 100%
+    );
+  }
+  animation: shimmer 1.5s infinite;
+  content: '';
 }

@@ -13,45 +13,99 @@ export default async function DashboardPage() {
   // -----------------------------------
 
   const cookieStore = await cookies();
-  const sessionToken =
-    cookieStore.get("session")?.value;
+  const sessionToken = cookieStore.get("session")?.value;
 
   if (!sessionToken) {
     redirect("/login");
   }
 
-  const session =
-    await verifySessionToken(sessionToken);
+  const session = await verifySessionToken(sessionToken);
 
   if (!session) {
     redirect("/login");
   }
 
   // -----------------------------------
-  // GET USER
+  // PARALLEL BATCH: FETCH USER, PROGRESS, AND ANNOUNCEMENTS
   // -----------------------------------
 
-  const user = await prisma.user.findUnique({
-    where: {
-      id: session.userId,
-    },
-    select: {
-      fullName: true,
-      registrationNumber: true,
-      section: true,
-      admissionYear: true,
-      role: true,
-      xpPoints: true,
-      streakCount: true,
-      lastActiveDate: true,
-      programCode: true,
-      achievements: {
-        select: {
-          achievementId: true,
+  const [
+    user,
+    completedTopicProgress,
+    completedNoteProgress,
+    attemptedMcqProgress,
+    completedPyqProgress,
+    announcements,
+  ] = await Promise.all([
+    prisma.user.findUnique({
+      where: {
+        id: session.userId,
+      },
+      select: {
+        fullName: true,
+        registrationNumber: true,
+        section: true,
+        admissionYear: true,
+        role: true,
+        xpPoints: true,
+        streakCount: true,
+        lastActiveDate: true,
+        programCode: true,
+        achievements: {
+          select: {
+            achievementId: true,
+          },
         },
       },
-    },
-  });
+    }),
+
+    prisma.topicProgress.findMany({
+      where: {
+        userId: session.userId,
+        completed: true,
+      },
+      select: {
+        topicId: true,
+      },
+    }),
+
+    prisma.noteProgress.findMany({
+      where: {
+        userId: session.userId,
+        completed: true,
+      },
+      select: {
+        noteId: true,
+      },
+    }),
+
+    prisma.mCQProgress.findMany({
+      where: {
+        userId: session.userId,
+        attempted: true,
+      },
+      select: {
+        mcqId: true,
+      },
+    }),
+
+    prisma.pYQProgress.findMany({
+      where: {
+        userId: session.userId,
+        completed: true,
+      },
+      select: {
+        pyqId: true,
+      },
+    }),
+
+    prisma.announcement.findMany({
+      take: 3,
+      orderBy: {
+        createdAt: "desc",
+      },
+    }),
+  ]);
 
   if (!user) {
     redirect("/");
@@ -61,7 +115,9 @@ export default async function DashboardPage() {
     redirect("/onboarding");
   }
 
-  // 1. Resolve and get personalized semesters
+  // -----------------------------------
+  // STEP 2: RESOLVE PERSONALIZED SEMESTERS
+  // -----------------------------------
   const programCode = user.programCode || "";
   const semesters = user.role === "ADMIN"
     ? await prisma.semester.findMany({
@@ -87,161 +143,29 @@ export default async function DashboardPage() {
     : await getPersonalizedSemesters(session.userId, programCode);
 
   // -----------------------------------
-  // TOTAL SUBJECTS
+  // TOTAL SUBJECTS & PROGRESS MAPPING
   // -----------------------------------
 
   const totalSubjects = semesters.reduce(
-    (total, semester) =>
-      total + semester.subjects.length,
+    (total, semester) => total + semester.subjects.length,
     0
   );
 
-  // -----------------------------------
-  // GET ALL RESOURCE IDs
-  // -----------------------------------
-
-  const allTopicIds = semesters.flatMap(
-    (semester) =>
-      semester.subjects.flatMap((subject) =>
-        subject.units.flatMap((unit) =>
-          unit.topics.map((topic) => topic.id)
-        )
-      )
-  );
-
-  const allNoteIds = semesters.flatMap(
-    (semester) =>
-      semester.subjects.flatMap((subject) =>
-        subject.units.flatMap((unit) =>
-          unit.notes.map((note) => note.id)
-        )
-      )
-  );
-
-  const allMcqIds = semesters.flatMap(
-    (semester) =>
-      semester.subjects.flatMap((subject) =>
-        subject.units.flatMap((unit) =>
-          unit.mcqs.map((mcq) => mcq.id)
-        )
-      )
-  );
-
-  const allPyqIds = semesters.flatMap(
-    (semester) =>
-      semester.subjects.flatMap((subject) =>
-        subject.units.flatMap((unit) =>
-          unit.pyqs.map((pyq) => pyq.id)
-        )
-      )
-  );
-
-  // -----------------------------------
-  // GET USER PROGRESS
-  // -----------------------------------
-
-  const [
-    completedTopicProgress,
-    completedNoteProgress,
-    attemptedMcqProgress,
-    completedPyqProgress,
-  ] = await Promise.all([
-    allTopicIds.length > 0
-      ? prisma.topicProgress.findMany({
-          where: {
-            userId: session.userId,
-            completed: true,
-            topicId: {
-              in: allTopicIds,
-            },
-          },
-          select: {
-            topicId: true,
-          },
-        })
-      : Promise.resolve([]),
-
-    allNoteIds.length > 0
-      ? prisma.noteProgress.findMany({
-          where: {
-            userId: session.userId,
-            completed: true,
-            noteId: {
-              in: allNoteIds,
-            },
-          },
-          select: {
-            noteId: true,
-          },
-        })
-      : Promise.resolve([]),
-
-    allMcqIds.length > 0
-      ? prisma.mCQProgress.findMany({
-          where: {
-            userId: session.userId,
-            attempted: true,
-            mcqId: {
-              in: allMcqIds,
-            },
-          },
-          select: {
-            mcqId: true,
-          },
-        })
-      : Promise.resolve([]),
-
-    allPyqIds.length > 0
-      ? prisma.pYQProgress.findMany({
-          where: {
-            userId: session.userId,
-            completed: true,
-            pyqId: {
-              in: allPyqIds,
-            },
-          },
-          select: {
-            pyqId: true,
-          },
-        })
-      : Promise.resolve([]),
-  ]);
-
-  // -----------------------------------
-  // CREATE COMPLETED ID SETS
-  // -----------------------------------
-
   const completedTopicIds = new Set(
-    completedTopicProgress.map(
-      (progress) => progress.topicId
-    )
+    completedTopicProgress.map((progress) => progress.topicId)
   );
 
   const completedNoteIds = new Set(
-    completedNoteProgress.map(
-      (progress) => progress.noteId
-    )
+    completedNoteProgress.map((progress) => progress.noteId)
   );
 
   const attemptedMcqIds = new Set(
-    attemptedMcqProgress.map(
-      (progress) => progress.mcqId
-    )
+    attemptedMcqProgress.map((progress) => progress.mcqId)
   );
 
   const completedPyqIds = new Set(
-    completedPyqProgress.map(
-      (progress) => progress.pyqId
-    )
+    completedPyqProgress.map((progress) => progress.pyqId)
   );
-
-  // Fetch latest 3 announcements for the dashboard
-  const announcements = await prisma.announcement.findMany({
-    take: 3,
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
 
   const serializedAnnouncements = announcements.map((item) => ({
     id: item.id,

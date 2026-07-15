@@ -78,8 +78,8 @@ export default function BugFeedbackDock() {
       }
 
       setBugSubmitSuccess(true);
-    } catch (err: any) {
-      setBugSubmitError(err.message || "An unexpected error occurred.");
+    } catch (err: unknown) {
+      setBugSubmitError(err instanceof Error ? err.message : "An unexpected error occurred.");
     } finally {
       setIsBugSubmitting(false);
     }
@@ -113,8 +113,8 @@ export default function BugFeedbackDock() {
       }
 
       setFeedSubmitSuccess(true);
-    } catch (err: any) {
-      setFeedSubmitError(err.message || "An unexpected error occurred.");
+    } catch (err: unknown) {
+      setFeedSubmitError(err instanceof Error ? err.message : "An unexpected error occurred.");
     } finally {
       setIsFeedSubmitting(false);
     }

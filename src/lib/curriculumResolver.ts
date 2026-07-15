@@ -38,72 +38,86 @@ export async function getPersonalizedSubjects(
   programCode: string,
   semesterNumber: number
 ) {
-  // 1. Fetch all subjects for this semester
-  const semesterSubjects = await prisma.subject.findMany({
-    where: { semester: { number: semesterNumber } },
-    include: {
-      programSubjects: true,
-      units: {
-        orderBy: { number: "asc" },
-        include: {
-          topics: {
-            orderBy: [
-              { order: "asc" },
-              { createdAt: "asc" },
-            ],
-            select: { id: true, title: true, order: true },
-          },
-          notes: {
-            orderBy: [
-              { order: "asc" },
-              { createdAt: "asc" },
-            ],
-            select: { id: true, title: true, order: true },
-          },
-          mcqs: {
-            orderBy: { createdAt: "asc" },
-            select: { id: true },
-          },
-          pyqs: {
-            orderBy: [
-              { year: "desc" },
-              { createdAt: "desc" },
-            ],
-            select: { id: true, title: true },
-          },
-        },
-      },
-    },
-  });
-
-  // 2. Fetch user's manual elective selections across all semesters
-  const userSelections = await prisma.userElectiveSelection.findMany({
-    where: { userId },
-    include: {
-      basket: {
-        include: { semester: true },
-      },
-      subject: {
-        include: {
-          programSubjects: true,
-          units: {
-            orderBy: { number: "asc" },
-            include: {
-              topics: { select: { id: true, title: true, order: true } },
-              notes: { select: { id: true, title: true, order: true } },
-              mcqs: { select: { id: true } },
-              pyqs: { select: { id: true, title: true } },
+  // Fetch all independent data in parallel to avoid database waterfalls
+  const [semesterSubjects, userSelections, semesters, coreSubjects] = await Promise.all([
+    prisma.subject.findMany({
+      where: { semester: { number: semesterNumber } },
+      include: {
+        programSubjects: true,
+        units: {
+          orderBy: { number: "asc" },
+          include: {
+            topics: {
+              orderBy: [
+                { order: "asc" },
+                { createdAt: "asc" },
+              ],
+              select: { id: true, title: true, order: true },
+            },
+            notes: {
+              orderBy: [
+                { order: "asc" },
+                { createdAt: "asc" },
+              ],
+              select: { id: true, title: true, order: true },
+            },
+            mcqs: {
+              orderBy: { createdAt: "asc" },
+              select: { id: true },
+            },
+            pyqs: {
+              orderBy: [
+                { year: "desc" },
+                { createdAt: "desc" },
+              ],
+              select: { id: true, title: true },
             },
           },
         },
       },
-    },
-  });
+    }),
+    prisma.userElectiveSelection.findMany({
+      where: { userId },
+      include: {
+        basket: {
+          include: { semester: true },
+        },
+        subject: {
+          include: {
+            programSubjects: true,
+            units: {
+              orderBy: { number: "asc" },
+              include: {
+                topics: { select: { id: true, title: true, order: true } },
+                notes: { select: { id: true, title: true, order: true } },
+                mcqs: { select: { id: true } },
+                pyqs: { select: { id: true, title: true } },
+              },
+            },
+          },
+        },
+      },
+    }),
+    prisma.semester.findMany({
+      where: { number: { in: [1, 2, 3, 4] } },
+    }),
+    prisma.subject.findMany({
+      where: { code: { in: ["ECE249", "MEC136", "CHE110", "PHY110", "ECE279", "FRN602", "GER602", "JAP602", "SPA602", "PEL132", "PEL134", "PEL136"] } },
+      include: {
+        programSubjects: true,
+        units: {
+          orderBy: { number: "asc" },
+          include: {
+            topics: { select: { id: true, title: true, order: true } },
+            notes: { select: { id: true, title: true, order: true } },
+            mcqs: { select: { id: true } },
+            pyqs: { select: { id: true, title: true } },
+          },
+        },
+      },
+    })
+  ]);
 
-  // Get semesters map to find selection semester numbers easily
-  const semesters = await prisma.semester.findMany({
-    where: { number: { in: [1, 2, 3, 4] } },
-  });
   const semesterIdByNum = new Map(semesters.map((s) => [s.number, s.id]));
 
   const findSelection = (code: string, semNum: number) => {
@@ -114,22 +128,6 @@ export async function getPersonalizedSubjects(
   const ce1_sem1_selection = findSelection("CORE_ELECTIVE_1", 1);
   const ce2_sem1_selection = findSelection("CORE_ELECTIVE_2", 1);
 
-  // Fetch core subjects for complements and ECE279 follower
-  const coreSubjects = await prisma.subject.findMany({
-    where: { code: { in: ["ECE249", "MEC136", "CHE110", "PHY110", "ECE279"] } },
-    include: {
-      programSubjects: true,
-      units: {
-        orderBy: { number: "asc" },
-        include: {
-          topics: { select: { id: true, title: true, order: true } },
-          notes: { select: { id: true, title: true, order: true } },
-          mcqs: { select: { id: true } },
-          pyqs: { select: { id: true, title: true } },
-        },
-      },
-    },
-  });
   const getCoreSubject = (code: string) => coreSubjects.find((s) => s.code === code);
 
   // 3. Get fixed/compulsory subjects for this program and semester
@@ -161,7 +159,7 @@ export async function getPersonalizedSubjects(
 
   // 6. Apply linked/follower rule for ECE279 (always with ECE249)
   const isEce249InSem1 = ce1_sem1_selection?.subject.code === "ECE249";
-  const isEce249InSem2 = ce1_sem1_selection?.subject.code === "MEC136"; // since complement in Sem 2 becomes ECE249
+  const isEce249InSem2 = ce1_sem1_selection?.subject.code === "MEC136"; // MEC136 complement in Sem 2 is ECE249
 
   if (semesterNumber === 1 && isEce249InSem1) {
     const ece279 = getCoreSubject("ECE279");
@@ -179,21 +177,7 @@ export async function getPersonalizedSubjects(
       if (sem2LangSel) {
         const contCode = LANGUAGE_CONTINUATION_MAP[sem2LangSel.subject.code];
         if (contCode) {
-          const contSubject = await prisma.subject.findUnique({
-            where: { code: contCode },
-            include: {
-              programSubjects: true,
-              units: {
-                orderBy: { number: "asc" },
-                include: {
-                  topics: { select: { id: true, title: true, order: true } },
-                  notes: { select: { id: true, title: true, order: true } },
-                  mcqs: { select: { id: true } },
-                  pyqs: { select: { id: true, title: true } },
-                },
-              },
-            },
-          });
+          const contSubject = getCoreSubject(contCode);
           if (contSubject) resolved.push(contSubject);
         }
       }
@@ -213,26 +197,175 @@ export async function getPersonalizedSubjects(
 
 /**
  * Returns all semesters (1-4) with their personalized subjects list for dashboard statistics.
+ * This is fully optimized with parallel database fetches and resolves everything in memory.
  */
 export async function getPersonalizedSemesters(userId: string, programCode: string) {
-  const semesters = await prisma.semester.findMany({
-    where: { number: { in: [1, 2, 3, 4] } },
-    orderBy: { number: "asc" },
-  });
+  // Fetch all data for semesters 1-4, selections, and helpers in parallel
+  const [semesters, userSelections, semesterSubjects, coreSubjects] = await Promise.all([
+    prisma.semester.findMany({
+      where: { number: { in: [1, 2, 3, 4] } },
+      orderBy: { number: "asc" },
+    }),
+    prisma.userElectiveSelection.findMany({
+      where: { userId },
+      include: {
+        basket: {
+          include: { semester: true },
+        },
+        subject: {
+          include: {
+            programSubjects: true,
+            units: {
+              orderBy: { number: "asc" },
+              include: {
+                topics: { select: { id: true, title: true, order: true } },
+                notes: { select: { id: true, title: true, order: true } },
+                mcqs: { select: { id: true } },
+                pyqs: { select: { id: true, title: true } },
+              },
+            },
+          },
+        },
+      },
+    }),
+    prisma.subject.findMany({
+      where: { semester: { number: { in: [1, 2, 3, 4] } } },
+      include: {
+        programSubjects: true,
+        units: {
+          orderBy: { number: "asc" },
+          include: {
+            topics: {
+              orderBy: [
+                { order: "asc" },
+                { createdAt: "asc" },
+              ],
+              select: { id: true, title: true, order: true },
+            },
+            notes: {
+              orderBy: [
+                { order: "asc" },
+                { createdAt: "asc" },
+              ],
+              select: { id: true, title: true, order: true },
+            },
+            mcqs: {
+              orderBy: { createdAt: "asc" },
+              select: { id: true },
+            },
+            pyqs: {
+              orderBy: [
+                { year: "desc" },
+                { createdAt: "desc" },
+              ],
+              select: { id: true, title: true },
+            },
+          },
+        },
+      },
+    }),
+    prisma.subject.findMany({
+      where: { code: { in: ["ECE249", "MEC136", "CHE110", "PHY110", "ECE279", "FRN602", "GER602", "JAP602", "SPA602", "PEL132", "PEL134", "PEL136"] } },
+      include: {
+        programSubjects: true,
+        units: {
+          orderBy: { number: "asc" },
+          include: {
+            topics: { select: { id: true, title: true, order: true } },
+            notes: { select: { id: true, title: true, order: true } },
+            mcqs: { select: { id: true } },
+            pyqs: { select: { id: true, title: true } },
+          },
+        },
+      },
+    })
+  ]);
 
-  const personalizedSemesters = [];
+  const semesterIdByNum = new Map(semesters.map((s) => [s.number, s.id]));
 
-  for (const sem of semesters) {
-    const subjects = await getPersonalizedSubjects(userId, programCode, sem.number);
-    personalizedSemesters.push({
+  const findSelection = (code: string, semNum: number) => {
+    const semId = semesterIdByNum.get(semNum);
+    return userSelections.find((s) => s.basket.code === code && s.basket.semesterId === semId);
+  };
+
+  const ce1_sem1_selection = findSelection("CORE_ELECTIVE_1", 1);
+  const ce2_sem1_selection = findSelection("CORE_ELECTIVE_2", 1);
+
+  const getCoreSubject = (code: string) => coreSubjects.find((s) => s.code === code);
+
+  const isEce249InSem1 = ce1_sem1_selection?.subject.code === "ECE249";
+  const isEce249InSem2 = ce1_sem1_selection?.subject.code === "MEC136"; // MEC136 complement in Sem 2 is ECE249
+
+  return semesters.map((sem) => {
+    const semesterNumber = sem.number;
+
+    // Filter compulsory subjects for this program and semester in memory
+    const resolved = semesterSubjects.filter((sub) =>
+      sub.semesterId === sem.id &&
+      sub.programSubjects.some(
+        (ps) => ps.programCode === programCode && ps.type === "COMPULSORY"
+      )
+    );
+
+    // Add manual selections for this semester in memory
+    const manualSelectedInSemester = userSelections
+      .filter((s) => s.basket.semester.number === semesterNumber)
+      .map((s) => s.subject);
+    resolved.push(...manualSelectedInSemester);
+
+    // Apply paired complementary core electives logic for Semester 2 in memory
+    if (semesterNumber === 2) {
+      if (ce1_sem1_selection) {
+        const complementCode = CORE_ELECTIVE_1_COMPLEMENTS[ce1_sem1_selection.subject.code];
+        const sub = getCoreSubject(complementCode);
+        if (sub) resolved.push(sub);
+      }
+      if (ce2_sem1_selection) {
+        const complementCode = CORE_ELECTIVE_2_COMPLEMENTS[ce2_sem1_selection.subject.code];
+        const sub = getCoreSubject(complementCode);
+        if (sub) resolved.push(sub);
+      }
+    }
+
+    // Apply linked/follower rule for ECE279 (always with ECE249) in memory
+    if (semesterNumber === 1 && isEce249InSem1) {
+      const ece279 = getCoreSubject("ECE279");
+      if (ece279) resolved.push(ece279);
+    } else if (semesterNumber === 2 && isEce249InSem2) {
+      const ece279 = getCoreSubject("ECE279");
+      if (ece279) resolved.push(ece279);
+    }
+
+    // Apply Language Elective 2 (Semester 3) continuation in memory
+    if (semesterNumber === 3) {
+      const manualLang2Sel = findSelection("LANGUAGE_ELECTIVE_2", 3);
+      if (!manualLang2Sel) {
+        const sem2LangSel = findSelection("LANGUAGE_ELECTIVE_1", 2);
+        if (sem2LangSel) {
+          const contCode = LANGUAGE_CONTINUATION_MAP[sem2LangSel.subject.code];
+          if (contCode) {
+            const contSubject = getCoreSubject(contCode);
+            if (contSubject) resolved.push(contSubject);
+          }
+        }
+      }
+    }
+
+    // Deduplicate resolved subjects list
+    const uniqueResolvedMap = new Map<string, typeof semesterSubjects[number]>();
+    for (const sub of resolved) {
+      if (sub) {
+        uniqueResolvedMap.set(sub.code, sub);
+      }
+    }
+
+    return {
       id: sem.id,
       number: sem.number,
       title: sem.title,
-      subjects,
-    });
-  }
-
-  return personalizedSemesters;
+      subjects: Array.from(uniqueResolvedMap.values()),
+    };
+  });
 }
 
 /**
@@ -244,35 +377,34 @@ export async function getUnresolvedBaskets(
   programCode: string,
   semesterNumber: number
 ) {
-  // 1. Fetch elective baskets for this semester
-  const baskets = await prisma.electiveBasket.findMany({
-    where: { programCode, semester: { number: semesterNumber } },
-    include: {
-      options: {
-        include: {
-          subject: true,
+  // Fetch elective baskets, student selections, semesters, and helper subject in parallel
+  const [baskets, userSelections, semesters, ece279Subject] = await Promise.all([
+    prisma.electiveBasket.findMany({
+      where: { programCode, semester: { number: semesterNumber } },
+      include: {
+        options: {
+          include: {
+            subject: true,
+          },
         },
       },
-    },
-  });
-
-  // 2. Fetch all student selections
-  const userSelections = await prisma.userElectiveSelection.findMany({
-    where: { userId },
-    include: {
-      basket: {
-        include: { semester: true },
+    }),
+    prisma.userElectiveSelection.findMany({
+      where: { userId },
+      include: {
+        basket: {
+          include: { semester: true },
+        },
+        subject: true,
       },
-      subject: true,
-    },
-  });
+    }),
+    prisma.semester.findMany({
+      where: { number: { in: [1, 2, 3, 4] } },
+    }),
+    prisma.subject.findUnique({ where: { code: "ECE279" } })
+  ]);
 
   const selectedBasketIds = new Set(userSelections.map((s) => s.basketId));
-
-  // Get semesters map to find selection semester numbers easily
-  const semesters = await prisma.semester.findMany({
-    where: { number: { in: [1, 2, 3, 4] } },
-  });
   const semesterIdByNum = new Map(semesters.map((s) => [s.number, s.id]));
 
   const findSelection = (code: string, semNum: number) => {
@@ -314,11 +446,10 @@ export async function getUnresolvedBaskets(
     unresolved.push(b);
   }
 
-  // 3. Exclude already taken subjects to enforce cross-semester duplication rule
+  // Exclude already taken subjects to enforce cross-semester duplication rule
   const allSelectedSubjectIds = new Set(userSelections.map((s) => s.subjectId));
 
   // Add ECE279 follower if ECE249 was resolved
-  const ece279Subject = await prisma.subject.findUnique({ where: { code: "ECE279" } });
   const ce1_sem1_selection = findSelection("CORE_ELECTIVE_1", 1);
   if (ce1_sem1_selection?.subject.code === "ECE249" && ece279Subject) {
     allSelectedSubjectIds.add(ece279Subject.id);
@@ -330,3 +461,4 @@ export async function getUnresolvedBaskets(
 
   return unresolved;
 }
+

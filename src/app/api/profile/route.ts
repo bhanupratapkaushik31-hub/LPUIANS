@@ -103,18 +103,24 @@ export async function PATCH(request: Request) {
       );
     }
 
-    // 2. Uniqueness verification for mobile number
-    const duplicateMobile = await prisma.user.findFirst({
-      where: {
-        mobileNumber,
-        id: {
-          not: session.userId,
+    // 2. Uniqueness verification for mobile number and programCode check in parallel
+    const [duplicateMobile, existingUser] = await Promise.all([
+      prisma.user.findFirst({
+        where: {
+          mobileNumber,
+          id: {
+            not: session.userId,
+          },
         },
-      },
-      select: {
-        id: true,
-      },
-    });
+        select: {
+          id: true,
+        },
+      }),
+      prisma.user.findUnique({
+        where: { id: session.userId },
+        select: { programCode: true },
+      })
+    ]);
 
     if (duplicateMobile) {
       return NextResponse.json(
@@ -122,12 +128,6 @@ export async function PATCH(request: Request) {
         { status: 409 }
       );
     }
-
-    // Fetch existing user to check programCode
-    const existingUser = await prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { programCode: true },
-    });
 
     if (!existingUser) {
       return NextResponse.json(

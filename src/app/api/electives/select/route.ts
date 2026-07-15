@@ -35,11 +35,22 @@ export async function POST(request: Request) {
       );
     }
 
-    // 1. Fetch user to verify programCode
-    const user = await prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { programCode: true },
-    });
+    // Parallel validation queries to speed up database checks
+    const [user, basket, option] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.userId },
+        select: { programCode: true },
+      }),
+      prisma.electiveBasket.findUnique({
+        where: { id: basketId },
+      }),
+      prisma.electiveBasketOption.findFirst({
+        where: {
+          basketId,
+          subjectId,
+        },
+      })
+    ]);
 
     if (!user || !user.programCode) {
       return NextResponse.json(
@@ -48,25 +59,12 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. Fetch the elective basket to verify it belongs to user's program
-    const basket = await prisma.electiveBasket.findUnique({
-      where: { id: basketId },
-    });
-
     if (!basket || basket.programCode !== user.programCode) {
       return NextResponse.json(
         { error: "Invalid elective basket." },
         { status: 400 }
       );
     }
-
-    // 3. Verify the subject is a valid option in this basket
-    const option = await prisma.electiveBasketOption.findFirst({
-      where: {
-        basketId,
-        subjectId,
-      },
-    });
 
     if (!option) {
       return NextResponse.json(
