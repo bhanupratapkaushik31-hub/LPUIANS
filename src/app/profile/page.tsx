@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
 import { ACHIEVEMENTS } from "@/lib/gamification";
 import ProfileClientContent from "./ProfileClientContent";
+import { getPersonalizedSemesters } from "@/lib/curriculumResolver";
 
 export default async function ProfilePage() {
   // -----------------------------------
@@ -41,6 +42,7 @@ export default async function ProfilePage() {
       section: true,
       admissionYear: true,
       mobileNumber: true,
+      programCode: true,
       role: true,
       createdAt: true,
       xpPoints: true,
@@ -55,60 +57,36 @@ export default async function ProfilePage() {
   });
 
   if (!user) {
-    redirect("/login");
+    redirect("/");
   }
 
-  // -----------------------------------
-  // GET SEMESTER CONTENT
-  // -----------------------------------
+  if (!user.programCode && user.role !== "ADMIN") {
+    redirect("/onboarding");
+  }
 
-  const semesters =
-    await prisma.semester.findMany({
-      where: {
-        number: {
-          in: [1, 2, 3, 4],
-        },
-      },
-      orderBy: {
-        number: "asc",
-      },
-      include: {
-        subjects: {
-          orderBy: {
-            code: "asc",
-          },
-          include: {
-            units: {
-              orderBy: {
-                number: "asc",
-              },
-              include: {
-                topics: {
-                  select: {
-                    id: true,
-                  },
-                },
-                notes: {
-                  select: {
-                    id: true,
-                  },
-                },
-                mcqs: {
-                  select: {
-                    id: true,
-                  },
-                },
-                pyqs: {
-                  select: {
-                    id: true,
-                  },
+  const programCode = user.programCode || "";
+  const semesters = user.role === "ADMIN"
+    ? await prisma.semester.findMany({
+        where: { number: { in: [1, 2, 3, 4] } },
+        orderBy: { number: "asc" },
+        include: {
+          subjects: {
+            orderBy: { code: "asc" },
+            include: {
+              units: {
+                orderBy: { number: "asc" },
+                include: {
+                  topics: { select: { id: true } },
+                  notes: { select: { id: true } },
+                  mcqs: { select: { id: true } },
+                  pyqs: { select: { id: true } },
                 },
               },
             },
           },
         },
-      },
-    });
+      })
+    : await getPersonalizedSemesters(session.userId, programCode);
 
   // -----------------------------------
   // GET ALL RESOURCE IDS
@@ -316,6 +294,29 @@ export default async function ProfilePage() {
     user.achievements.map((progress) => progress.achievementId)
   );
 
+  // Fetch student elective selections including program/semester info
+  const electiveSelections = await prisma.userElectiveSelection.findMany({
+    where: { userId: session.userId },
+    include: {
+      basket: {
+        include: {
+          semester: true,
+        },
+      },
+      subject: true,
+    },
+  });
+
+  const serializedSelections = electiveSelections.map((sel) => ({
+    id: sel.id,
+    basketName: sel.basket.name,
+    basketCode: sel.basket.code,
+    semesterNumber: sel.basket.semester.number,
+    subjectCode: sel.subject.code,
+    subjectName: sel.subject.name,
+    isAutoResolved: false,
+  }));
+
   return (
     <div className="min-h-screen text-white">
       {/* Student Navigation */}
@@ -342,6 +343,7 @@ export default async function ProfilePage() {
           totalPyqs={totalPyqs}
           unlockedAchievements={unlockedAchievements}
           achievementsList={ACHIEVEMENTS}
+          electiveSelections={serializedSelections}
         />
       </main>
     </div>

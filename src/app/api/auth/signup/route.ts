@@ -36,6 +36,11 @@ export async function POST(request: Request) {
       password: body.password,
 
       confirmPassword: body.confirmPassword,
+
+      programCode:
+        typeof body.programCode === "string"
+          ? body.programCode.trim()
+          : body.programCode,
     });
 
     // Validation failed
@@ -63,6 +68,7 @@ export async function POST(request: Request) {
       admissionYear,
       mobileNumber,
       password,
+      programCode,
     } = parsedData.data;
 
     // Check registration number separately
@@ -127,6 +133,7 @@ export async function POST(request: Request) {
         admissionYear,
         mobileNumber,
         passwordHash,
+        programCode,
       },
       select: {
         id: true,

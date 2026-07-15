@@ -296,6 +296,8 @@ export default function DashboardClientContent({
         </div>
       </section>
 
+
+
       {/* Search and Discovery Section */}
       <section className="mt-12">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-white/5 pb-5">

@@ -8,31 +8,36 @@ datasource db {
 }
 
 model User {
-  id                 String   @id @default(cuid())
+  id                 String            @id @default(cuid())
   fullName           String
-  registrationNumber String   @unique
+  registrationNumber String            @unique
   section            String
   admissionYear      Int
-  mobileNumber       String   @unique
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  mobileNumber       String            @unique
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
   passwordHash       String
   role               Role              @default(USER)
   xpPoints           Int               @default(0)
   streakCount        Int               @default(0)
-  lastActiveDate     String?           // Format: "YYYY-MM-DD"
+  lastActiveDate     String? // Format: "YYYY-MM-DD"
   achievements       UserAchievement[]
   bugReports         BugReport[]
   feedbacks          Feedback[]
+
+  programCode        String?
+  program            Program?                @relation(fields: [programCode], references: [code], onDelete: SetNull)
+  electiveSelections UserElectiveSelection[]
 }
 
 model Semester {
-  id        String    @id @default(cuid())
-  number    Int       @unique
-  title     String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  subjects  Subject[]
+  id              String           @id @default(cuid())
+  number          Int              @unique
+  title           String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  subjects        Subject[]
+  electiveBaskets ElectiveBasket[]
 }
 
 model Subject {
@@ -44,10 +49,85 @@ model Subject {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  semester Semester @relation(fields: [semesterId], references: [id], onDelete: Cascade)
-  units    Unit[]
+  semester           Semester                @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  units              Unit[]
+  programSubjects    ProgramSubject[]
+  electiveOptions    ElectiveBasketOption[]
+  electiveSelections UserElectiveSelection[]
 
   @@index([semesterId])
+}
+
+enum SubjectType {
+  COMPULSORY
+  ELECTIVE
+}
+
+model Program {
+  code            String           @id
+  name            String
+  users           User[]
+  programSubjects ProgramSubject[]
+  electiveBaskets ElectiveBasket[]
+}
+
+model ProgramSubject {
+  id          String      @id @default(cuid())
+  programCode String
+  subjectId   String
+  type        SubjectType @default(COMPULSORY)
+  program     Program     @relation(fields: [programCode], references: [code], onDelete: Cascade)
+  subject     Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([programCode, subjectId])
+  @@index([programCode])
+  @@index([subjectId])
+}
+
+model ElectiveBasket {
+  id          String                  @id @default(cuid())
+  name        String
+  code        String
+  programCode String
+  semesterId  String
+  program     Program                 @relation(fields: [programCode], references: [code], onDelete: Cascade)
+  semester    Semester                @relation(fields: [semesterId], references: [id], onDelete: Cascade)
+  options     ElectiveBasketOption[]
+  selections  UserElectiveSelection[]
+
+  @@unique([programCode, semesterId, code])
+  @@index([programCode])
+  @@index([semesterId])
+}
+
+model ElectiveBasketOption {
+  id        String         @id @default(cuid())
+  basketId  String
+  subjectId String
+  basket    ElectiveBasket @relation(fields: [basketId], references: [id], onDelete: Cascade)
+  subject   Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([basketId, subjectId])
+  @@index([basketId])
+  @@index([subjectId])
+}
+
+model UserElectiveSelection {
+  id        String   @id @default(cuid())
+  userId    String
+  basketId  String
+  subjectId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  basket  ElectiveBasket @relation(fields: [basketId], references: [id], onDelete: Cascade)
+  subject Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, basketId])
+  @@index([userId])
+  @@index([basketId])
+  @@index([subjectId])
 }
 
 model Unit {
@@ -209,7 +289,7 @@ enum Role {
 model UserAchievement {
   id            String   @id @default(cuid())
   userId        String
-  achievementId String   // Identifier (e.g. "FIRST_TOPIC", "MCQ_EXPERT")
+  achievementId String // Identifier (e.g. "FIRST_TOPIC", "MCQ_EXPERT")
   unlockedAt    DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -256,4 +336,3 @@ model Feedback {
 
   @@index([userId])
 }
-

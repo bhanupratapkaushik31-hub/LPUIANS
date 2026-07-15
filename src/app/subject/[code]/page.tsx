@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import StudentNavbar from "@/components/StudentNavbar";
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
+import { resolveUserElectives } from "@/lib/curriculumResolver";
 
 type SubjectPageProps = {
   params: Promise<{
@@ -38,7 +39,25 @@ export default async function SubjectPage({
     await verifySessionToken(sessionToken);
 
   if (!session) {
-    redirect("/login");
+    redirect("/");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { programCode: true, role: true },
+  });
+
+  if (!user) {
+    redirect("/");
+  }
+
+  if (!user.programCode && user.role !== "ADMIN") {
+    redirect("/onboarding");
+  }
+
+  // Ensure auto-resolved electives are synced in database before auth checks
+  if (user.role !== "ADMIN" && user.programCode) {
+    await resolveUserElectives(session.userId, user.programCode);
   }
 
   // ===================================
@@ -97,6 +116,28 @@ export default async function SubjectPage({
 
   if (!subject) {
     notFound();
+  }
+
+  // Authorization check (bypassed for ADMINs)
+  if (user.role !== "ADMIN") {
+    const isCompulsory = await prisma.programSubject.findFirst({
+      where: {
+        programCode: user.programCode!,
+        subjectId: subject.id,
+        type: "COMPULSORY" as const,
+      },
+    });
+
+    const isSelectedElective = await prisma.userElectiveSelection.findFirst({
+      where: {
+        userId: session.userId,
+        subjectId: subject.id,
+      },
+    });
+
+    if (!isCompulsory && !isSelectedElective) {
+      redirect("/dashboard");
+    }
   }
 
   // ===================================

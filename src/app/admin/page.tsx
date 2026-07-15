@@ -141,6 +141,18 @@ export default async function AdminPage() {
                 description: "Read student feedback, review star ratings, and clean up logs.",
                 cta: "Manage Feedback →",
               },
+              {
+                href: "/admin/programs",
+                title: "Academic Programs",
+                description: "View compulsory subject mappings and curriculum tracks for programs.",
+                cta: "Manage Programs →",
+              },
+              {
+                href: "/admin/elective-baskets",
+                title: "Elective Baskets",
+                description: "View elective baskets, curriculum mappings, and subject options.",
+                cta: "Manage Electives →",
+              },
             ].map((item) => (
               <Link
                 key={item.href}

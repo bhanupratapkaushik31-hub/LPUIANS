@@ -46,10 +46,21 @@ type User = {
   section: string;
   admissionYear: number;
   mobileNumber: string;
+  programCode: string | null;
   role: string;
   xpPoints: number;
   streakCount: number;
   achievements: UserAchievement[];
+};
+
+type ElectiveSelection = {
+  id: string;
+  basketName: string;
+  basketCode: string;
+  semesterNumber: number;
+  subjectCode: string;
+  subjectName: string;
+  isAutoResolved: boolean;
 };
 
 type ProfileClientContentProps = {
@@ -71,6 +82,7 @@ type ProfileClientContentProps = {
   totalPyqs: number;
   unlockedAchievements: Set<string>;
   achievementsList: typeof import("@/lib/gamification").ACHIEVEMENTS;
+  electiveSelections: ElectiveSelection[];
 };
 
 export default function ProfileClientContent({
@@ -92,6 +104,7 @@ export default function ProfileClientContent({
   totalPyqs,
   unlockedAchievements,
   achievementsList,
+  electiveSelections = [],
 }: ProfileClientContentProps) {
   const router = useRouter();
 
@@ -99,6 +112,7 @@ export default function ProfileClientContent({
   const [section, setSection] = useState(user.section);
   const [admissionYear, setAdmissionYear] = useState(String(user.admissionYear));
   const [mobileNumber, setMobileNumber] = useState(user.mobileNumber);
+  const [programCode, setProgramCode] = useState(user.programCode || "");
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -107,6 +121,15 @@ export default function ProfileClientContent({
   const userInitial = user.fullName.trim().charAt(0).toUpperCase() || "U";
 
   async function handleSave() {
+    if (programCode !== (user.programCode || "")) {
+      const confirmChange = window.confirm(
+        "WARNING: Changing your academic program will reset all your elective subject selections. You will need to re-select them on the dashboard. Do you want to proceed?"
+      );
+      if (!confirmChange) {
+        return;
+      }
+    }
+
     try {
       setIsLoading(true);
       setError("");
@@ -121,6 +144,7 @@ export default function ProfileClientContent({
           section,
           admissionYear,
           mobileNumber,
+          programCode,
         }),
       });
 
@@ -159,6 +183,7 @@ export default function ProfileClientContent({
               setSection(user.section);
               setAdmissionYear(String(user.admissionYear));
               setMobileNumber(user.mobileNumber);
+              setProgramCode(user.programCode || "");
               setError("");
             }
             setIsEditing(!isEditing);
@@ -209,6 +234,12 @@ export default function ProfileClientContent({
                 <span className="rounded-lg border border-white/5 bg-white/5 px-3 py-1.5 text-xs text-slate-300 font-medium">
                   Batch {user.admissionYear}
                 </span>
+
+                {user.programCode && (
+                  <span className="rounded-lg border border-white/5 bg-white/5 px-3 py-1.5 text-xs text-slate-300 font-medium">
+                    Program: {user.programCode}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -232,7 +263,7 @@ export default function ProfileClientContent({
           <h3 className="text-xl font-bold">Edit Profile Details</h3>
           <p className="text-xs text-slate-400 mt-1">Modify your non-sensitive account metadata securely.</p>
 
-          <div className="mt-6 grid gap-6 sm:grid-cols-3">
+          <div className="mt-6 grid gap-6 sm:grid-cols-4">
             <div>
               <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Academic Section</label>
               <input
@@ -268,7 +299,27 @@ export default function ProfileClientContent({
                 className="mt-2 w-full rounded-xl border border-white/10 bg-[#0B1220]/60 px-4 py-3 text-sm text-white outline-none focus:border-blue-500 shadow-inner"
               />
             </div>
+
+            <div>
+              <label className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Academic Program</label>
+              <select
+                value={programCode}
+                onChange={(e) => setProgramCode(e.target.value)}
+                className="mt-2 w-full rounded-xl border border-white/10 bg-[#0B1220]/60 px-4 py-3 text-sm text-white outline-none focus:border-blue-500 shadow-inner cursor-pointer"
+              >
+                <option value="P132">P132 — B.Tech. CSE</option>
+                <option value="P132-NNP">P132-NNP — B.Tech. CSE (AI/ML)</option>
+              </select>
+            </div>
           </div>
+
+          {programCode !== (user.programCode || "") && (
+            <div className="mt-6 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4">
+              <p className="text-xs font-semibold text-amber-300">
+                ⚠️ WARNING: Changing your academic program will reset all your elective subject selections. You will need to select them again on the dashboard.
+              </p>
+            </div>
+          )}
 
           {error && <p className="mt-4 text-xs font-bold text-red-400">⚠️ {error}</p>}
 
@@ -278,6 +329,7 @@ export default function ProfileClientContent({
                 setSection(user.section);
                 setAdmissionYear(String(user.admissionYear));
                 setMobileNumber(user.mobileNumber);
+                setProgramCode(user.programCode || "");
                 setIsEditing(false);
                 setError("");
               }}
@@ -488,6 +540,74 @@ export default function ProfileClientContent({
               </Link>
             );
           })}
+        </div>
+      </section>
+
+      {/* Academic Preferences */}
+      <section className="mt-12">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-blue-400">Academic Preferences</p>
+          <h2 className="mt-2 text-2xl font-bold">Curriculum & Electives</h2>
+          <p className="text-slate-400 text-xs mt-1">
+            View your enrolled program and selected or automatically resolved elective tracks.
+          </p>
+        </div>
+
+        <div className="mt-6 rounded-3xl border border-white/10 bg-slate-900/40 p-6 sm:p-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/5">
+            <div>
+              <p className="text-[10px] uppercase font-bold text-slate-500">Enrolled Program</p>
+              <h3 className="mt-1 text-xl font-bold text-white">
+                {user.programCode === "P132"
+                  ? "B.Tech. (Computer Science and Engineering)"
+                  : user.programCode === "P132-NNP"
+                  ? "B.Tech. (CSE - AI and ML)"
+                  : "Program Not Selected"}
+              </h3>
+              <p className="text-xs text-slate-400 mt-1">Program Code: {user.programCode || "N/A"}</p>
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Elective Selections</h4>
+            {electiveSelections.length === 0 ? (
+              <p className="text-xs text-slate-500 italic">No elective selections resolved or selected yet.</p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {[...electiveSelections]
+                  .sort((a, b) => a.semesterNumber - b.semesterNumber)
+                  .map((sel) => (
+                    <div
+                      key={sel.id}
+                      className="rounded-2xl border border-white/5 bg-white/[0.01] p-5 flex flex-col justify-between gap-4"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-[10px] uppercase font-bold text-slate-500">{sel.basketName}</p>
+                          <p className="text-sm font-bold text-white mt-1">
+                            {sel.subjectName} ({sel.subjectCode})
+                          </p>
+                        </div>
+                        <span className="shrink-0 rounded-lg bg-white/5 border border-white/10 px-2.5 py-1 text-[10px] font-bold text-slate-300">
+                          Sem {sel.semesterNumber}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-2">
+                        {sel.isAutoResolved ? (
+                          <span className="rounded-full bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 text-[9px] font-bold text-indigo-400 uppercase tracking-wider">
+                            Auto-Resolved
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[9px] font-bold text-emerald-400 uppercase tracking-wider">
+                            Student Selected
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

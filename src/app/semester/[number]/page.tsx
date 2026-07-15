@@ -5,6 +5,12 @@ import { notFound, redirect } from "next/navigation";
 import StudentNavbar from "@/components/StudentNavbar";
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
+import ElectiveSelectCard from "@/components/ElectiveSelectCard";
+import {
+  getPersonalizedSubjects,
+  getUnresolvedBaskets,
+  LANGUAGE_CONTINUATION_MAP,
+} from "@/lib/curriculumResolver";
 
 type SemesterPageProps = {
   params: Promise<{
@@ -47,60 +53,86 @@ export default async function SemesterPage({
     await verifySessionToken(sessionToken);
 
   if (!session) {
-    redirect("/login");
+    redirect("/");
   }
 
-  // -----------------------------------
-  // GET SEMESTER DATA
-  // -----------------------------------
+  const user = await prisma.user.findUnique({
+    where: { id: session.userId },
+    select: { programCode: true, role: true },
+  });
 
-  const semester =
-    await prisma.semester.findUnique({
-      where: {
-        number: semesterNumber,
-      },
-      include: {
-        subjects: {
-          orderBy: {
-            code: "asc",
-          },
-          include: {
-            units: {
-              orderBy: {
-                number: "asc",
-              },
-              include: {
-                topics: {
-                  select: {
-                    id: true,
-                  },
-                },
-                notes: {
-                  select: {
-                    id: true,
-                  },
-                },
-                mcqs: {
-                  select: {
-                    id: true,
-                  },
-                },
-                pyqs: {
-                  select: {
-                    id: true,
-                  },
-                },
-              },
+  if (!user) {
+    redirect("/");
+  }
+
+  if (!user.programCode && user.role !== "ADMIN") {
+    redirect("/onboarding");
+  }
+
+  const programCode = user.programCode || "";
+
+  // 1. Fetch semester basic metadata
+  const semesterData = await prisma.semester.findUnique({
+    where: {
+      number: semesterNumber,
+    },
+  });
+
+  if (!semesterData) {
+    notFound();
+  }
+
+  // 2. Fetch personalized subjects list for user and semester
+  const subjects = user.role === "ADMIN"
+    ? await prisma.subject.findMany({
+        where: { semesterId: semesterData.id },
+        orderBy: { code: "asc" },
+        include: {
+          units: {
+            orderBy: { number: "asc" },
+            include: {
+              topics: { select: { id: true } },
+              notes: { select: { id: true } },
+              mcqs: { select: { id: true } },
+              pyqs: { select: { id: true } },
             },
           },
         },
-      },
-    });
+      })
+    : await getPersonalizedSubjects(session.userId, programCode, semesterNumber);
 
-  // Semester not found
-  if (!semester) {
-    notFound();
-  }
+  // Re-map to the `semester` variable used in subsequent parts of the page
+  const semester = {
+    ...semesterData,
+    subjects,
+  };
+
+  // 3. Fetch unresolved elective baskets for this semester
+  const unresolvedBaskets = user.role === "ADMIN"
+    ? []
+    : await getUnresolvedBaskets(session.userId, programCode, semesterNumber);
+
+  // Recommend Language Elective 2 continuation based on Language Elective 1 choice
+  const allUserSelections = await prisma.userElectiveSelection.findMany({
+    where: { userId: session.userId },
+    include: { subject: { select: { code: true } }, basket: true },
+  });
+  const sem2LangSelection = allUserSelections.find((s) => s.basket.code === "LANGUAGE_ELECTIVE_1");
+  const sem2LangCode = sem2LangSelection?.subject.code || "";
+  const lang2Recommendation = LANGUAGE_CONTINUATION_MAP[sem2LangCode] || "";
+
+  const serializedPendingBaskets = unresolvedBaskets.map((b) => ({
+    id: b.id,
+    name: b.name,
+    code: b.code,
+    semesterId: b.semesterId,
+    options: b.options.map((opt) => ({
+      subjectId: opt.subject.id,
+      subjectCode: opt.subject.code,
+      subjectName: opt.subject.name,
+    })),
+    recommendation: b.code === "LANGUAGE_ELECTIVE_2" ? lang2Recommendation : undefined,
+  }));
 
   // -----------------------------------
   // GET ALL RESOURCE IDs
@@ -411,7 +443,7 @@ export default async function SemesterPage({
           </div>
 
           {/* Subject Cards */}
-          {semester.subjects.length > 0 && (
+          {(semester.subjects.length > 0 || serializedPendingBaskets.length > 0) && (
             <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {semester.subjects.map((subject) => {
                 const subjectTopicIds = subject.units.flatMap((unit) => unit.topics.map((topic) => topic.id));
@@ -537,11 +569,21 @@ export default async function SemesterPage({
                   </Link>
                 );
               })}
+
+              {serializedPendingBaskets.map((basket) => (
+                <ElectiveSelectCard
+                  key={basket.id}
+                  basketId={basket.id}
+                  basketName={basket.name}
+                  options={basket.options}
+                  recommendation={basket.recommendation}
+                />
+              ))}
             </div>
           )}
 
           {/* No Subjects */}
-          {semester.subjects.length === 0 && (
+          {semester.subjects.length === 0 && serializedPendingBaskets.length === 0 && (
             <div className="mt-10 rounded-2xl border border-dashed border-white/10 p-12 text-center bg-white/[0.01]">
               <p className="text-slate-400 font-semibold">
                 No subjects have been added to this semester yet.
