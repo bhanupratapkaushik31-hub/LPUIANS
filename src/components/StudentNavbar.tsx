@@ -85,7 +85,7 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
   // Nav categories splits
   const isDashboard = pathname === "/dashboard";
   const isExplore = pathname === "/explore";
-  const isAcademics = pathname.startsWith("/semester") || pathname.startsWith("/subject") || pathname.startsWith("/unit");
+  const isAcademics = pathname === "/academics" || pathname.startsWith("/semester") || pathname.startsWith("/subject") || pathname.startsWith("/unit");
 
   const appLauncherItems = [
     { href: "/practice", label: "Practice Center", icon: BookOpen },
@@ -170,7 +170,7 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
 
           {/* Academics Link */}
           <Link
-            href="/dashboard"
+            href="/academics"
             className={`relative flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wider transition duration-200 shrink-0 ${
               isAcademics
                 ? "text-white"
@@ -350,13 +350,21 @@ export default function StudentNavbar({ role }: StudentNavbarProps) {
                 <LayoutDashboard className="h-4 w-4" />
                 <span>Dashboard</span>
               </Link>
+
+              <Link
+                href="/academics"
+                className="flex items-center gap-3 rounded-xl px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-300 bg-white/5 hover:bg-white/10 hover:text-white transition"
+              >
+                <BookOpen className="h-4 w-4" />
+                <span>Academics</span>
+              </Link>
               
               <Link
                 href="/explore"
                 className="flex items-center gap-3 rounded-xl px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-300 bg-white/5 hover:bg-white/10 hover:text-white transition"
               >
                 <Compass className="h-4 w-4" />
-                <span>Explore Launcher</span>
+                <span>Explore</span>
               </Link>
 
               {appLauncherItems.map((item) => (

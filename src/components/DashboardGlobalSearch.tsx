@@ -182,13 +182,13 @@ export default function DashboardGlobalSearch() {
           onKeyDown={handleKeyDown}
           onFocus={() => query.trim().length >= 2 && setShowDropdown(true)}
           placeholder="Search subjects, topics, or roadmaps... (Press Ctrl + K)"
-          className="w-full rounded-xl border border-white/10 bg-slate-900/60 px-4 py-3 pl-11 pr-10 text-xs text-white placeholder-slate-400 outline-none focus:border-theme-accent focus:bg-slate-900 transition shadow-inner focus:shadow-md focus:shadow-emerald-500/5"
+          className="search-input w-full rounded-xl px-4 py-3 pl-11 pr-10 text-xs outline-none focus:ring-0 transition shadow-sm"
         />
-        <Search className="absolute left-4 top-3.5 h-4.5 w-4.5 text-slate-400" />
+        <Search className="absolute left-4 top-3.5 h-4 w-4 text-[var(--input-placeholder)]" />
         
         {/* Loading Spinner / Clear query triggers */}
         <div className="absolute right-3.5 top-3 flex items-center gap-1">
-          {loading && <Loader2 className="h-4 w-4 animate-spin text-slate-400" />}
+          {loading && <Loader2 className="h-4 w-4 animate-spin text-[var(--muted-foreground)]" />}
           {query && (
             <button
               onClick={() => {
@@ -197,7 +197,7 @@ export default function DashboardGlobalSearch() {
                 setShowDropdown(false);
                 inputRef.current?.focus();
               }}
-              className="p-0.5 hover:bg-white/10 rounded-full text-slate-400 hover:text-white transition cursor-pointer"
+              className="p-0.5 rounded-full text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--dropdown-item-hover)] transition cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -208,13 +208,13 @@ export default function DashboardGlobalSearch() {
       {/* Suggestion Dropdown Panel */}
       {showDropdown && (
         <div 
-          className="absolute w-full mt-2 rounded-2xl border border-white/10 bg-slate-900 shadow-2xl p-4 overflow-y-auto space-y-4 animate-fade-in-up z-[100]"
+          className="search-dropdown absolute w-full mt-2 rounded-2xl shadow-xl p-4 overflow-y-auto space-y-4 animate-fade-in-up z-[100]"
           style={{ maxHeight: "min(420px, 60vh)", overscrollBehavior: "contain" }}
         >
           {results.length > 0 ? (
             Object.keys(groupedResults).map((groupName) => (
               <div key={groupName} className="space-y-1.5">
-                <h4 className="text-[9px] uppercase font-black tracking-wider text-slate-500 pl-1">
+                <h4 className="text-[9px] uppercase font-black tracking-wider text-[var(--muted-foreground)] pl-1">
                   {groupName}s
                 </h4>
                 <div className="space-y-1">
@@ -227,8 +227,8 @@ export default function DashboardGlobalSearch() {
                         onClick={() => handleSelectResult(item)}
                         className={`w-full flex items-center justify-between gap-3 text-left text-xs rounded-xl px-3 py-2.5 transition duration-150 cursor-pointer ${
                           isSelected
-                            ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                            : "hover:bg-white/5 text-slate-300 hover:text-white border border-transparent"
+                            ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 [data-theme='dark']_&:text-emerald-400"
+                            : "text-[var(--muted)] hover:bg-[var(--dropdown-item-hover)] hover:text-[var(--foreground)] border border-transparent"
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -245,7 +245,7 @@ export default function DashboardGlobalSearch() {
               </div>
             ))
           ) : (
-            <div className="py-4 text-center text-xs text-slate-500">
+            <div className="py-4 text-center text-xs text-[var(--muted-foreground)]">
               No matching records found.
             </div>
           )}
