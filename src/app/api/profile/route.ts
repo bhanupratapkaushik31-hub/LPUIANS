@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
+import { resolveUserElectives } from "@/lib/curriculumResolver";
 
 export async function GET() {
   try {
@@ -64,6 +65,7 @@ export async function PATCH(request: Request) {
     const section = typeof body.section === "string" ? body.section.trim() : "";
     const admissionYear = Number(body.admissionYear);
     const mobileNumber = typeof body.mobileNumber === "string" ? body.mobileNumber.trim() : "";
+    const programCode = typeof body.programCode === "string" ? body.programCode.trim() : "";
 
     // 1. Validation checks
     if (!section) {
@@ -94,6 +96,13 @@ export async function PATCH(request: Request) {
       );
     }
 
+    if (programCode !== "P132" && programCode !== "P132-NNP") {
+      return NextResponse.json(
+        { error: "Invalid academic program selected." },
+        { status: 400 }
+      );
+    }
+
     // 2. Uniqueness verification for mobile number
     const duplicateMobile = await prisma.user.findFirst({
       where: {
@@ -114,23 +123,67 @@ export async function PATCH(request: Request) {
       );
     }
 
-    // 3. Perform update (only non-sensitive columns)
-    const updatedUser = await prisma.user.update({
-      where: {
-        id: session.userId,
-      },
-      data: {
-        section,
-        admissionYear,
-        mobileNumber,
-      },
-      select: {
-        fullName: true,
-        section: true,
-        admissionYear: true,
-        mobileNumber: true,
-      },
+    // Fetch existing user to check programCode
+    const existingUser = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { programCode: true },
     });
+
+    if (!existingUser) {
+      return NextResponse.json(
+        { error: "User not found." },
+        { status: 404 }
+      );
+    }
+
+    let updatedUser;
+
+    // If programCode is changed, delete current elective selections in a transaction
+    if (existingUser.programCode !== programCode) {
+      updatedUser = await prisma.$transaction(async (tx) => {
+        // Delete all selections
+        await tx.userElectiveSelection.deleteMany({
+          where: { userId: session.userId },
+        });
+
+        // Update user profile
+        return await tx.user.update({
+          where: { id: session.userId },
+          data: {
+            section,
+            admissionYear,
+            mobileNumber,
+            programCode,
+          },
+          select: {
+            fullName: true,
+            section: true,
+            admissionYear: true,
+            mobileNumber: true,
+            programCode: true,
+          },
+        });
+      });
+
+      // Synchronize auto-resolved electives for the new program
+      await resolveUserElectives(session.userId, programCode);
+    } else {
+      updatedUser = await prisma.user.update({
+        where: { id: session.userId },
+        data: {
+          section,
+          admissionYear,
+          mobileNumber,
+        },
+        select: {
+          fullName: true,
+          section: true,
+          admissionYear: true,
+          mobileNumber: true,
+          programCode: true,
+        },
+      });
+    }
 
     return NextResponse.json({
       message: "Profile details updated successfully.",

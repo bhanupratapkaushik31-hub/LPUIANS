@@ -5,6 +5,7 @@ import StudentNavbar from "@/components/StudentNavbar";
 import { prisma } from "@/lib/prisma";
 import { verifySessionToken } from "@/lib/session";
 import DashboardClientContent from "./DashboardClientContent";
+import { getPersonalizedSemesters } from "@/lib/curriculumResolver";
 
 export default async function DashboardPage() {
   // -----------------------------------
@@ -43,6 +44,7 @@ export default async function DashboardPage() {
       xpPoints: true,
       streakCount: true,
       lastActiveDate: true,
+      programCode: true,
       achievements: {
         select: {
           achievementId: true,
@@ -52,95 +54,37 @@ export default async function DashboardPage() {
   });
 
   if (!user) {
-    redirect("/login");
+    redirect("/");
   }
 
-  // -----------------------------------
-  // GET SEMESTERS + ALL RESOURCES
-  // -----------------------------------
+  if (!user.programCode && user.role !== "ADMIN") {
+    redirect("/onboarding");
+  }
 
-  const semesters =
-    await prisma.semester.findMany({
-      where: {
-        number: {
-          in: [1, 2, 3, 4],
-        },
-      },
-      orderBy: {
-        number: "asc",
-      },
-      include: {
-        subjects: {
-          orderBy: {
-            code: "asc",
-          },
-          include: {
-            units: {
-              orderBy: {
-                number: "asc",
-              },
-              include: {
-                topics: {
-                  orderBy: [
-                    {
-                      order: "asc",
-                    },
-                    {
-                      createdAt: "asc",
-                    },
-                  ],
-                  select: {
-                    id: true,
-                    title: true,
-                    order: true,
-                  },
-                },
-
-                notes: {
-                  orderBy: [
-                    {
-                      order: "asc",
-                    },
-                    {
-                      createdAt: "asc",
-                    },
-                  ],
-                  select: {
-                    id: true,
-                    title: true,
-                    order: true,
-                  },
-                },
-
-                mcqs: {
-                  orderBy: {
-                    createdAt: "asc",
-                  },
-                  select: {
-                    id: true,
-                  },
-                },
-
-                pyqs: {
-                  orderBy: [
-                    {
-                      year: "desc",
-                    },
-                    {
-                      createdAt: "desc",
-                    },
-                  ],
-                  select: {
-                    id: true,
-                    title: true,
-                  },
+  // 1. Resolve and get personalized semesters
+  const programCode = user.programCode || "";
+  const semesters = user.role === "ADMIN"
+    ? await prisma.semester.findMany({
+        where: { number: { in: [1, 2, 3, 4] } },
+        orderBy: { number: "asc" },
+        include: {
+          subjects: {
+            orderBy: { code: "asc" },
+            include: {
+              units: {
+                orderBy: { number: "asc" },
+                include: {
+                  topics: { select: { id: true, title: true, order: true } },
+                  notes: { select: { id: true, title: true, order: true } },
+                  mcqs: { select: { id: true } },
+                  pyqs: { select: { id: true, title: true } },
                 },
               },
             },
           },
         },
-      },
-    });
+      })
+    : await getPersonalizedSemesters(session.userId, programCode);
 
   // -----------------------------------
   // TOTAL SUBJECTS

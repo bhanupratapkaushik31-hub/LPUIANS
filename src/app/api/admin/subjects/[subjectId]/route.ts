@@ -151,17 +151,39 @@ export async function POST(
       );
     }
 
-    await prisma.subject.update({
-      where: {
-        id: subjectId,
-      },
-      data: {
-        name,
-        code,
-        semesterId,
-        description: description || null,
-      },
-    });
+    const compulsoryProgramsStr = String(formData.get("compulsoryPrograms") ?? "[]");
+    let compulsoryPrograms: string[] = [];
+    try {
+      compulsoryPrograms = JSON.parse(compulsoryProgramsStr);
+    } catch (e) {
+      compulsoryPrograms = [];
+    }
+
+    await prisma.$transaction([
+      prisma.programSubject.deleteMany({
+        where: {
+          subjectId,
+          type: "COMPULSORY",
+        },
+      }),
+      prisma.subject.update({
+        where: {
+          id: subjectId,
+        },
+        data: {
+          name,
+          code,
+          semesterId,
+          description: description || null,
+          programSubjects: {
+            create: compulsoryPrograms.map((programCode) => ({
+              programCode,
+              type: "COMPULSORY",
+            })),
+          },
+        },
+      }),
+    ]);
 
     return NextResponse.redirect(
       new URL("/admin/subjects", request.url),

@@ -113,6 +113,14 @@ export async function POST(request: Request) {
       );
     }
 
+    const compulsoryProgramsStr = String(formData.get("compulsoryPrograms") ?? "[]");
+    let compulsoryPrograms: string[] = [];
+    try {
+      compulsoryPrograms = JSON.parse(compulsoryProgramsStr);
+    } catch (e) {
+      compulsoryPrograms = [];
+    }
+
     // Create subject
     await prisma.subject.create({
       data: {
@@ -120,6 +128,12 @@ export async function POST(request: Request) {
         code,
         semesterId,
         description: description || null,
+        programSubjects: {
+          create: compulsoryPrograms.map((programCode) => ({
+            programCode,
+            type: "COMPULSORY",
+          })),
+        },
       },
     });
 

@@ -16,7 +16,8 @@ type FieldName =
   | "admissionYear"
   | "mobileNumber"
   | "password"
-  | "confirmPassword";
+  | "confirmPassword"
+  | "programCode";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -188,6 +189,17 @@ export default function SignupPage() {
       return;
     }
 
+    const programCode = String(formData.get("programCode") || "").trim();
+    if (!programCode) {
+      setMessage({
+        type: "error",
+        text: "Please select an academic program.",
+      });
+      setErrorField("programCode");
+      setLoading(false);
+      return;
+    }
+
     const data = {
       fullName,
       registrationNumber,
@@ -196,6 +208,7 @@ export default function SignupPage() {
       mobileNumber,
       password,
       confirmPassword,
+      programCode,
     };
 
     try {
@@ -466,6 +479,39 @@ export default function SignupPage() {
                 Enter a valid 10-digit Indian mobile
                 number.
               </p>
+            </div>
+
+            {/* Course / Program */}
+            <div>
+              <label
+                htmlFor="programCode"
+                className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider"
+              >
+                Course / Program
+              </label>
+
+              <select
+                id="programCode"
+                name="programCode"
+                required
+                defaultValue=""
+                onChange={() => {
+                  if (errorField === "programCode") {
+                    setErrorField(null);
+                  }
+                }}
+                className={getInputClass("programCode")}
+              >
+                <option value="" disabled className="bg-slate-900 text-slate-400">
+                  Select your academic program
+                </option>
+                <option value="P132" className="bg-slate-900 text-white">
+                  P132 — B.Tech. (Computer Science and Engineering)
+                </option>
+                <option value="P132-NNP" className="bg-slate-900 text-white">
+                  P132-NNP — B.Tech. (CSE - AI and ML)
+                </option>
+              </select>
             </div>
 
             {/* Password */}

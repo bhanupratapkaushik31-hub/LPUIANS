@@ -61,6 +61,11 @@ export default async function EditSubjectPage({
       code: true,
       semesterId: true,
       description: true,
+      programSubjects: {
+        select: {
+          programCode: true,
+        },
+      },
     },
   });
 

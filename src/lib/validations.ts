@@ -89,6 +89,10 @@ export const signupSchema = z
         1,
         "Please confirm your password"
       ),
+
+    programCode: z
+      .string()
+      .min(1, "Academic program selection is required"),
   })
   .refine(
     (data) =>

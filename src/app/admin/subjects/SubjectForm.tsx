@@ -16,6 +16,7 @@ type Subject = {
   code: string;
   semesterId: string;
   description: string | null;
+  programSubjects?: { programCode: string }[];
 };
 
 type SubjectFormProps = {
@@ -36,6 +37,9 @@ export default function SubjectForm({
   );
   const [description, setDescription] = useState(
     initialSubject?.description ?? ""
+  );
+  const [compulsoryPrograms, setCompulsoryPrograms] = useState<string[]>(
+    initialSubject?.programSubjects?.map((ps) => ps.programCode) ?? []
   );
 
   const [isLoading, setIsLoading] = useState(false);
@@ -67,6 +71,7 @@ export default function SubjectForm({
       formData.append("code", code.trim().toUpperCase());
       formData.append("semesterId", semesterId);
       formData.append("description", description.trim());
+      formData.append("compulsoryPrograms", JSON.stringify(compulsoryPrograms));
 
       const response = await fetch(actionUrl, {
         method: "POST",
@@ -179,6 +184,39 @@ export default function SubjectForm({
             </option>
           ))}
         </select>
+      </div>
+
+      {/* Program Mappings */}
+      <div>
+        <label className="mb-1.5 block text-[10px] font-bold text-slate-300 uppercase tracking-wider">
+          Compulsory for Programs
+        </label>
+        <div className="mt-2 space-y-2.5">
+          {[
+            { code: "P132", name: "P132 — B.Tech. (Computer Science and Engineering)" },
+            { code: "P132-NNP", name: "P132-NNP — B.Tech. (CSE - AI and ML)" },
+          ].map((prog) => (
+            <label key={prog.code} className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                disabled={isLoading}
+                checked={compulsoryPrograms.includes(prog.code)}
+                onChange={(event) => {
+                  if (event.target.checked) {
+                    setCompulsoryPrograms([...compulsoryPrograms, prog.code]);
+                  } else {
+                    setCompulsoryPrograms(
+                      compulsoryPrograms.filter((p) => p !== prog.code)
+                    );
+                  }
+                  if (error) setError("");
+                }}
+                className="h-4.5 w-4.5 rounded border-white/10 bg-white/5 text-blue-600 focus:ring-blue-500 cursor-pointer"
+              />
+              <span className="text-xs text-slate-300">{prog.name}</span>
+            </label>
+          ))}
+        </div>
       </div>
 
       {/* Description */}
