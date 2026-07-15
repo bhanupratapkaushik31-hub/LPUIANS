@@ -22,7 +22,8 @@ import {
   ExternalLink,
   Target,
   Wrench,
-  GraduationCap
+  GraduationCap,
+  ChevronRight
 } from "lucide-react";
 import { getToolBrandLogo } from "@/components/ToolBrandLogos";
 import DashboardGlobalSearch from "@/components/DashboardGlobalSearch";
@@ -408,14 +409,25 @@ export default function DashboardClientContent({
       </section>
 
       {/* ── SECTION 5: RECOMMENDED FOR YOU ── */}
-      <section className="theme-card p-6 md:p-8 space-y-4 bg-gradient-to-r from-theme-accent/[0.02] to-blue-500/[0.02] border-theme-accent/20">
+      <section className="theme-card p-6 md:p-8 space-y-5 bg-gradient-to-r from-theme-accent/[0.02] to-blue-500/[0.02] border-theme-accent/20">
         <h3 className="text-sm font-black uppercase tracking-wider text-theme-accent flex items-center gap-1.5">
           <Sparkles className="h-4 w-4" />
           Recommended Pathways
         </h3>
         <p className="text-xs text-slate-400 leading-relaxed max-w-2xl">
-          Based on your enrollment year, we suggest targeting the **[Data Structures and Algorithms](file:///h:/OneDrive/Desktop/programming/lpuians/src/app/roadmaps/dsa)** roadmap alongside your core semesters to prepare for upcoming placements tests.
+          Based on your enrollment year, we suggest targeting the{" "}
+          <Link href="/roadmaps/dsa" className="text-theme-accent font-semibold hover:underline underline-offset-2 transition-colors">
+            Data Structures and Algorithms
+          </Link>{" "}
+          roadmap alongside your core semesters to prepare for upcoming placement tests.
         </p>
+        <Link
+          href="/roadmaps/dsa"
+          className="inline-flex items-center gap-2 rounded-xl border border-theme-accent/30 bg-theme-accent/10 px-4 py-2.5 text-xs font-semibold text-theme-accent hover:bg-theme-accent/20 transition-colors"
+        >
+          View Roadmap
+          <ChevronRight className="h-3.5 w-3.5" />
+        </Link>
       </section>
 
       {/* ── SECTION 6: ENGINEERING TOOLKIT (BRAND ICONS) ── */}
